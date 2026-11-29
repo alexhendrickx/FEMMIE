@@ -9,10 +9,12 @@ import {
   type BackupStep,
   type EnableMode,
 } from '../../lib/backupFlow';
+import { canSubmitWithConsent } from '../../lib/backupConsent';
 import { ENABLE_COPY, FINISH_COPY } from '../../lib/backupStatus';
-import { BackLink, Button, ErrorLine, Field, InfoCard, Lead, LinkButton, Notice, ReadOnlyField, Screen, Title } from './ui';
+import { BackLink, Button, ConsentHint, ConsentRow, ErrorLine, Field, InfoCard, Lead, LinkButton, Notice, ReadOnlyField, Screen, Title } from './ui';
 import { nextStep } from './nextStep';
 import { useBackupAction } from './useBackupAction';
+import { useConsentSwitch } from './useConsentSwitch';
 
 interface Props {
   mode: EnableMode;
@@ -37,6 +39,7 @@ export function EnableBackupStep({ mode, submitLabel, onNext, onHaveBackup, onBa
   const [repeat, setRepeat] = useState('');
   const [invalid, setInvalid] = useState<ReturnType<typeof validateEnable>>(null);
   const { busy, error, run } = useBackupAction(onBusyChange);
+  const consent = useConsentSwitch();
 
   // Passwords live in state only while this screen is up.
   useEffect(
@@ -54,9 +57,11 @@ export function EnableBackupStep({ mode, submitLabel, onNext, onHaveBackup, onBa
   const submit = async () => {
     const problem = validateEnable(mode, fields);
     setInvalid(problem);
-    if (problem) return;
+    if (problem || !consent.on) return;
+    const undoConsent = consent.record();
     const result = await run(() => CALL[mode]({ email, password }));
-    if (result) onNext(nextStep(result));
+    if (!result) undoConsent();
+    else onNext(nextStep(result));
   };
 
   const line = invalid ? errorLine(invalid) : error ? errorLine(error, mode) : null;
@@ -110,13 +115,15 @@ export function EnableBackupStep({ mode, submitLabel, onNext, onHaveBackup, onBa
         />
       )}
       {!finish && <Notice>{ENABLE_COPY.notice}</Notice>}
+      <ConsentRow on={consent.on} onChange={consent.setOn} disabled={busy} />
       <ErrorLine>{line}</ErrorLine>
       <Button
         label={busy ? working : label}
         onPress={() => void submit()}
-        disabled={!canSubmitEnable(mode, fields, busy)}
+        disabled={!canSubmitWithConsent(canSubmitEnable(mode, fields, busy), consent.on)}
         busy={busy}
       />
+      <ConsentHint on={consent.on} />
       {mode === 'enable' && onHaveBackup && (
         <LinkButton label={ENABLE_COPY.haveBackup} onPress={onHaveBackup} disabled={busy} />
       )}

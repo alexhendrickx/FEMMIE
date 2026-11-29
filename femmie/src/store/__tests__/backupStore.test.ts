@@ -22,7 +22,7 @@ jest.mock('expo-secure-store', () => ({
 }));
 
 import sodium from 'libsodium-wrappers-sumo';
-import { useBackupStore, migrateBackupState } from '../backupStore';
+import { useBackupStore, migrateBackupState, recordBackupConsent } from '../backupStore';
 import { encryptedWritesSettled } from '../../services/secureStorage';
 
 beforeAll(async () => {
@@ -70,6 +70,23 @@ it('persists a queued re-wrap, so a restart still owes the write', () => {
   expect(migrateBackupState({ enabled: true })).toMatchObject({ pendingRewrap: null });
 });
 
+it('keeps the consent record local and encrypted, and reset clears it', async () => {
+  const consent = { givenAt: '2026-11-29T10:15:00.000Z', policyVersion: '2026-11-29' };
+  useBackupStore.getState().patch({ consent });
+  await encryptedWritesSettled();
+  expect(mockMem.get('femmie-backup')).not.toContain('2026-11-29');
+  expect(useBackupStore.persist.getOptions().partialize!(useBackupStore.getState())).toMatchObject({ consent });
+  useBackupStore.getState().reset();
+  expect(useBackupStore.getState().consent).toBeNull();
+});
+
+it('migrates a blob without consent, or with a malformed one, to null', () => {
+  expect(migrateBackupState({ enabled: true })).toMatchObject({ consent: null });
+  expect(migrateBackupState({ consent: { givenAt: 'nope', policyVersion: 'x' } })).toMatchObject({ consent: null });
+  const consent = { givenAt: '2026-11-29T10:15:00.000Z', policyVersion: '2026-11-29' };
+  expect(migrateBackupState({ consent })).toMatchObject({ consent });
+});
+
 it('fills defaults for a missing blob and keeps what was stored', () => {
   expect(migrateBackupState(undefined)).toMatchObject({ enabled: false, email: null, synced: {}, cursor: null });
   expect(migrateBackupState({ enabled: true, email: 'a@b.co' })).toMatchObject({ enabled: true, email: 'a@b.co', synced: {} });
@@ -79,4 +96,32 @@ it('reset returns to the factory state', () => {
   useBackupStore.getState().patch({ enabled: true, email: 'a@b.co', status: 'offline' });
   useBackupStore.getState().reset();
   expect(useBackupStore.getState()).toMatchObject({ enabled: false, email: null, status: 'idle' });
+});
+
+describe('recordBackupConsent', () => {
+  const earlier = { givenAt: '2026-01-01T00:00:00.000Z', policyVersion: '2025-01-01' };
+
+  it('writes a record with the current policy version', () => {
+    recordBackupConsent();
+    expect(useBackupStore.getState().consent).toMatchObject({ policyVersion: '2026-11-29' });
+  });
+
+  it('undo after a failure with backup off restores the earlier record', () => {
+    useBackupStore.getState().patch({ consent: earlier });
+    const undo = recordBackupConsent();
+    undo();
+    expect(useBackupStore.getState().consent).toEqual(earlier);
+  });
+
+  it('undo with no earlier record leaves none', () => {
+    recordBackupConsent()();
+    expect(useBackupStore.getState().consent).toBeNull();
+  });
+
+  it('a failure after backup went on keeps the new record', () => {
+    const undo = recordBackupConsent();
+    useBackupStore.getState().patch({ enabled: true });
+    undo();
+    expect(useBackupStore.getState().consent).not.toBeNull();
+  });
 });

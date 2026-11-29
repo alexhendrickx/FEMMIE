@@ -285,6 +285,13 @@ export const ENABLE_COPY = {
   haveBackup: 'I already have a backup',
 } as const;
 
+export const CONSENT_COPY = {
+  title: 'Back up my cycle logs',
+  helper: "They're health data. You can stop any time by deleting your backup.",
+  link: 'How we handle it',
+  hint: 'Switch on “Back up my cycle logs” to continue',
+} as const;
+
 export const FINISH_COPY = {
   title: 'Finish setting up backup',
   password: 'Password',

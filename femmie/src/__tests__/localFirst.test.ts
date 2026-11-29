@@ -87,6 +87,17 @@ describe('local-first start', () => {
     }
   });
 
+  it('the screens that turn backup on ask for consent, and the record never leaves the phone', () => {
+    for (const f of ['EnableBackupStep', 'SignInStep']) {
+      const src = read(path.join(root, `src/components/Backup/${f}.tsx`));
+      expect(src).toContain('<ConsentRow');
+      expect(src).toContain('canSubmitWithConsent(');
+    }
+    for (const f of ['services/backupAccount.ts', 'services/supabase.ts']) {
+      expect(read(path.join(root, 'src', f)).toLowerCase()).not.toContain('consent');
+    }
+  });
+
   it('logs are saved through DailyFlow without the seeded flag', () => {
     expect(read(path.join(root, 'src/components/DailyFlow/DailyFlow.tsx'))).not.toContain('seeded');
   });

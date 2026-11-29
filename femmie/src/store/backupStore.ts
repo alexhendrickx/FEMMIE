@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { encryptedStorage } from '../services/secureStorage';
+import { createBackupConsent, parseBackupConsent, type BackupConsent } from '../lib/backupConsent';
 import type { BackupStatus, PendingRewrap } from '../types/backup';
 
 export const BACKUP_STORE_VERSION = 1;
@@ -23,6 +24,12 @@ interface PersistedBackupState {
   pendingRewrap: PendingRewrap | null;
   /** One-time notice shown after the backup was deleted from another device. */
   notice: 'deletedElsewhere' | null;
+  /**
+   * The user's explicit consent to back up health data. Local only, never uploaded.
+   * Written when she submits a backup form; kept on sign-out, cleared by `reset()`
+   * (which "Delete everything" runs).
+   */
+  consent: BackupConsent | null;
 }
 
 interface RuntimeBackupState {
@@ -47,13 +54,15 @@ const INITIAL_PERSISTED: PersistedBackupState = {
   synced: {},
   pendingRewrap: null,
   notice: null,
+  consent: null,
 };
 
 const INITIAL_RUNTIME: RuntimeBackupState = { status: 'idle', progress: null, unreadable: 0 };
 
 /** Fills defaults for a missing or older blob. */
 export function migrateBackupState(persisted: unknown): PersistedBackupState {
-  return { ...INITIAL_PERSISTED, ...((persisted ?? {}) as Partial<PersistedBackupState>) };
+  const merged = { ...INITIAL_PERSISTED, ...((persisted ?? {}) as Partial<PersistedBackupState>) };
+  return { ...merged, consent: parseBackupConsent(merged.consent) };
 }
 
 /**
@@ -82,8 +91,22 @@ export const useBackupStore = create<BackupState>()(
         synced: s.synced,
         pendingRewrap: s.pendingRewrap,
         notice: s.notice,
+        consent: s.consent,
       }),
       migrate: (persisted) => migrateBackupState(persisted) as BackupState,
     },
   ),
 );
+
+/**
+ * Writes a fresh consent record, to be called just before the call that uploads. Returns
+ * an undo for when that call fails: it restores the earlier record unless backup is on by
+ * then, because a failure after backup started must not remove the consent covering it.
+ */
+export function recordBackupConsent(): () => void {
+  const previous = useBackupStore.getState().consent;
+  useBackupStore.getState().patch({ consent: createBackupConsent() });
+  return () => {
+    if (!useBackupStore.getState().enabled) useBackupStore.getState().patch({ consent: previous });
+  };
+}

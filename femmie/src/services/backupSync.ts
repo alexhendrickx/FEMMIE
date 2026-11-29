@@ -200,6 +200,7 @@ async function handleBackupDeletedElsewhere(): Promise<void> {
     cursor: null,
     lastBackupAt: null,
     pendingRewrap: null,
+    consent: null,
     notice: 'deletedElsewhere',
   });
 }

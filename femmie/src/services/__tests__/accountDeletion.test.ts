@@ -68,7 +68,12 @@ function seed(): void {
   useLogStore.getState().saveLog({ date: '2026-11-01', cycleDay: 1, entries: [] });
   useLogStore.getState().completeOnboarding();
   useHealthStore.getState().setPermissionStatus('granted');
-  useBackupStore.getState().patch({ enabled: true, email: 'a@b.co', synced: { '2026-11-01': 'x' } });
+  useBackupStore.getState().patch({
+    enabled: true,
+    email: 'a@b.co',
+    synced: { '2026-11-01': 'x' },
+    consent: { givenAt: '2026-11-29T10:00:00.000Z', policyVersion: '2026-11-29' },
+  });
   useLogStore.getState().deleteLog('2026-11-09');
   mockMem.set('femmie-backup', 'x');
   mockMem.set('femmie-mood', 'x');
@@ -125,7 +130,7 @@ it('success: deletes the account first, then wipes every local store and key', a
   expect(useLogStore.getState().logs).toEqual({});
   expect(useLogStore.getState().onboardingDone).toBe(false);
   expect(useHealthStore.getState().permissionStatus).toBe('not_determined');
-  expect(useBackupStore.getState()).toMatchObject({ enabled: false, email: null, synced: {} });
+  expect(useBackupStore.getState()).toMatchObject({ enabled: false, email: null, synced: {}, consent: null });
   expect(useLogStore.getState().tombstones).toEqual({});
   for (const key of ['femmie-logs', 'femmie-health', 'femmie-backup', 'femmie-encryption', 'femmie-mood']) {
     expect(mockMem.has(key)).toBe(false);

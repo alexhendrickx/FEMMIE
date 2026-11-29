@@ -309,11 +309,13 @@ describe('offline, outage and expired session', () => {
     await enablePhone();
     putLogs(logOf('2026-11-03', iso(10, 3)));
     server.tables.key_material.clear();
+    useBackupStore.getState().patch({ consent: { givenAt: iso(10, 1), policyVersion: '2026-11-29' } });
 
     await syncNow('manual');
 
     expect(backupNow().enabled).toBe(false);
     expect(backupNow().notice).toBe('deletedElsewhere');
+    expect(backupNow().consent).toBeNull();
     expect(logsNow()['2026-11-03']).toBeDefined();
     expect(await loadBackupKey()).toBeNull();
     expect(server.upserts()).toEqual([]);

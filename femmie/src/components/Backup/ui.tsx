@@ -2,15 +2,19 @@ import React from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
+  Linking,
   Platform,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   TouchableOpacity,
   View,
   type TextInputProps,
 } from 'react-native';
+import { CONSENT_COPY } from '../../lib/backupStatus';
+import { PRIVACY_POLICY_URL, showConsentHint } from '../../lib/backupConsent';
 import { colors } from '../../theme/colors';
 
 /** Scrolling page that keeps the focused field above the keyboard. */
@@ -167,6 +171,55 @@ export function BackLink({ label, onPress, disabled }: { label: string; onPress:
   );
 }
 
+/**
+ * The art. 9 consent row: a native switch, what it means, and a link to the policy. The
+ * whole row toggles; the link sits below it so a screen reader can reach both.
+ */
+export function ConsentRow({ on, onChange, disabled }: { on: boolean; onChange: (on: boolean) => void; disabled?: boolean }) {
+  return (
+    <View style={styles.consent}>
+      <TouchableOpacity
+        style={styles.consentRow}
+        onPress={() => onChange(!on)}
+        disabled={disabled}
+        activeOpacity={0.7}
+        accessibilityRole="switch"
+        accessibilityLabel={CONSENT_COPY.title}
+        accessibilityHint={CONSENT_COPY.helper}
+        accessibilityState={{ checked: on, disabled: !!disabled }}
+      >
+        <Switch
+          value={on}
+          onValueChange={onChange}
+          disabled={disabled}
+          trackColor={{ true: colors.switchTrackOn, false: colors.switchTrackOff }}
+          thumbColor={colors.textLight}
+          ios_backgroundColor={colors.switchTrackOff}
+          accessible={false}
+          importantForAccessibility="no-hide-descendants"
+        />
+        <View style={styles.consentText}>
+          <Text style={styles.consentTitle}>{CONSENT_COPY.title}</Text>
+          <Text style={styles.small}>{CONSENT_COPY.helper}</Text>
+        </View>
+      </TouchableOpacity>
+      <TouchableOpacity
+        style={styles.consentLink}
+        onPress={() => void Linking.openURL(PRIVACY_POLICY_URL).catch(() => undefined)}
+        accessibilityRole="link"
+        accessibilityLabel={CONSENT_COPY.link}
+      >
+        <Text style={styles.linkText}>{CONSENT_COPY.link}</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+/** Tells why the submit button is off. Shown under the button while the switch is off. */
+export function ConsentHint({ on }: { on: boolean }) {
+  return showConsentHint(on) ? <Text style={styles.consentHint}>{CONSENT_COPY.hint}</Text> : null;
+}
+
 export const monoFont = Platform.select({ ios: 'Menlo', default: 'monospace' });
 
 const styles = StyleSheet.create({
@@ -226,5 +279,11 @@ const styles = StyleSheet.create({
   primaryText: { fontSize: 16, color: colors.textLight },
   linkText: { fontSize: 15, fontWeight: '600', color: colors.link },
   dangerText: { color: colors.danger },
+  consent: { backgroundColor: colors.surface, borderRadius: 14, paddingTop: 12, paddingHorizontal: 14, gap: 2 },
+  consentRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, minHeight: 44 },
+  consentText: { flex: 1, gap: 4 },
+  consentTitle: { fontSize: 15, fontWeight: '600', color: colors.text },
+  consentLink: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+  consentHint: { fontSize: 12, color: colors.textMuted, textAlign: 'center' },
   backLink: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
 });

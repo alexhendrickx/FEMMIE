@@ -13,11 +13,13 @@ import {
   type BackupStep,
 } from '../../lib/backupFlow';
 import { isEmailShape } from '../../lib/backupInput';
+import { canSubmitWithConsent } from '../../lib/backupConsent';
 import { BACKUP_ERRORS, SIGN_IN_COPY } from '../../lib/backupStatus';
 import { colors } from '../../theme/colors';
-import { Button, ErrorLine, Field, InfoCard, Lead, Screen, Title } from './ui';
+import { Button, ConsentHint, ConsentRow, ErrorLine, Field, InfoCard, Lead, Screen, Title } from './ui';
 import { nextStep } from './nextStep';
 import { useBackupAction } from './useBackupAction';
+import { useConsentSwitch } from './useConsentSwitch';
 
 interface Props {
   onNext: (step: BackupStep | null) => void;
@@ -33,6 +35,7 @@ export function SignInStep({ onNext, onBusyChange }: Props) {
   const [password, setPassword] = useState('');
   const [badEmail, setBadEmail] = useState(false);
   const { busy, error, run } = useBackupAction(onBusyChange);
+  const consent = useConsentSwitch();
 
   useEffect(() => () => setPassword(''), []);
 
@@ -44,9 +47,11 @@ export function SignInStep({ onNext, onBusyChange }: Props) {
   const attempt = async (call: typeof signInToBackup) => {
     // Email shape only: any password must reach the server so E3 and E12 behave.
     setBadEmail(!isEmailShape(email));
-    if (!isEmailShape(email)) return;
+    if (!isEmailShape(email) || !consent.on) return;
+    const undoConsent = consent.record();
     const result = await run(() => call({ email, password }));
-    if (result) onNext(nextStep(result));
+    if (!result) undoConsent();
+    else onNext(nextStep(result));
   };
 
   const line = badEmail ? BACKUP_ERRORS.invalidEmail : error ? errorLine(error) : null;
@@ -78,13 +83,15 @@ export function SignInStep({ onNext, onBusyChange }: Props) {
         textContentType="password"
         autoComplete="current-password"
       />
+      <ConsentRow on={consent.on} onChange={consent.setOn} disabled={busy} />
       <ErrorLine>{line}</ErrorLine>
       <Button
         label={busy ? signInProgressLabel(progress) : SIGN_IN_COPY.button}
         onPress={() => void attempt(signInToBackup)}
-        disabled={!canSubmitSignIn(email, password, busy)}
+        disabled={!canSubmitWithConsent(canSubmitSignIn(email, password, busy), consent.on)}
         busy={busy}
       />
+      <ConsentHint on={consent.on} />
       {showLegacyLink(error) && !busy && (
         <View style={styles.legacy}>
           <Text style={styles.legacyPrompt}>{SIGN_IN_COPY.legacyPrompt}</Text>
@@ -93,7 +100,7 @@ export function SignInStep({ onNext, onBusyChange }: Props) {
             onPress={() => void attempt(legacySignIn)}
             variant="link"
             compact
-            disabled={!canSubmitSignIn(email, password, busy)}
+            disabled={!canSubmitWithConsent(canSubmitSignIn(email, password, busy), consent.on)}
           />
         </View>
       )}
