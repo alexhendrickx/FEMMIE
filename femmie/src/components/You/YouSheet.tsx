@@ -48,6 +48,7 @@ export function YouSheet({ visible, onClose }: YouSheetProps) {
   const [view, setView] = useState<YouView>('list');
   const [backupStep, setBackupStep] = useState<BackupStep | null>(null);
   const [flowBusy, setFlowBusy] = useState(false);
+  const [flowKey, setFlowKey] = useState(0);
 
   const leaveBackup = () => {
     setBackupStep(null);
@@ -57,6 +58,7 @@ export function YouSheet({ visible, onClose }: YouSheetProps) {
 
   const openBackup = (step: BackupStep) => {
     setBackupStep(step);
+    setFlowKey((k) => k + 1);
     setView('backup');
   };
 
@@ -129,7 +131,7 @@ export function YouSheet({ visible, onClose }: YouSheetProps) {
         {view === 'privacy' && <PrivacyScreen />}
         {view === 'settings' && <SettingsScreen onOpenBackup={openBackup} />}
         {view === 'backup' && backupStep && (
-          <BackupFlow initial={backupStep} onExit={leaveBackup} onBusyChange={setFlowBusy} />
+          <BackupFlow key={flowKey} initial={backupStep} onExit={leaveBackup} onBusyChange={setFlowBusy} />
         )}
       </SafeAreaView>
     </Modal>

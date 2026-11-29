@@ -5,15 +5,15 @@ import {
   canSubmitRecoveryCode,
   errorLine,
   formatRecoveryInput,
-  stepAfterFlow,
   type BackupStep,
 } from '../../lib/backupFlow';
 import { RECOVERY_ENTRY_COPY } from '../../lib/backupStatus';
 import { BackLink, Button, ErrorLine, Field, Lead, LinkButton, Screen, Title, monoFont } from './ui';
+import { nextStep } from './nextStep';
 import { useBackupAction } from './useBackupAction';
 
 interface Props {
-  onNext: (step: BackupStep) => void;
+  onNext: (step: BackupStep | null) => void;
   onBack: () => void;
   onNoCode: () => void;
   onBusyChange: (busy: boolean) => void;
@@ -28,7 +28,7 @@ export function RecoveryCodeEntryStep({ onNext, onBack, onNoCode, onBusyChange }
 
   const submit = async () => {
     const result = await run(() => unlockWithRecoveryCode(code));
-    if (result) onNext(stepAfterFlow(result));
+    if (result) onNext(nextStep(result));
   };
 
   return (

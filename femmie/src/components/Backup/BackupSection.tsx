@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useAuth } from '../../context/AuthContext';
@@ -69,11 +69,20 @@ export function BackupSection({ onOpen }: Props) {
     else void syncNow('manual');
   };
 
+  // One new code at a time: a second one would make the first, still on screen, useless.
+  const creating = useRef(false);
+  const [creatingCode, setCreatingCode] = useState(false);
   const showNewCode = async () => {
+    if (creating.current) return;
+    creating.current = true;
+    setCreatingCode(true);
     try {
       onOpen({ kind: 'recoveryCode', code: await createRecoveryCode() });
     } catch (e) {
       Alert.alert(errorLine(e instanceof BackupError ? e.kind : 'unknown'));
+    } finally {
+      creating.current = false;
+      setCreatingCode(false);
     }
   };
 
@@ -124,8 +133,9 @@ export function BackupSection({ onOpen }: Props) {
             <View style={[styles.warnRow, styles.divided]}>
               <Text style={styles.warnText}>{BACKUP_ROWS.recoveryNotSaved}</Text>
               <TouchableOpacity
-                style={styles.warnAction}
+                style={[styles.warnAction, creatingCode && styles.off]}
                 onPress={() => void showNewCode()}
+                disabled={creatingCode}
                 accessibilityRole="button"
                 accessibilityLabel={BACKUP_ROWS.createRecoveryCode}
               >
@@ -139,8 +149,9 @@ export function BackupSection({ onOpen }: Props) {
             </Text>
           )}
           <TouchableOpacity
-            style={styles.divided}
+            style={[styles.divided, creatingCode && styles.off]}
             onPress={confirmNewCode}
+            disabled={creatingCode}
             accessibilityRole="button"
             accessibilityLabel={BACKUP_ROWS.newRecoveryCode}
           >
@@ -180,5 +191,6 @@ const styles = StyleSheet.create({
   },
   warnText: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.danger },
   warnAction: { minHeight: 44, justifyContent: 'center' },
+  off: { opacity: 0.45 },
   linkText: { fontSize: 14, fontWeight: '600', color: colors.link },
 });

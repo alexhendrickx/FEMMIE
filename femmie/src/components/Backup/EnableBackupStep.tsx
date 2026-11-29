@@ -5,20 +5,20 @@ import { useBackupStore } from '../../store/backupStore';
 import {
   canSubmitEnable,
   errorLine,
-  stepAfterFlow,
   validateEnable,
   type BackupStep,
   type EnableMode,
 } from '../../lib/backupFlow';
 import { ENABLE_COPY, FINISH_COPY } from '../../lib/backupStatus';
 import { BackLink, Button, ErrorLine, Field, InfoCard, Lead, LinkButton, Notice, ReadOnlyField, Screen, Title } from './ui';
+import { nextStep } from './nextStep';
 import { useBackupAction } from './useBackupAction';
 
 interface Props {
   mode: EnableMode;
   /** Label of the submit button in `replace` mode (the S8 button the user chose). */
   submitLabel?: string;
-  onNext: (step: BackupStep) => void;
+  onNext: (step: BackupStep | null) => void;
   onHaveBackup?: () => void;
   /** Shows an in-screen back link (the `replace` form returns to S8). */
   onBack?: () => void;
@@ -56,7 +56,7 @@ export function EnableBackupStep({ mode, submitLabel, onNext, onHaveBackup, onBa
     setInvalid(problem);
     if (problem) return;
     const result = await run(() => CALL[mode]({ email, password }));
-    if (result) onNext(stepAfterFlow(result));
+    if (result) onNext(nextStep(result));
   };
 
   const line = invalid ? errorLine(invalid) : error ? errorLine(error, mode) : null;

@@ -16,14 +16,18 @@ interface Props {
 
 /**
  * Hosts one Backup step at a time. `go` pushes a step the user can come back from;
- * `finish` replaces the history after a flow completed, so Back never returns to a form.
+ * `finish` replaces the history after a flow completed, so Back never returns to a form;
+ * with no next step it leaves the flow.
  */
 export function BackupFlow({ initial, onExit, onBusyChange }: Props) {
   const [stack, setStack] = useState<BackupStep[]>([initial]);
   const step = stack[stack.length - 1];
 
   const go = useCallback((next: BackupStep) => setStack((s) => [...s, next]), []);
-  const finish = useCallback((next: BackupStep) => setStack([next]), []);
+  const finish = useCallback(
+    (next: BackupStep | null) => (next ? setStack([next]) : onExit()),
+    [onExit],
+  );
   const back = useCallback(
     () => (stack.length > 1 ? setStack((s) => s.slice(0, -1)) : onExit()),
     [stack.length, onExit],

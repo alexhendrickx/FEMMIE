@@ -10,17 +10,17 @@ import {
   showLegacyLink,
   signInNotices,
   signInProgressLabel,
-  stepAfterFlow,
   type BackupStep,
 } from '../../lib/backupFlow';
 import { isEmailShape } from '../../lib/backupInput';
 import { BACKUP_ERRORS, SIGN_IN_COPY } from '../../lib/backupStatus';
 import { colors } from '../../theme/colors';
 import { Button, ErrorLine, Field, InfoCard, Lead, Screen, Title } from './ui';
+import { nextStep } from './nextStep';
 import { useBackupAction } from './useBackupAction';
 
 interface Props {
-  onNext: (step: BackupStep) => void;
+  onNext: (step: BackupStep | null) => void;
   onBusyChange: (busy: boolean) => void;
 }
 
@@ -46,7 +46,7 @@ export function SignInStep({ onNext, onBusyChange }: Props) {
     setBadEmail(!isEmailShape(email));
     if (!isEmailShape(email)) return;
     const result = await run(() => call({ email, password }));
-    if (result) onNext(stepAfterFlow(result));
+    if (result) onNext(nextStep(result));
   };
 
   const line = badEmail ? BACKUP_ERRORS.invalidEmail : error ? errorLine(error) : null;

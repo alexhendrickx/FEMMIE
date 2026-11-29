@@ -62,15 +62,31 @@ describe('cardButtons', () => {
 });
 
 describe('stepAfterFlow', () => {
-  it('shows a new recovery code first', () => {
-    expect(stepAfterFlow({ kind: 'ready', recoveryCode: 'AAAA' })).toEqual({ kind: 'recoveryCode', code: 'AAAA' });
+  const idle = { status: 'idle', enabled: true } as const;
+
+  it('shows a new recovery code first, even when the first sync did not finish', () => {
+    expect(stepAfterFlow({ kind: 'ready', recoveryCode: 'AAAA' }, idle)).toEqual({ kind: 'recoveryCode', code: 'AAAA' });
+    expect(stepAfterFlow({ kind: 'ready', recoveryCode: 'AAAA' }, { status: 'offline', enabled: true })).toEqual({
+      kind: 'recoveryCode',
+      code: 'AAAA',
+    });
   });
   it('asks for the code when this phone cannot open the backup', () => {
-    expect(stepAfterFlow({ kind: 'needsRecoveryCode' })).toEqual({ kind: 'recoveryEntry' });
+    expect(stepAfterFlow({ kind: 'needsRecoveryCode' }, { status: 'idle', enabled: false })).toEqual({
+      kind: 'recoveryEntry',
+    });
   });
   it('otherwise reports the restored days, zero when unknown', () => {
-    expect(stepAfterFlow({ kind: 'ready', restored: 980 })).toEqual({ kind: 'restored', days: 980 });
-    expect(stepAfterFlow({ kind: 'ready' })).toEqual({ kind: 'restored', days: 0 });
+    expect(stepAfterFlow({ kind: 'ready', restored: 980 }, idle)).toEqual({ kind: 'restored', days: 980 });
+    expect(stepAfterFlow({ kind: 'ready' }, idle)).toEqual({ kind: 'restored', days: 0 });
+  });
+  it('leaves the flow instead of claiming "nothing to restore" after a sync that did not finish', () => {
+    for (const status of ['offline', 'unavailable', 'needsSignIn', 'locked', 'syncing'] as const) {
+      expect(stepAfterFlow({ kind: 'ready', restored: 0 }, { status, enabled: true })).toBeNull();
+    }
+  });
+  it('leaves the flow when backup was turned off again', () => {
+    expect(stepAfterFlow({ kind: 'ready', restored: 0 }, { status: 'idle', enabled: false })).toBeNull();
   });
 });
 
