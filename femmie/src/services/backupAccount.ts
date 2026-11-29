@@ -243,8 +243,7 @@ export async function signOutOfBackup(): Promise<number> {
   const pending = selectDirty({ logs, tombstones }, useBackupStore.getState().synced).length;
   userInitiatedSignOut = true;
   try {
-    await signOut().catch(() => {});
-    await forgetBackupKey();
+    // Off first: a run in flight stops before it touches the key or the server again.
     useBackupStore.getState().patch({
       enabled: false,
       restorePending: false,
@@ -254,6 +253,8 @@ export async function signOutOfBackup(): Promise<number> {
       progress: null,
       unreadable: 0,
     });
+    await signOut().catch(() => {});
+    await forgetBackupKey();
   } finally {
     userInitiatedSignOut = false;
   }

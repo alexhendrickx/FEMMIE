@@ -47,6 +47,8 @@ export interface FakeServer {
   /** Recorded table operations, in order. */
   ops: { table: string; op: Op; limit?: number; rows?: Row[]; filters?: string[] }[];
   rules: Rule[];
+  /** Called after every table operation, e.g. to change state between two chunks. */
+  onOp: ((table: string, op: Op) => void) | null;
   listeners: Set<AuthListener>;
   tick: number;
   reset(): void;
@@ -67,6 +69,7 @@ export const server: FakeServer = {
   authCalls: [],
   ops: [],
   rules: [],
+  onOp: null,
   listeners: new Set(),
   tick: 0,
   reset() {
@@ -78,6 +81,7 @@ export const server: FakeServer = {
     this.authCalls.length = 0;
     this.ops.length = 0;
     this.rules.length = 0;
+    this.onOp = null;
     this.listeners.clear();
     this.tick = 0;
   },
@@ -286,7 +290,9 @@ class Query implements PromiseLike<Result> {
 
     const userId = server.session?.userId;
     if (!userId) return this.fail({ status: 401, code: 'PGRST301', message: 'JWT required' });
-    return this.run(userId);
+    const result = this.run(userId);
+    server.onOp?.(this.table, this.op);
+    return result;
   }
 
   private mine(userId: string): Row[] {

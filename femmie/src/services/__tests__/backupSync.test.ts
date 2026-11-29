@@ -46,6 +46,7 @@ import {
   decryptRow,
   dropBackupKeyFromMemory,
   encryptRecord,
+  forgetBackupKey,
   loadBackupKey,
   rowId,
   storeBackupKey,
@@ -270,6 +271,25 @@ describe('offline, outage and expired session', () => {
     expect(logsNow()['2026-11-03']).toBeDefined();
   });
 
+  it('an empty key_material read after the session vanished is not "deleted elsewhere"', async () => {
+    await enablePhone();
+    putLogs(logOf('2026-11-03', iso(10, 3)));
+    let first = true;
+    server.onOp = (table) => {
+      if (table === 'key_material' && first) {
+        first = false;
+        server.tables.key_material.clear();
+        server.session = null;
+      }
+    };
+
+    await syncNow('manual');
+
+    expect(backupNow().enabled).toBe(true);
+    expect(backupNow().status).toBe('needsSignIn');
+    expect(await loadBackupKey()).not.toBeNull();
+  });
+
   it('no session: needs sign-in, BK and logs stay, no table is touched', async () => {
     await enablePhone();
     server.session = null;
@@ -320,6 +340,33 @@ describe('uploads in chunks', () => {
     expect(server.upserts().map((r) => r.length)).toEqual([100, 50]);
     expect(Object.keys(backupNow().synced)).toHaveLength(250);
     expect(backupNow().lastBackupAt).not.toBeNull();
+  });
+});
+
+describe('turning backup off during a run', () => {
+  it('forgetting the key between chunks stops the upload: no further upsert', async () => {
+    await enablePhone();
+    putLogs(...Array.from({ length: 250 }, (_, i) => logOf(dayN(i), new Date(Date.UTC(2026, 0, 1, 0, 0, i)).toISOString())));
+    server.onOp = (table, op) => {
+      if (table === 'logs' && op === 'upsert') {
+        server.onOp = null;
+        backupNow().patch({ enabled: false });
+        void forgetBackupKey();
+      }
+    };
+
+    await syncNow('manual');
+
+    expect(server.upserts()).toHaveLength(1);
+    expect(Object.keys(backupNow().synced)).toHaveLength(100);
+    expect(backupNow().enabled).toBe(false);
+  });
+
+  it('an in-flight run holds its own key: zeroing the stored copy cannot make it upload under zeros', async () => {
+    await enablePhone();
+    const held = (await loadBackupKey())!;
+    await forgetBackupKey();
+    expect(Array.from(held).every((b) => b === 7)).toBe(true);
   });
 });
 

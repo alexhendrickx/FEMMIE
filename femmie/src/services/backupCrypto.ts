@@ -81,6 +81,15 @@ export async function isBackupCryptoAvailable(): Promise<boolean> {
 
 const utf8 = (text: string): Uint8Array => new TextEncoder().encode(text);
 
+/**
+ * A plain Uint8Array that owns its memory. react-native-libsodium turns a view into an
+ * ArrayBuffer with `slice().buffer`, which for a Buffer view is the WHOLE underlying
+ * buffer, so every Buffer or `subarray` must be copied before it reaches libsodium.
+ */
+const own = (bytes: Uint8Array): Uint8Array => new Uint8Array(bytes);
+
+const isAllZero = (bytes: Uint8Array): boolean => bytes.every((b) => b === 0);
+
 function b64url(bytes: Uint8Array): string {
   return Buffer.from(bytes).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
@@ -142,7 +151,7 @@ export async function unwrapKey(wrapped: string, wrappingKey: Uint8Array): Promi
   try {
     const combined = Buffer.from(wrapped, 'base64');
     const n = s.crypto_secretbox_NONCEBYTES;
-    const key = s.crypto_secretbox_open_easy(combined.subarray(n), combined.subarray(0, n), wrappingKey);
+    const key = s.crypto_secretbox_open_easy(own(combined.subarray(n)), own(combined.subarray(0, n)), wrappingKey);
     return key && key.length === KEY_BYTES ? key : null;
   } catch {
     return null;
@@ -189,7 +198,7 @@ export interface EncryptedRow {
 /** Throws when libsodium or a valid BK is missing. There is no fallback. */
 export async function encryptRecord(bk: Uint8Array, record: BackupRecord): Promise<EncryptedRow> {
   const s = await loadSodium();
-  if (bk.length !== KEY_BYTES) throw new Error('Backup key missing: refusing to encrypt');
+  if (bk.length !== KEY_BYTES || isAllZero(bk)) throw new Error('Backup key missing: refusing to encrypt');
   const nonce = s.randombytes_buf(s.crypto_secretbox_NONCEBYTES);
   const box = s.crypto_secretbox_easy(utf8(buildEnvelope(record)), nonce, bk);
   const payload: EncryptedPayload = {
@@ -212,8 +221,8 @@ export async function decryptRow(bk: Uint8Array, row: EncryptedRow): Promise<Bac
       return null;
     }
     const plain = s.crypto_secretbox_open_easy(
-      Buffer.from(payload.ciphertext, 'base64'),
-      Buffer.from(payload.nonce, 'base64'),
+      own(Buffer.from(payload.ciphertext, 'base64')),
+      own(Buffer.from(payload.nonce, 'base64')),
       bk,
     );
     if (!plain) return null;
@@ -229,16 +238,19 @@ export async function decryptRow(bk: Uint8Array, row: EncryptedRow): Promise<Bac
 
 let memoryKey: Uint8Array | null = null;
 
-/** BK from memory, else the Keychain. Null when this phone holds none. */
+/**
+ * BK from memory, else the Keychain. Null when this phone holds none. Returns a copy:
+ * a caller (a sync run) keeps a key of its own, and `forgetBackupKey` zeroes only ours.
+ */
 export async function loadBackupKey(): Promise<Uint8Array | null> {
-  if (memoryKey) return memoryKey;
+  if (memoryKey) return own(memoryKey);
   await ensureFreshInstallChecked();
   const stored = await SecureStore.getItemAsync(BACKUP_KEY_ITEM);
   if (!stored) return null;
-  const key = new Uint8Array(Buffer.from(stored, 'base64'));
-  if (key.length !== KEY_BYTES) return null;
+  const key = own(Buffer.from(stored, 'base64'));
+  if (key.length !== KEY_BYTES || isAllZero(key)) return null;
   memoryKey = key;
-  return key;
+  return own(key);
 }
 
 export async function storeBackupKey(bk: Uint8Array): Promise<void> {
@@ -246,7 +258,7 @@ export async function storeBackupKey(bk: Uint8Array): Promise<void> {
   await SecureStore.setItemAsync(BACKUP_KEY_ITEM, Buffer.from(bk).toString('base64'), {
     keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
   });
-  memoryKey = bk;
+  memoryKey = own(bk);
 }
 
 /** Test hook: drop the in-memory copy without touching the Keychain (simulates a restart). */

@@ -105,17 +105,29 @@ async function run(): Promise<SyncSummary> {
     }
     store.patch({ status: 'syncing', progress: null });
     if (!(await keyMaterialExists())) {
+      // An empty read also happens when the session vanished mid-run (RLS then hides
+      // every row). Only a still-valid session means the backup was really deleted.
+      if (!(await requireSession())) {
+        store.patch({ status: 'needsSignIn', progress: null });
+        return EMPTY;
+      }
       await handleBackupDeletedElsewhere();
       return EMPTY;
     }
     const pulledDays = await pull(bk);
     await push(bk, session.userId);
+    if (!stillEnabled()) return EMPTY;
     finish();
     return { ok: true, pulledDays };
   } catch (e) {
     useBackupStore.getState().patch({ status: STATUS_FOR[classifyBackupError(e)], progress: null });
     return EMPTY;
   }
+}
+
+/** Backup can be turned off (sign-out, deletion) while a run is in flight. */
+function stillEnabled(): boolean {
+  return useBackupStore.getState().enabled;
 }
 
 async function keyMaterialExists(): Promise<boolean> {
@@ -199,6 +211,7 @@ async function pull(bk: Uint8Array): Promise<number> {
   let pulledDays = 0;
 
   for (;;) {
+    if (!stillEnabled()) return pulledDays;
     let query = supabase
       .from('logs')
       .select('id,payload,updated_at')
@@ -219,6 +232,7 @@ async function pull(bk: Uint8Array): Promise<number> {
       else unreadable += 1;
       newestUpdate = laterOf(newestUpdate, row.updated_at);
     }
+    if (!stillEnabled()) return pulledDays;
     mergePage(records);
     pulledDays += records.filter((r) => r.log).length;
     const pageNewest = newestLogDate(records);
@@ -230,6 +244,7 @@ async function pull(bk: Uint8Array): Promise<number> {
     lastId = rows[rows.length - 1].id;
   }
 
+  if (!stillEnabled()) return pulledDays;
   const backup = useBackupStore.getState();
   if (full && backup.restorePending) applySeedRuleOnce(newestDate);
   backup.patch({
@@ -244,6 +259,7 @@ async function push(bk: Uint8Array, userId: string): Promise<void> {
   const dirty = selectDirty({ logs, tombstones }, useBackupStore.getState().synced);
   let done = 0;
   for (const group of chunk(dirty, PUSH_CHUNK)) {
+    if (!stillEnabled()) return;
     const rows = [];
     for (const record of group) {
       const { id, payload } = await encryptRecord(bk, record);

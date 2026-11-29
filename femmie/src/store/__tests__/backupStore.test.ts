@@ -4,6 +4,9 @@
  */
 const mockMem = new Map<string, string>();
 
+// Real libsodium (WASM), so "encrypted" means encrypted and not the dev base64 fallback.
+jest.mock('react-native-libsodium', () => require('libsodium-wrappers-sumo'));
+
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
   default: {
@@ -18,8 +21,13 @@ jest.mock('expo-secure-store', () => ({
   deleteItemAsync: jest.fn(async () => {}),
 }));
 
+import sodium from 'libsodium-wrappers-sumo';
 import { useBackupStore, migrateBackupState } from '../backupStore';
 import { encryptedWritesSettled } from '../../services/secureStorage';
+
+beforeAll(async () => {
+  await sodium.ready;
+});
 
 beforeEach(() => {
   mockMem.clear();
@@ -41,6 +49,8 @@ it('writes an encrypted envelope with no readable email or date', async () => {
   const envelope = JSON.parse(onDisk);
   expect(typeof envelope.ciphertext).toBe('string');
   expect(typeof envelope.nonce).toBe('string');
+  expect(envelope.nonce).not.toBe('PLAINTEXT_FALLBACK');
+  expect(Buffer.from(envelope.ciphertext, 'base64').toString('latin1')).not.toContain('someone@example.com');
 });
 
 it('never persists the runtime status, progress or unreadable count', async () => {
