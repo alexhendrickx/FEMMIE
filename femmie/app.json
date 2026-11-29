@@ -16,7 +16,8 @@
         "usesNonExemptEncryption": false
       },
       "buildNumber": "7",
-      "appleTeamId": "RW75468DH6"
+      "appleTeamId": "RW75468DH6",
+      "deploymentTarget": "16.4"
     },
     "android": {
       "adaptiveIcon": {
@@ -25,14 +26,6 @@
       "package": "com.femmie.app"
     },
     "plugins": [
-      [
-        "expo-build-properties",
-        {
-          "ios": {
-            "deploymentTarget": "15.1"
-          }
-        }
-      ],
       "./plugins/withResourceBundleDeploymentTarget",
       "expo-notifications",
       "expo-secure-store",

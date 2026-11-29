@@ -61,7 +61,7 @@ export function WipeConfirmSheet({ visible, onConfirm, onCancel }: WipeConfirmSh
 
 const styles = StyleSheet.create({
   overlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: colors.overlay,
   },
   sheet: {
