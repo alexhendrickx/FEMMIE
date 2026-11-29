@@ -6,9 +6,6 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "splash": {
-      "backgroundColor": "#F7F7FA"
-    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.femmie.app",
@@ -16,7 +13,8 @@
         "usesNonExemptEncryption": false
       },
       "buildNumber": "7",
-      "appleTeamId": "RW75468DH6"
+      "appleTeamId": "RW75468DH6",
+      "deploymentTarget": "16.4"
     },
     "android": {
       "adaptiveIcon": {
@@ -29,7 +27,7 @@
         "expo-build-properties",
         {
           "ios": {
-            "deploymentTarget": "15.1"
+            "enableSceneSupport": true
           }
         }
       ],
@@ -45,7 +43,8 @@
       ],
       "react-native-health-connect",
       "expo-asset",
-      "react-native-libsodium"
+      "react-native-libsodium",
+      "expo-splash-screen"
     ],
     "extra": {
       "eas": {
