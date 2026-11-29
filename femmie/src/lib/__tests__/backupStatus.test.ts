@@ -1,0 +1,135 @@
+import * as status from '../backupStatus';
+import { backupCardCopy, classifyBackupError, formatLastBackup, type BackupCardState } from '../backupStatus';
+
+describe('classifyBackupError', () => {
+  it('maps a failed network request and an abort to offline', () => {
+    expect(classifyBackupError(new TypeError('Network request failed'))).toBe('offline');
+    expect(classifyBackupError({ name: 'AbortError', message: 'aborted' })).toBe('offline');
+  });
+
+  it('maps 5xx to unavailable', () => {
+    for (const s of [500, 503, 540]) expect(classifyBackupError({ status: s })).toBe('unavailable');
+  });
+
+  it('maps 429, credentials and session errors', () => {
+    expect(classifyBackupError({ status: 429 })).toBe('rateLimited');
+    expect(classifyBackupError({ status: 400, code: 'invalid_credentials' })).toBe('wrongPassword');
+    expect(classifyBackupError({ status: 401 })).toBe('needsSignIn');
+    expect(classifyBackupError({ code: 'refresh_token_not_found' })).toBe('needsSignIn');
+  });
+
+  it('maps account errors', () => {
+    expect(classifyBackupError({ status: 422, code: 'user_already_exists' })).toBe('emailTaken');
+    expect(classifyBackupError({ code: 'email_not_confirmed' })).toBe('emailNotConfirmed');
+  });
+
+  it('gives unknown for anything else, such as a 400 from a check constraint', () => {
+    expect(classifyBackupError({ status: 400, code: '23514', message: 'violates check' })).toBe('unknown');
+    expect(classifyBackupError(null)).toBe('unknown');
+    expect(classifyBackupError('x')).toBe('unknown');
+  });
+});
+
+describe('formatLastBackup', () => {
+  const now = new Date(2026, 10, 29, 12, 0);
+  it('formats today, yesterday and older days in local time', () => {
+    expect(formatLastBackup(new Date(2026, 10, 29, 21, 34).toISOString(), now)).toBe('today at 21:34');
+    expect(formatLastBackup(new Date(2026, 10, 28, 21, 34).toISOString(), now)).toBe('yesterday at 21:34');
+    expect(formatLastBackup(new Date(2026, 10, 26, 9, 5).toISOString(), now)).toBe('on 26 Nov');
+    expect(formatLastBackup(null, now)).toBeNull();
+    expect(formatLastBackup('garbage', now)).toBeNull();
+  });
+});
+
+describe('backupCardCopy', () => {
+  const at = new Date(2026, 10, 29, 9, 5).toISOString();
+  const now = new Date(2026, 10, 29, 12, 0);
+  const states: BackupCardState[] = [
+    { kind: 'off' },
+    { kind: 'signedOut', email: 'a@b.co' },
+    { kind: 'noKey', email: 'a@b.co' },
+    { kind: 'syncing', done: 1200, total: 3653 },
+    { kind: 'upToDate', lastBackupAt: at },
+    { kind: 'pending', pending: 3, lastBackupAt: at },
+    { kind: 'offline' },
+    { kind: 'unavailable', lastBackupAt: at },
+    { kind: 'needsSignIn' },
+    { kind: 'locked' },
+  ];
+
+  it('returns the S1 strings', () => {
+    const titles = states.map((s) => backupCardCopy(s, now).title);
+    expect(titles).toEqual([
+      'Backup is off',
+      'Signed out of backup',
+      'Finish setting up backup',
+      'Backing up…',
+      'Backup is on',
+      'Backup is on',
+      'Waiting for a connection',
+      'Backup is unavailable right now',
+      'Sign in again to keep backing up',
+      'Unlock your backup',
+    ]);
+    expect(backupCardCopy(states[3], now).body).toBe('1,200 of 3,653 days');
+    expect(backupCardCopy(states[4], now).body).toBe('Last backed up today at 09:05.');
+    expect(backupCardCopy(states[5], now).body).toBe(
+      '3 days waiting to back up. Last backed up today at 09:05.',
+    );
+    expect(backupCardCopy({ kind: 'upToDate', lastBackupAt: null }, now).body).toBe('Not backed up yet.');
+    expect(backupCardCopy(states[0], now).actions).toEqual(['Turn on backup', 'I already have a backup']);
+  });
+
+  it('says the logs are safe on this phone when offline or unavailable', () => {
+    expect(backupCardCopy({ kind: 'offline' }, now).body).toContain('safe on this phone');
+    expect(backupCardCopy(states[7], now).body).toContain('safe on this phone');
+  });
+
+  it('signed-out copy says the backup is still on the server and never claims phone-only', () => {
+    const body = backupCardCopy(states[1], now).body;
+    expect(body).toContain('still on our server');
+    expect(body).not.toContain('only on this phone');
+    expect(backupCardCopy(states[2], now).body.toLowerCase()).not.toContain('nothing is backed up');
+  });
+});
+
+/** Every string the module exports, however nested. */
+function allStrings(value: unknown): string[] {
+  if (typeof value === 'string') return [value];
+  if (Array.isArray(value)) return value.flatMap(allStrings);
+  if (typeof value === 'object' && value !== null) return Object.values(value).flatMap(allStrings);
+  return [];
+}
+
+describe('copy claims', () => {
+  const text = allStrings(
+    Object.entries(status)
+      .filter(([, v]) => typeof v !== 'function')
+      .map(([, v]) => v),
+  )
+    .join('\n')
+    .toLowerCase();
+
+  it.each([
+    'coming soon',
+    'transparency report',
+    'secure enclave',
+    'sqlite',
+    'cloud backup',
+    'we can reset',
+    "can't reset your password",
+    'everywhere, in one tap',
+    'at any time',
+    'never lose',
+    "can't be lost",
+    'always available',
+  ])('never says "%s"', (claim) => {
+    expect(text).not.toContain(claim);
+  });
+
+  it('carries the honest recovery lines', () => {
+    expect(status.ENABLE_COPY.notice).toContain('only your recovery code can unlock your backup');
+    expect(status.ENABLE_COPY.points[1]).toContain('does not unlock it');
+    expect(status.CANNOT_UNLOCK_COPY.body).toContain('your old password');
+  });
+});
