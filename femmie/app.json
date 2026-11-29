@@ -43,7 +43,8 @@
       ],
       "react-native-health-connect",
       "expo-asset",
-      "react-native-libsodium"
+      "react-native-libsodium",
+      "expo-splash-screen"
     ],
     "extra": {
       "eas": {
