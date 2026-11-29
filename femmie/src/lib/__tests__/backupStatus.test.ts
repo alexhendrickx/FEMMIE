@@ -1,5 +1,11 @@
 import * as status from '../backupStatus';
-import { backupCardCopy, classifyBackupError, formatLastBackup, type BackupCardState } from '../backupStatus';
+import {
+  backupCardCopy,
+  classifyBackupError,
+  deriveCardState,
+  formatLastBackup,
+  type BackupCardState,
+} from '../backupStatus';
 
 describe('classifyBackupError', () => {
   it('maps a failed network request and an abort to offline', () => {
@@ -90,6 +96,30 @@ describe('backupCardCopy', () => {
     expect(body).toContain('still on our server');
     expect(body).not.toContain('only on this phone');
     expect(backupCardCopy(states[2], now).body.toLowerCase()).not.toContain('nothing is backed up');
+  });
+});
+
+describe('deriveCardState', () => {
+  const base = {
+    enabled: true,
+    email: 'a@b.co',
+    hasSession: true,
+    status: 'idle' as const,
+    progress: null,
+    lastBackupAt: null,
+    pending: 0,
+  };
+
+  it('picks the card for each situation', () => {
+    expect(deriveCardState({ ...base, enabled: false, email: null, hasSession: false }).kind).toBe('off');
+    expect(deriveCardState({ ...base, enabled: false, hasSession: false }).kind).toBe('signedOut');
+    expect(deriveCardState({ ...base, enabled: false }).kind).toBe('noKey');
+    expect(deriveCardState({ ...base, status: 'syncing', progress: { done: 1, total: 2 } }).kind).toBe('syncing');
+    expect(deriveCardState({ ...base, pending: 2 }).kind).toBe('pending');
+    expect(deriveCardState(base).kind).toBe('upToDate');
+    for (const kind of ['offline', 'unavailable', 'needsSignIn', 'locked'] as const) {
+      expect(deriveCardState({ ...base, status: kind }).kind).toBe(kind);
+    }
   });
 });
 

@@ -60,6 +60,9 @@ async function loadSodium(): Promise<Sodium> {
     lib = mod.default ?? mod;
     if (!lib || typeof lib.crypto_secretbox_easy !== 'function') throw new Error('missing');
     await lib.ready;
+    // The module can import fine and still have no native layer behind it (Expo Go, the
+    // Node test runner). Calling a primitive is the only honest availability check.
+    lib.crypto_generichash(16, new Uint8Array(1));
   } catch {
     throw new BackupCryptoUnavailableError();
   }
