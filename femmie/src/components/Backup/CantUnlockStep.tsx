@@ -1,0 +1,45 @@
+import React, { useState } from 'react';
+import { Alert } from 'react-native';
+import { signOutOfBackup } from '../../services/backupAccount';
+import { useLogStore } from '../../store/logStore';
+import { cantUnlockCopy } from '../../lib/backupFlow';
+import { BACKUP_DIALOGS, CANNOT_UNLOCK_COPY } from '../../lib/backupStatus';
+import { BackLink, Button, Lead, LinkButton, Screen, Title } from './ui';
+
+interface Props {
+  onBack: () => void;
+  /** After the user confirms: ask for a password for the new backup. */
+  onReplace: (buttonLabel: string) => void;
+  onLeave: () => void;
+}
+
+/** S8: nobody can open this backup. Replacing it needs a confirmation and a new password. */
+export function CantUnlockStep({ onBack, onReplace, onLeave }: Props) {
+  const days = useLogStore((s) => Object.keys(s.logs).length);
+  const [leaving, setLeaving] = useState(false);
+  const copy = cantUnlockCopy(days);
+
+  const confirmReplace = () => {
+    Alert.alert(BACKUP_DIALOGS.replaceTitle, BACKUP_DIALOGS.replaceBody, [
+      { text: BACKUP_DIALOGS.cancel, style: 'cancel' },
+      { text: BACKUP_DIALOGS.replaceConfirm, style: 'destructive', onPress: () => onReplace(copy.button) },
+    ]);
+  };
+
+  const notNow = async () => {
+    setLeaving(true);
+    await signOutOfBackup().catch(() => undefined);
+    onLeave();
+  };
+
+  return (
+    <Screen>
+      <BackLink label="Back" onPress={onBack} disabled={leaving} />
+      <Title>{CANNOT_UNLOCK_COPY.title}</Title>
+      <Lead>{CANNOT_UNLOCK_COPY.body}</Lead>
+      <Lead>{copy.body}</Lead>
+      <Button label={copy.button} onPress={confirmReplace} variant="danger" disabled={leaving} />
+      <LinkButton label={CANNOT_UNLOCK_COPY.notNow} onPress={() => void notNow()} disabled={leaving} />
+    </Screen>
+  );
+}

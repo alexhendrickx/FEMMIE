@@ -1,0 +1,67 @@
+import React, { useEffect, useState } from 'react';
+import { StyleSheet } from 'react-native';
+import { unlockWithRecoveryCode } from '../../services/backupAccount';
+import {
+  canSubmitRecoveryCode,
+  errorLine,
+  formatRecoveryInput,
+  stepAfterFlow,
+  type BackupStep,
+} from '../../lib/backupFlow';
+import { RECOVERY_ENTRY_COPY } from '../../lib/backupStatus';
+import { BackLink, Button, ErrorLine, Field, Lead, LinkButton, Screen, Title, monoFont } from './ui';
+import { useBackupAction } from './useBackupAction';
+
+interface Props {
+  onNext: (step: BackupStep) => void;
+  onBack: () => void;
+  onNoCode: () => void;
+  onBusyChange: (busy: boolean) => void;
+}
+
+/** S7: capitals, with dashes added while typing. */
+export function RecoveryCodeEntryStep({ onNext, onBack, onNoCode, onBusyChange }: Props) {
+  const [code, setCode] = useState('');
+  const { busy, error, run } = useBackupAction(onBusyChange);
+
+  useEffect(() => () => setCode(''), []);
+
+  const submit = async () => {
+    const result = await run(() => unlockWithRecoveryCode(code));
+    if (result) onNext(stepAfterFlow(result));
+  };
+
+  return (
+    <Screen>
+      <BackLink label="Back" onPress={onBack} disabled={busy} />
+      <Title>{RECOVERY_ENTRY_COPY.title}</Title>
+      <Lead>{RECOVERY_ENTRY_COPY.body}</Lead>
+      <Field
+        label="Recovery code"
+        value={code}
+        onChangeText={(text) => setCode(formatRecoveryInput(text))}
+        placeholder={RECOVERY_ENTRY_COPY.placeholder}
+        editable={!busy}
+        style={styles.code}
+        autoCapitalize="characters"
+        autoCorrect={false}
+        spellCheck={false}
+        autoComplete="off"
+        textContentType="none"
+        maxLength={29}
+      />
+      <ErrorLine>{error ? errorLine(error) : null}</ErrorLine>
+      <Button
+        label={RECOVERY_ENTRY_COPY.button}
+        onPress={() => void submit()}
+        disabled={!canSubmitRecoveryCode(code, busy)}
+        busy={busy}
+      />
+      <LinkButton label={RECOVERY_ENTRY_COPY.noCode} onPress={onNoCode} disabled={busy} />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  code: { fontFamily: monoFont, fontSize: 15, minHeight: 48 },
+});

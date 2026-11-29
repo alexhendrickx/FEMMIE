@@ -68,6 +68,25 @@ describe('local-first start', () => {
     for (const f of backupFiles) expect(read(f)).not.toContain('console.');
   });
 
+  it('the Backup screens never log, hold no colour literals and use no emoji', () => {
+    const screens = sourceFiles(path.join(root, 'src/components/Backup'));
+    expect(screens.length).toBeGreaterThanOrEqual(8);
+    for (const f of [...screens, path.join(root, 'src/lib/backupFlow.ts')]) {
+      const src = read(f);
+      expect(src).not.toContain('console.');
+      expect(src).not.toMatch(/#[0-9A-Fa-f]{6}\b/);
+      expect(src).not.toMatch(/\p{Extended_Pictographic}/u);
+    }
+  });
+
+  it('the recovery code is shared with Share only, never copied to the clipboard or stored', () => {
+    const step = read(path.join(root, 'src/components/Backup/RecoveryCodeStep.tsx'));
+    expect(step).toContain('Share.share');
+    for (const f of sourceFiles(path.join(root, 'src/components/Backup'))) {
+      expect(read(f)).not.toMatch(/Clipboard|AsyncStorage|SecureStore|setItem/);
+    }
+  });
+
   it('logs are saved through DailyFlow without the seeded flag', () => {
     expect(read(path.join(root, 'src/components/DailyFlow/DailyFlow.tsx'))).not.toContain('seeded');
   });

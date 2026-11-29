@@ -1,0 +1,126 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { legacySignIn, signInToBackup } from '../../services/backupAccount';
+import { useBackupStore } from '../../store/backupStore';
+import { useLogStore } from '../../store/logStore';
+import {
+  canSubmitSignIn,
+  errorLine,
+  restoredCopy,
+  showLegacyLink,
+  signInNotices,
+  signInProgressLabel,
+  stepAfterFlow,
+  type BackupStep,
+} from '../../lib/backupFlow';
+import { isEmailShape } from '../../lib/backupInput';
+import { BACKUP_ERRORS, SIGN_IN_COPY } from '../../lib/backupStatus';
+import { colors } from '../../theme/colors';
+import { Button, ErrorLine, Field, InfoCard, Lead, Screen, Title } from './ui';
+import { useBackupAction } from './useBackupAction';
+
+interface Props {
+  onNext: (step: BackupStep) => void;
+  onBusyChange: (busy: boolean) => void;
+}
+
+/** S5: sign in to an existing backup, with progress while it unlocks and restores. */
+export function SignInStep({ onNext, onBusyChange }: Props) {
+  const storedEmail = useBackupStore((s) => s.email);
+  const progress = useBackupStore((s) => s.progress);
+  const logs = useLogStore((s) => s.logs);
+  const [email, setEmail] = useState(storedEmail ?? '');
+  const [password, setPassword] = useState('');
+  const [badEmail, setBadEmail] = useState(false);
+  const { busy, error, run } = useBackupAction(onBusyChange);
+
+  useEffect(() => () => setPassword(''), []);
+
+  const notices = useMemo(() => {
+    const all = Object.values(logs);
+    return signInNotices(all.length > 0, all.some((l) => l.seeded));
+  }, [logs]);
+
+  const attempt = async (call: typeof signInToBackup) => {
+    // Email shape only: any password must reach the server so E3 and E12 behave.
+    setBadEmail(!isEmailShape(email));
+    if (!isEmailShape(email)) return;
+    const result = await run(() => call({ email, password }));
+    if (result) onNext(stepAfterFlow(result));
+  };
+
+  const line = badEmail ? BACKUP_ERRORS.invalidEmail : error ? errorLine(error) : null;
+
+  return (
+    <Screen>
+      <Title>{SIGN_IN_COPY.title}</Title>
+      <Lead>{SIGN_IN_COPY.body}</Lead>
+      {notices.length > 0 && <InfoCard lines={notices} />}
+      <Field
+        label={SIGN_IN_COPY.email}
+        value={email}
+        onChangeText={setEmail}
+        editable={!busy}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoCorrect={false}
+        textContentType="username"
+        autoComplete="email"
+      />
+      <Field
+        label={SIGN_IN_COPY.password}
+        value={password}
+        onChangeText={setPassword}
+        editable={!busy}
+        secureTextEntry
+        autoCapitalize="none"
+        autoCorrect={false}
+        textContentType="password"
+        autoComplete="current-password"
+      />
+      <ErrorLine>{line}</ErrorLine>
+      <Button
+        label={busy ? signInProgressLabel(progress) : SIGN_IN_COPY.button}
+        onPress={() => void attempt(signInToBackup)}
+        disabled={!canSubmitSignIn(email, password, busy)}
+        busy={busy}
+      />
+      {showLegacyLink(error) && !busy && (
+        <View style={styles.legacy}>
+          <Text style={styles.legacyPrompt}>{SIGN_IN_COPY.legacyPrompt}</Text>
+          <Button
+            label={SIGN_IN_COPY.legacyLink}
+            onPress={() => void attempt(legacySignIn)}
+            variant="link"
+            compact
+            disabled={!canSubmitSignIn(email, password, busy)}
+          />
+        </View>
+      )}
+    </Screen>
+  );
+}
+
+/** The success view of S5 (also after "Turn on backup" signed in to an existing backup). */
+export function RestoredStep({ days, onDone }: { days: number; onDone: () => void }) {
+  const copy = restoredCopy(days);
+  return (
+    <Screen>
+      <View style={styles.done}>
+        <Text style={styles.doneTitle} accessibilityRole="header">
+          {copy.title}
+        </Text>
+        <Text style={styles.doneBody}>{copy.body}</Text>
+      </View>
+      <Button label={SIGN_IN_COPY.doneButton} onPress={onDone} />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  legacy: { alignItems: 'center', gap: 0 },
+  legacyPrompt: { fontSize: 13, color: colors.textSecondary },
+  done: { backgroundColor: colors.surface, borderRadius: 14, padding: 18, gap: 6 },
+  doneTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
+  doneBody: { fontSize: 13, color: colors.textSecondary },
+});

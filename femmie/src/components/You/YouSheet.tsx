@@ -10,10 +10,12 @@ import {
 } from 'react-native';
 import { HealthIntegrationScreen } from '../HealthIntegration/HealthIntegrationScreen';
 import { PrivacyScreen } from '../PrivacyScreen';
+import { BackupFlow } from '../Backup';
 import { SettingsScreen } from './SettingsScreen';
+import type { BackupStep } from '../../lib/backupFlow';
 import { colors } from '../../theme/colors';
 
-type YouView = 'list' | 'health' | 'privacy' | 'settings';
+type YouView = 'list' | 'health' | 'privacy' | 'settings' | 'backup';
 
 interface YouSheetProps {
   visible: boolean;
@@ -31,14 +33,44 @@ const TITLES: Record<YouView, string> = {
   health: 'Health',
   privacy: 'Privacy',
   settings: 'Settings',
+  backup: 'Backup',
+};
+
+/** Back goes up one level: the Backup flow returns to Settings, the rest to the list. */
+const BACK_TO: Record<Exclude<YouView, 'list'>, YouView> = {
+  health: 'list',
+  privacy: 'list',
+  settings: 'list',
+  backup: 'settings',
 };
 
 export function YouSheet({ visible, onClose }: YouSheetProps) {
   const [view, setView] = useState<YouView>('list');
+  const [backupStep, setBackupStep] = useState<BackupStep | null>(null);
+  const [flowBusy, setFlowBusy] = useState(false);
+
+  const leaveBackup = () => {
+    setBackupStep(null);
+    setFlowBusy(false);
+    setView('settings');
+  };
+
+  const openBackup = (step: BackupStep) => {
+    setBackupStep(step);
+    setView('backup');
+  };
 
   const handleClose = () => {
+    if (flowBusy) return;
+    setBackupStep(null);
     setView('list');
     onClose();
+  };
+
+  const handleBack = () => {
+    if (flowBusy || view === 'list') return;
+    if (view === 'backup') leaveBackup();
+    else setView(BACK_TO[view]);
   };
 
   return (
@@ -52,9 +84,11 @@ export function YouSheet({ visible, onClose }: YouSheetProps) {
         <View style={styles.header}>
           {view !== 'list' ? (
             <TouchableOpacity
-              onPress={() => setView('list')}
+              onPress={handleBack}
+              disabled={flowBusy}
               accessibilityRole="button"
               accessibilityLabel="Back"
+              accessibilityState={{ disabled: flowBusy }}
             >
               <Text style={styles.headerAction}>‹ Back</Text>
             </TouchableOpacity>
@@ -64,8 +98,10 @@ export function YouSheet({ visible, onClose }: YouSheetProps) {
           <Text style={styles.headerTitle}>{TITLES[view]}</Text>
           <TouchableOpacity
             onPress={handleClose}
+            disabled={flowBusy}
             accessibilityRole="button"
             accessibilityLabel="Close"
+            accessibilityState={{ disabled: flowBusy }}
           >
             <Text style={styles.headerAction}>×</Text>
           </TouchableOpacity>
@@ -91,7 +127,10 @@ export function YouSheet({ visible, onClose }: YouSheetProps) {
 
         {view === 'health' && <HealthIntegrationScreen />}
         {view === 'privacy' && <PrivacyScreen />}
-        {view === 'settings' && <SettingsScreen />}
+        {view === 'settings' && <SettingsScreen onOpenBackup={openBackup} />}
+        {view === 'backup' && backupStep && (
+          <BackupFlow initial={backupStep} onExit={leaveBackup} onBusyChange={setFlowBusy} />
+        )}
       </SafeAreaView>
     </Modal>
   );

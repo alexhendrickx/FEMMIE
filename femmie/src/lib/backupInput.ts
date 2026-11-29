@@ -14,6 +14,10 @@ export function normalizeEmail(email: string): string {
 
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+export function isEmailShape(email: string): boolean {
+  return EMAIL_SHAPE.test(normalizeEmail(email));
+}
+
 /** Returns the first problem in S2's order, or null when the input is fine. */
 export function validateBackupCredentials(input: {
   email: string;
@@ -21,7 +25,7 @@ export function validateBackupCredentials(input: {
   repeat: string;
 }): BackupInputError | null {
   const email = normalizeEmail(input.email);
-  if (!EMAIL_SHAPE.test(email)) return 'invalidEmail';
+  if (!isEmailShape(email)) return 'invalidEmail';
   if (input.password.length < MIN_PASSWORD_LENGTH) return 'passwordTooShort';
   if (input.password !== input.repeat) return 'passwordMismatch';
   if (normalizeEmail(input.password) === email) return 'passwordIsEmail';

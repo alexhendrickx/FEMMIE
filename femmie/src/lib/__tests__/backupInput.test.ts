@@ -1,4 +1,4 @@
-import { normalizeEmail, validateBackupCredentials } from '../backupInput';
+import { isEmailShape, normalizeEmail, validateBackupCredentials } from '../backupInput';
 
 const ok = { email: 'a@b.co', password: 'longenough1', repeat: 'longenough1' };
 
@@ -22,5 +22,12 @@ describe('validateBackupCredentials', () => {
 
   it('normalizes the email the KDF salt depends on', () => {
     expect(normalizeEmail(' Test@Example.com ')).toBe('test@example.com');
+  });
+});
+
+describe('isEmailShape', () => {
+  it('reads the email the way sign-in will send it', () => {
+    expect(isEmailShape('  Sam@Example.COM ')).toBe(true);
+    for (const bad of ['', 'sam', 'sam@', 'sam@example', 'a b@c.co']) expect(isEmailShape(bad)).toBe(false);
   });
 });
