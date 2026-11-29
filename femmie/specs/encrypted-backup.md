@@ -319,6 +319,7 @@ key_id               = base64url(BLAKE2b-16("femmie-key-id-v1", key = BK))
 - Rotating BK, and protection against a server that replays an old version of a row.
 - Wiping only the phone while the server is unreachable (see open questions).
 - Dropping, altering or deleting from the other app's tables.
+- Password reset by email (S3, S6 and the 6-digit code wrappers). The project has no mail domain or SMTP. Password reset without the old password needs email: the recovery code restores data on this phone and lets you start a new backup (S8). It only works while a session exists, because `key_material` sits behind RLS. A signed-in "Change password" needs the current password. Confirm-email sign-up is also unsupported: `enableBackup` throws `emailNotConfirmed` if the project ever requires it.
 - A scheduled database dump. Android backup rules for the Keystore.
 
 ## Acceptance criteria (these become tests)
