@@ -80,6 +80,7 @@ export async function deleteAccountAndData(signedIn: boolean): Promise<DeletionR
   });
   await step(async () => {
     useBackupStore.getState().reset();
+    await encryptedWritesSettled();
     await useBackupStore.persist.clearStorage();
   });
   await step(() => Promise.all(LEGACY_STORE_KEYS.map((k) => AsyncStorage.removeItem(k))));
