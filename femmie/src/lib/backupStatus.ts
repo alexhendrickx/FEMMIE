@@ -2,7 +2,7 @@
  * Backup error classification and every user-facing string of the backup flows.
  * Pure: no react-native, expo or network imports. Copy is exact (spec S1 to S8).
  */
-import type { BackupErrorKind } from '../types/backup';
+import type { BackupErrorKind, BackupStatus } from '../types/backup';
 import type { BackupInputError } from './backupInput';
 
 // ─── Error classification ────────────────────────────────────────────────────
@@ -175,6 +175,38 @@ export function backupCardCopy(state: BackupCardState, now: Date = new Date()): 
         actions: ['Enter recovery code'],
       };
   }
+}
+
+/** Picks the S1 state from what the stores know. Pure, so every branch is testable. */
+export function deriveCardState(input: {
+  enabled: boolean;
+  email: string | null;
+  hasSession: boolean;
+  status: BackupStatus;
+  progress: { done: number; total: number } | null;
+  lastBackupAt: string | null;
+  pending: number;
+}): BackupCardState {
+  const email = input.email ?? '';
+  if (!input.enabled) {
+    if (input.hasSession) return { kind: 'noKey', email };
+    return input.email ? { kind: 'signedOut', email } : { kind: 'off' };
+  }
+  switch (input.status) {
+    case 'locked':
+      return { kind: 'locked' };
+    case 'needsSignIn':
+      return { kind: 'needsSignIn' };
+    case 'offline':
+      return { kind: 'offline' };
+    case 'unavailable':
+      return { kind: 'unavailable', lastBackupAt: input.lastBackupAt };
+    case 'syncing':
+      if (input.progress) return { kind: 'syncing', ...input.progress };
+  }
+  return input.pending > 0
+    ? { kind: 'pending', pending: input.pending, lastBackupAt: input.lastBackupAt }
+    : { kind: 'upToDate', lastBackupAt: input.lastBackupAt };
 }
 
 // ─── Rows under the card, notices and dialogs ────────────────────────────────

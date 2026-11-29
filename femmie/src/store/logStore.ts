@@ -6,9 +6,10 @@ import type { DailyLog } from '../types/logging';
 
 /**
  * v0: pre-"daily ritual" shape (shortcuts, reminderTime, quickSymptomIds,
- * correlationFeedback). v1: the ritual-only shape below.
+ * correlationFeedback). v1: the ritual-only shape. v2: adds `tombstones` for the
+ * encrypted backup and purges the deleted `femmie-encryption` store.
  */
-export const LOG_STORE_VERSION = 1;
+export const LOG_STORE_VERSION = 2;
 
 /**
  * Persist keys of stores deleted in the daily-ritual refactor. They still hold
@@ -16,7 +17,12 @@ export const LOG_STORE_VERSION = 1;
  * the current DEK, yet no screen shows or wipes them. Removing them on upgrade
  * keeps "what we store" honest.
  */
-export const LEGACY_STORE_KEYS = ['femmie-mood', 'femmie-pain', 'femmie-tags'] as const;
+export const LEGACY_STORE_KEYS = [
+  'femmie-mood',
+  'femmie-pain',
+  'femmie-tags',
+  'femmie-encryption',
+] as const;
 
 async function purgeLegacyStores(): Promise<void> {
   await Promise.all(LEGACY_STORE_KEYS.map((k) => AsyncStorage.removeItem(k).catch(() => {})));
@@ -24,7 +30,7 @@ async function purgeLegacyStores(): Promise<void> {
 
 type PersistedLogState = Pick<
   LogState,
-  'logs' | 'reminderEnabled' | 'cycleLengthPref' | 'phaseContentMuted' | 'onboardingDone'
+  'logs' | 'tombstones' | 'reminderEnabled' | 'cycleLengthPref' | 'phaseContentMuted' | 'onboardingDone'
 >;
 
 /** Keep only the fields the current store owns; fill missing ones with defaults. */
@@ -33,6 +39,7 @@ export function migrateLogState(persisted: unknown): PersistedLogState {
   const logs = p.logs ?? {};
   return {
     logs,
+    tombstones: p.tombstones ?? {},
     reminderEnabled: p.reminderEnabled ?? false,
     cycleLengthPref: p.cycleLengthPref ?? 28,
     phaseContentMuted: p.phaseContentMuted ?? false,
@@ -63,6 +70,11 @@ function todayISO(): string {
 interface LogState {
   /** All logs keyed by YYYY-MM-DD */
   logs: Record<string, DailyLog>;
+  /**
+   * date -> deletion time (ISO). Kept apart from `logs` because readers do
+   * `Object.values(logs)` and must never see a deleted day.
+   */
+  tombstones: Record<string, string>;
   reminderEnabled: boolean;
   /** User-stated typical cycle length (onboarding) — powers day-one prediction. */
   cycleLengthPref: number;
@@ -72,6 +84,13 @@ interface LogState {
   onboardingDone: boolean;
 
   saveLog: (log: Omit<DailyLog, 'savedAt'>) => void;
+  /** Removes the day and records when, so a backup can propagate the deletion. */
+  deleteLog: (date: string) => void;
+  /** Replaces logs and tombstones with an already-merged result (backup pull). */
+  applyBackupMerge: (merged: {
+    logs: Record<string, DailyLog>;
+    tombstones: Record<string, string>;
+  }) => void;
   hasLoggedToday: () => boolean;
   setReminder: (enabled: boolean) => void;
   setCycleLengthPref: (days: number) => void;
@@ -85,6 +104,7 @@ export const useLogStore = create<LogState>()(
   persist(
     (set, get) => ({
       logs: {},
+      tombstones: {},
       reminderEnabled: false,
       cycleLengthPref: 28,
       phaseContentMuted: false,
@@ -93,7 +113,21 @@ export const useLogStore = create<LogState>()(
       saveLog(log) {
         const savedAt = new Date().toISOString();
         const full: DailyLog = { ...log, savedAt };
-        set((state) => ({ logs: { ...state.logs, [log.date]: full } }));
+        set((state) => {
+          const { [log.date]: _cleared, ...tombstones } = state.tombstones;
+          return { logs: { ...state.logs, [log.date]: full }, tombstones };
+        });
+      },
+
+      deleteLog(date) {
+        set((state) => {
+          const { [date]: _removed, ...logs } = state.logs;
+          return { logs, tombstones: { ...state.tombstones, [date]: new Date().toISOString() } };
+        });
+      },
+
+      applyBackupMerge({ logs, tombstones }) {
+        set({ logs, tombstones });
       },
 
       hasLoggedToday() {
@@ -119,6 +153,7 @@ export const useLogStore = create<LogState>()(
       clearAll() {
         set({
           logs: {},
+          tombstones: {},
           reminderEnabled: false,
           cycleLengthPref: 28,
           phaseContentMuted: false,
@@ -133,6 +168,7 @@ export const useLogStore = create<LogState>()(
       version: LOG_STORE_VERSION,
       partialize: (s) => ({
         logs: s.logs,
+        tombstones: s.tombstones,
         reminderEnabled: s.reminderEnabled,
         cycleLengthPref: s.cycleLengthPref,
         phaseContentMuted: s.phaseContentMuted,
@@ -143,7 +179,7 @@ export const useLogStore = create<LogState>()(
         hydrationListeners.forEach((l) => l());
       },
       migrate: async (persisted, version) => {
-        if (version < 1) await purgeLegacyStores();
+        if (version < 2) await purgeLegacyStores();
         return migrateLogState(persisted);
       },
     },

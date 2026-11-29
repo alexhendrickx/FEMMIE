@@ -1,16 +1,43 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
 import { useAuth } from '../../context/AuthContext';
 import { useLogStore } from '../../store/logStore';
+import { useBackupStore } from '../../store/backupStore';
+import { signOutOfBackup } from '../../services/backupAccount';
 import { scheduleBedtimeReminder, cancelBedtimeReminder } from '../../utils/notifications';
+import { selectDirty } from '../../lib/backupMerge';
+import {
+  BACKUP_DIALOGS,
+  BACKUP_ROWS,
+  backupCardCopy,
+  deriveCardState,
+  fill,
+} from '../../lib/backupStatus';
 import { colors } from '../../theme/colors';
 
 export function SettingsScreen() {
-  const { isAuthenticated, logout } = useAuth();
+  const { session } = useAuth();
   const reminderEnabled = useLogStore((s) => s.reminderEnabled);
   const setReminder = useLogStore((s) => s.setReminder);
   const phaseContentMuted = useLogStore((s) => s.phaseContentMuted);
   const setPhaseContentMuted = useLogStore((s) => s.setPhaseContentMuted);
+  const logs = useLogStore((s) => s.logs);
+  const tombstones = useLogStore((s) => s.tombstones);
+  const backup = useBackupStore();
+
+  const hasSession = session !== null;
+  const pending = selectDirty({ logs, tombstones }, backup.synced).length;
+  const card = backupCardCopy(
+    deriveCardState({
+      enabled: backup.enabled,
+      email: backup.email ?? session?.email ?? null,
+      hasSession,
+      status: backup.status,
+      progress: backup.progress,
+      lastBackupAt: backup.lastBackupAt,
+      pending,
+    }),
+  );
 
   const toggleReminder = async (value: boolean) => {
     setReminder(value);
@@ -18,23 +45,34 @@ export function SettingsScreen() {
     else await cancelBedtimeReminder();
   };
 
+  const confirmSignOut = () => {
+    Alert.alert(
+      BACKUP_DIALOGS.signOutTitle,
+      pending > 0
+        ? fill(BACKUP_DIALOGS.signOutPendingBody, { n: pending })
+        : BACKUP_DIALOGS.signOutBody,
+      [
+        { text: BACKUP_DIALOGS.cancel, style: 'cancel' },
+        {
+          text: BACKUP_DIALOGS.signOutConfirm,
+          style: 'destructive',
+          onPress: () => void signOutOfBackup(),
+        },
+      ],
+    );
+  };
+
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.section}>
-        <Text style={styles.sectionLabel}>Account</Text>
+        <Text style={styles.sectionLabel}>Backup</Text>
         <View style={styles.card}>
-          {isAuthenticated ? (
-            <>
-              <Text style={styles.rowLabel}>Signed in</Text>
-              <Text style={styles.hint}>Your logs stay on this phone. Backup is coming soon.</Text>
-            </>
-          ) : (
-            <>
-              <Text style={styles.rowLabel}>Backup is coming soon</Text>
-              <Text style={styles.hint}>Your data stays on this phone.</Text>
-            </>
-          )}
+          <Text style={styles.rowLabel}>{card.title}</Text>
+          <Text style={styles.hint}>{card.body}</Text>
         </View>
+        {backup.notice === 'deletedElsewhere' && (
+          <Text style={styles.hint}>{BACKUP_ROWS.deletedElsewhere}</Text>
+        )}
       </View>
 
       <View style={styles.section}>
@@ -69,19 +107,16 @@ export function SettingsScreen() {
         </View>
       </View>
 
-      {isAuthenticated && (
+      {(hasSession || backup.enabled) && (
         <View style={styles.section}>
           <TouchableOpacity
             style={styles.logoutButton}
-            onPress={() => { void logout(); }}
+            onPress={confirmSignOut}
             accessibilityRole="button"
-            accessibilityLabel="Log out"
+            accessibilityLabel={BACKUP_ROWS.signOut}
           >
-            <Text style={styles.logoutText}>Log out</Text>
+            <Text style={styles.logoutText}>{BACKUP_ROWS.signOut}</Text>
           </TouchableOpacity>
-          <Text style={[styles.hint, styles.center]}>
-            Logging out keeps your logs on this phone.
-          </Text>
         </View>
       )}
     </ScrollView>
@@ -107,7 +142,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     gap: 2,
   },
-  center: { textAlign: 'center' },
   hint: { fontSize: 13, color: colors.textSecondary },
   row: {
     flexDirection: 'row',

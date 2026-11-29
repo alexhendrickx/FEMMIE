@@ -44,13 +44,15 @@ import { deleteAccountAndData, AccountDeletionError, LocalWipeError } from '../a
 import { wipeLocal } from '../encryption';
 import { useLogStore } from '../../store/logStore';
 import { useHealthStore } from '../../store/healthStore';
-import { useEncryptionStore } from '../../store/encryptionStore';
+import { useBackupStore } from '../../store/backupStore';
 
 function seed(): void {
   useLogStore.getState().saveLog({ date: '2026-11-01', cycleDay: 1, entries: [] });
   useLogStore.getState().completeOnboarding();
   useHealthStore.getState().setPermissionStatus('granted');
-  useEncryptionStore.getState().setKeyReady(true);
+  useBackupStore.getState().patch({ enabled: true, email: 'a@b.co', synced: { '2026-11-01': 'x' } });
+  useLogStore.getState().deleteLog('2026-11-09');
+  mockMem.set('femmie-backup', 'x');
   mockMem.set('femmie-mood', 'x');
 }
 
@@ -75,13 +77,13 @@ it('server failure: throws and leaves all local data untouched', async () => {
 it('success: deletes the account first, then wipes every local store and key', async () => {
   mockRpc.mockImplementation(async (fn: string) => {
     mockCalls.push(`rpc:${fn}`);
-    return { error: null };
+    return { data: 'deleted', error: null };
   });
 
-  await deleteAccountAndData(true);
+  await expect(deleteAccountAndData(true)).resolves.toBe('deleted');
 
   expect(mockCalls).toEqual([
-    'rpc:delete_my_account',
+    'rpc:delete_femmie_account',
     'cancelReminder',
     'wipeLocal',
     'signOut',
@@ -89,8 +91,9 @@ it('success: deletes the account first, then wipes every local store and key', a
   expect(useLogStore.getState().logs).toEqual({});
   expect(useLogStore.getState().onboardingDone).toBe(false);
   expect(useHealthStore.getState().permissionStatus).toBe('not_determined');
-  expect(useEncryptionStore.getState().keyReady).toBe(false);
-  for (const key of ['femmie-logs', 'femmie-health', 'femmie-encryption', 'femmie-mood']) {
+  expect(useBackupStore.getState()).toMatchObject({ enabled: false, email: null, synced: {} });
+  expect(useLogStore.getState().tombstones).toEqual({});
+  for (const key of ['femmie-logs', 'femmie-health', 'femmie-backup', 'femmie-encryption', 'femmie-mood']) {
     expect(mockMem.has(key)).toBe(false);
   }
 });
@@ -113,8 +116,29 @@ it('not signed in: wipes the device without calling the server', async () => {
   expect(mockRpc).not.toHaveBeenCalled();
   expect(mockCalls).toEqual(['cancelReminder', 'wipeLocal']);
   expect(useHealthStore.getState().permissionStatus).toBe('not_determined');
-  for (const key of ['femmie-logs', 'femmie-health', 'femmie-encryption', 'femmie-mood']) {
+  for (const key of ['femmie-logs', 'femmie-health', 'femmie-backup', 'femmie-encryption', 'femmie-mood']) {
     expect(mockMem.has(key)).toBe(false);
   }
   expect(useLogStore.getState().logs).toEqual({});
+});
+
+it("'login_kept' is reported to the caller and the phone is still fully wiped", async () => {
+  mockRpc.mockResolvedValue({ data: 'login_kept', error: null });
+
+  await expect(deleteAccountAndData(true)).resolves.toBe('login_kept');
+
+  expect(mockCalls).toContain('wipeLocal');
+  expect(useLogStore.getState().logs).toEqual({});
+  expect(useBackupStore.getState().enabled).toBe(false);
+});
+
+it('not signed in: reports local_only', async () => {
+  await expect(deleteAccountAndData(false)).resolves.toBe('local_only');
+});
+
+it('a failing device step still reports what the server did', async () => {
+  mockRpc.mockResolvedValue({ data: 'login_kept', error: null });
+  (wipeLocal as jest.Mock).mockRejectedValueOnce(new Error('keychain'));
+
+  await expect(deleteAccountAndData(true)).rejects.toMatchObject({ result: 'login_kept' });
 });
