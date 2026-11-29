@@ -1,15 +1,22 @@
 -- Femmie: end-to-end encrypted backup (slice 2). Additive; apply by hand in the
 -- Supabase SQL editor. The build pipeline does not run migrations.
 --
--- Nothing is dropped, renamed or retyped. The one relaxed constraint is
+-- No table or column is dropped, renamed or retyped. The one relaxed constraint is
 -- logs.date NOT NULL: the day now lives inside the ciphertext and `logs.id` is a
 -- keyed hash of it, so the server cannot read which day a row belongs to.
 -- RLS stays on both tables with the existing `auth.uid() = user_id` policies.
 -- This file never touches public.activities or public.sessions (another app's tables).
+--
+-- Verified 2026-11-29: public.activities/public.sessions FKs to auth.users are NO ACTION (confdeltype 'a'), so deleting auth.users fails rather than cascading; delete_femmie_account returns login_kept in that case.
+-- Safe to run again: each constraint is dropped before it is added.
 
 -- logs ------------------------------------------------------------------------
 alter table public.logs alter column date drop not null;
+-- Old rows carry a readable day. Blank it: the day now travels only inside the ciphertext.
+update public.logs set date = null where date is not null;
+alter table public.logs drop constraint if exists logs_id_len;
 alter table public.logs add constraint logs_id_len check (char_length(id) <= 64);
+alter table public.logs drop constraint if exists logs_payload_len;
 alter table public.logs add constraint logs_payload_len check (octet_length(payload) <= 16384);
 create index if not exists logs_user_updated_idx on public.logs (user_id, updated_at);
 

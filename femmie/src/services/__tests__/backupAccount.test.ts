@@ -44,14 +44,16 @@ import {
 } from '../backupAccount';
 import { syncNow } from '../backupSync';
 import {
+  decryptRow,
   deriveCredentials,
   dropBackupKeyFromMemory,
+  keyId,
   loadBackupKey,
   recoveryKeyFromCode,
   unwrapKey,
 } from '../backupCrypto';
 import { initLocalDEK, wipeLocal } from '../encryption';
-import { encryptedWritesSettled } from '../secureStorage';
+import { encryptedStorage, encryptedWritesSettled } from '../secureStorage';
 import { useBackupStore } from '../../store/backupStore';
 import { useLogStore } from '../../store/logStore';
 import type { BackupFlowResult } from '../../types/backup';
@@ -155,6 +157,36 @@ describe('turn on', () => {
     const result = ready(await enableBackup({ email: EMAIL, password: PASSWORD }));
     expect(keyRows()).toHaveLength(1);
     expect(result.recoveryCode).toBeDefined();
+  });
+
+  it('a kill between the key insert and activate still prompts for the recovery code afterwards', async () => {
+    server.onOp = (table, op) => {
+      if (table === 'key_material' && op === 'insert') {
+        server.onOp = null;
+        throw new TypeError('Network request failed'); // the row landed, the app never saw the answer
+      }
+    };
+    await expect(enableBackup({ email: EMAIL, password: PASSWORD })).rejects.toMatchObject({ kind: 'offline' });
+    expect(keyRows()).toHaveLength(1);
+    expect(useBackupStore.getState()).toMatchObject({ enabled: false, recoveryConfirmed: false });
+
+    // The flag must have reached storage before the insert: restart the store from disk.
+    await encryptedWritesSettled();
+    const onDisk = JSON.parse((await encryptedStorage.getItem('femmie-backup')) as string);
+    expect(onDisk.state).toMatchObject({ email: NORMAL, recoveryConfirmed: false });
+
+    const again = ready(await enableBackup({ email: EMAIL, password: PASSWORD }));
+    expect(again.recoveryCode).toBeUndefined();
+    expect(useBackupStore.getState()).toMatchObject({ enabled: true, recoveryConfirmed: false });
+  });
+
+  it('a failed key insert puts the recovery flag back as it was', async () => {
+    useBackupStore.getState().patch({ email: 'other@example.com', recoveryConfirmed: true });
+    server.failNext('key_material', 'insert', { status: 500 });
+
+    await expect(enableBackup({ email: EMAIL, password: PASSWORD })).rejects.toMatchObject({ kind: 'unavailable' });
+
+    expect(useBackupStore.getState()).toMatchObject({ email: 'other@example.com', recoveryConfirmed: true });
   });
 
   it('E18: an email with a backup signs in with the right password and restores; another password is emailTaken', async () => {
@@ -358,6 +390,7 @@ describe('recovery code', () => {
 
     ready(await unlockWithRecoveryCode(code.toLowerCase(), { email: EMAIL, newPassword: 'a new password 1' }));
     expect(await bkHex()).toBe(bkA);
+    expect(useBackupStore.getState()).toMatchObject({ enabled: true, recoveryConfirmed: true, pendingRewrap: null });
 
     // The new password now signs in on a fresh phone.
     newPhone();
@@ -387,6 +420,81 @@ describe('change password and replace backup', () => {
     ready(await signInToBackup({ email: EMAIL, password: 'the next password' }));
     expect(await bkHex()).toBe(bkA);
     expect(JSON.stringify(server.authCalls)).not.toContain('the next password');
+  });
+
+  it('a re-wrap that fails after the password changed is retried, from the stored wrap, by the next sync', async () => {
+    await enableBackup({ email: EMAIL, password: PASSWORD });
+    const bkA = await bkHex();
+    server.failNext('key_material', 'update', { status: 503 });
+
+    await expect(
+      changePassword({ email: EMAIL, currentPassword: PASSWORD, newPassword: 'the next password' }),
+    ).rejects.toMatchObject({ kind: 'unavailable' });
+
+    const next = await deriveCredentials(EMAIL, 'the next password');
+    expect(server.users.get(NORMAL)!.secret).toBe(next.loginSecret);
+    expect(await unwrapKey(String(keyRows()[0].wrapped_dek), next.kek)).toBeNull();
+    const pending = useBackupStore.getState().pendingRewrap;
+    expect(pending).not.toBeNull();
+    expect(JSON.stringify(pending)).not.toContain('the next password');
+
+    await syncNow('manual');
+
+    expect(useBackupStore.getState().pendingRewrap).toBeNull();
+    expect(await unwrapKey(String(keyRows()[0].wrapped_dek), next.kek)).not.toBeNull();
+    newPhone();
+    ready(await signInToBackup({ email: EMAIL, password: 'the next password' }));
+    expect(await bkHex()).toBe(bkA);
+  });
+
+  it('a password change the server refused leaves nothing queued', async () => {
+    await enableBackup({ email: EMAIL, password: PASSWORD });
+    jest.spyOn(fakeSupabase.auth, 'updateUser').mockResolvedValueOnce({
+      data: null,
+      error: { name: 'AuthApiError', message: 'Password too weak', status: 422, code: 'weak_password' },
+    } as never);
+
+    await expect(
+      changePassword({ email: EMAIL, currentPassword: PASSWORD, newPassword: 'the next password' }),
+    ).rejects.toBeInstanceOf(BackupError);
+
+    expect(useBackupStore.getState().pendingRewrap).toBeNull();
+  });
+
+  it('replaceBackup while a run holds the old BK: the run stops, and the new BK and rows are the only ones left', async () => {
+    await enableBackup({ email: EMAIL, password: PASSWORD });
+    putLog('2026-11-03', '2026-11-03T10:00:00.000Z');
+    const oldBk = await bkHex();
+    const hold = server.pauseNext('logs', 'select');
+    const run = syncNow('manual');
+    await hold.reached;
+
+    const replacing = replaceBackup({ email: EMAIL, password: 'replacement password' });
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    expect(server.ops.map((o) => `${o.table}:${o.op}`)).not.toContain('logs:delete');
+    hold.release();
+    ready(await replacing);
+    await run;
+
+    const bk = (await loadBackupKey())!;
+    expect(await bkHex()).not.toBe(oldBk);
+    expect(useBackupStore.getState().enabled).toBe(true);
+    expect(keyRows()[0].key_id).toBe(await keyId(bk));
+    expect(server.logRows()).toHaveLength(1);
+    for (const row of server.logRows()) {
+      expect(await decryptRow(bk, { id: String(row.id), payload: String(row.payload) })).not.toBeNull();
+    }
+  });
+
+  it('replaceBackup that fails before it changes anything leaves backup on', async () => {
+    await enableBackup({ email: EMAIL, password: PASSWORD });
+    server.failNext('logs', 'delete', { status: 503 });
+
+    await expect(replaceBackup({ email: EMAIL, password: 'replacement password' })).rejects.toMatchObject({
+      kind: 'unavailable',
+    });
+
+    expect(useBackupStore.getState()).toMatchObject({ enabled: true, status: 'idle' });
   });
 
   it('replaceBackup deletes the logs rows before it writes new key material, and the next sync uploads every day', async () => {

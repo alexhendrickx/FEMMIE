@@ -148,6 +148,8 @@ describe('copy claims', () => {
     'cloud backup',
     'we can reset',
     "can't reset your password",
+    'by email',
+    'reset',
     'everywhere, in one tap',
     'at any time',
     'never lose',
@@ -158,8 +160,10 @@ describe('copy claims', () => {
   });
 
   it('carries the honest recovery lines', () => {
-    expect(status.ENABLE_COPY.notice).toContain('only your recovery code can unlock your backup');
-    expect(status.ENABLE_COPY.points[1]).toContain('does not unlock it');
+    expect(status.ENABLE_COPY.notice).toContain('unlocks the backup on a phone that is still signed in');
+    expect(status.ENABLE_COPY.notice).toContain("can't be opened without your password");
+    expect(status.ENABLE_COPY.notice).toContain("start a new backup from that phone's logs");
+    expect(status.RECOVERY_CODE_COPY.body).toContain('on a phone that is still signed in');
     expect(status.CANNOT_UNLOCK_COPY.body).toContain('your old password');
   });
 });

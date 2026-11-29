@@ -62,6 +62,14 @@ it('never persists the runtime status, progress or unreadable count', async () =
   expect(partial).not.toHaveProperty('unreadable');
 });
 
+it('persists a queued re-wrap, so a restart still owes the write', () => {
+  const pendingRewrap = { keyId: 'k', wrappedDek: 'w', salt: 's', kdfParams: { v: 2 } };
+  useBackupStore.getState().patch({ pendingRewrap });
+  const partial = useBackupStore.persist.getOptions().partialize!(useBackupStore.getState());
+  expect(partial).toMatchObject({ pendingRewrap });
+  expect(migrateBackupState({ enabled: true })).toMatchObject({ pendingRewrap: null });
+});
+
 it('fills defaults for a missing blob and keeps what was stored', () => {
   expect(migrateBackupState(undefined)).toMatchObject({ enabled: false, email: null, synced: {}, cursor: null });
   expect(migrateBackupState({ enabled: true, email: 'a@b.co' })).toMatchObject({ enabled: true, email: 'a@b.co', synced: {} });

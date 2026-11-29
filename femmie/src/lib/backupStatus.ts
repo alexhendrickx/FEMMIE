@@ -271,7 +271,7 @@ export const ENABLE_COPY = {
   intro: 'Keep an encrypted copy of your daily logs so you can get them back on a new phone.',
   points: [
     'Your logs are encrypted on this phone before they are sent.',
-    "We can't read your backup. Resetting your password by email does not unlock it.",
+    "We can't read your backup, and we can't open it for you if you forget your password.",
     'Apple Health data and app settings stay on this phone.',
   ],
   email: 'Email',
@@ -279,7 +279,7 @@ export const ENABLE_COPY = {
   passwordHelper: 'At least 10 characters. Your password never leaves this phone.',
   repeat: 'Repeat password',
   notice:
-    'If you forget your password, only your recovery code can unlock your backup. You get it on the next screen.',
+    "If you forget your password, your recovery code unlocks the backup on a phone that is still signed in. On a new phone, the backup can't be opened without your password. You can then start a new backup from that phone's logs. You get your recovery code on the next screen.",
   button: 'Turn on backup',
   working: 'Securing your backup…',
   haveBackup: 'I already have a backup',
@@ -295,7 +295,7 @@ export const FINISH_COPY = {
 
 export const RECOVERY_CODE_COPY = {
   title: 'Save your recovery code',
-  body: "If you forget your password, this code is the only way to unlock your backup. We can't see it and we can't send it again.",
+  body: "If you forget your password, this code unlocks your backup on a phone that is still signed in. We can't see it and we can't send it again.",
   share: 'Share or save…',
   hint: "Write it down or keep it in your password manager. Don't keep it only on this phone.",
   checkbox: "I've saved my recovery code",

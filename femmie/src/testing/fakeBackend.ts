@@ -37,6 +37,13 @@ interface Rule {
   sticky: boolean;
 }
 
+interface Pause {
+  table: string;
+  op: Op;
+  gate: Promise<void>;
+  reached: () => void;
+}
+
 export interface FakeServer {
   users: Map<string, FakeUser>;
   session: { userId: string; email: string } | null;
@@ -47,6 +54,7 @@ export interface FakeServer {
   /** Recorded table operations, in order. */
   ops: { table: string; op: Op; limit?: number; rows?: Row[]; filters?: string[] }[];
   rules: Rule[];
+  pauses: Pause[];
   /** Called after every table operation, e.g. to change state between two chunks. */
   onOp: ((table: string, op: Op) => void) | null;
   listeners: Set<AuthListener>;
@@ -54,6 +62,11 @@ export interface FakeServer {
   reset(): void;
   failNext(table: string, op: Op, failure: Failure | 'network', options?: { skip?: number; sticky?: boolean }): void;
   clearFailures(): void;
+  /**
+   * Holds the next matching table operation before it runs. `reached` resolves once that
+   * operation is waiting; `release` lets it continue.
+   */
+  pauseNext(table: string, op: Op): { reached: Promise<void>; release: () => void };
   emit(event: string): void;
   upserts(): Row[][];
   logRows(userId?: string): Row[];
@@ -69,6 +82,7 @@ export const server: FakeServer = {
   authCalls: [],
   ops: [],
   rules: [],
+  pauses: [],
   onOp: null,
   listeners: new Set(),
   tick: 0,
@@ -81,6 +95,7 @@ export const server: FakeServer = {
     this.authCalls.length = 0;
     this.ops.length = 0;
     this.rules.length = 0;
+    this.pauses.length = 0;
     this.onOp = null;
     this.listeners.clear();
     this.tick = 0;
@@ -90,6 +105,14 @@ export const server: FakeServer = {
   },
   clearFailures() {
     this.rules.length = 0;
+  },
+  pauseNext(table, op) {
+    let release!: () => void;
+    let reachedNow!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const reached = new Promise<void>((resolve) => (reachedNow = resolve));
+    this.pauses.push({ table, op, gate, reached: reachedNow });
+    return { reached, release };
   },
   emit(event) {
     for (const l of this.listeners) l(event, this.session);
@@ -255,7 +278,10 @@ class Query implements PromiseLike<Result> {
     onfulfilled?: ((value: Result) => R1 | PromiseLike<R1>) | null,
     onrejected?: ((reason: unknown) => R2 | PromiseLike<R2>) | null,
   ): Promise<R1 | R2> {
-    return Promise.resolve()
+    const index = server.pauses.findIndex((p) => p.table === this.table && p.op === this.op);
+    const [pause] = index >= 0 ? server.pauses.splice(index, 1) : [];
+    const start = pause ? (pause.reached(), pause.gate) : Promise.resolve();
+    return start
       .then(() => this.execute())
       .then(onfulfilled, onrejected);
   }

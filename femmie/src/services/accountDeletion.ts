@@ -13,6 +13,7 @@ import { encryptedWritesSettled } from './secureStorage';
 import { useLogStore, LEGACY_STORE_KEYS } from '../store/logStore';
 import { useHealthStore } from '../store/healthStore';
 import { useBackupStore } from '../store/backupStore';
+import { whenSyncIdle } from './backupSync';
 
 /** The server refused or was unreachable. Nothing was deleted anywhere. */
 export class AccountDeletionError extends Error {
@@ -47,11 +48,30 @@ export type DeletionResult = 'deleted' | 'login_kept' | 'local_only';
  */
 export async function deleteAccountAndData(signedIn: boolean): Promise<DeletionResult> {
   let result: DeletionResult = 'local_only';
+
+  // A backup run in flight could merge server rows back in after the wipe, or push rows
+  // after the account is gone. Switch it off and wait until it has really stopped.
+  const wasEnabled = useBackupStore.getState().enabled;
+  useBackupStore.getState().patch({ enabled: false });
+  await whenSyncIdle();
+
   if (signedIn) {
     // Deletes the caller's logs and key_material, then the login unless another app
     // still references it. See supabase/migrations/20261129120000_encrypted_backup.sql.
-    const { data, error } = await supabase.rpc('delete_femmie_account');
-    if (error) throw new AccountDeletionError();
+    let data: unknown;
+    let failed = false;
+    try {
+      const res = await supabase.rpc('delete_femmie_account');
+      data = res.data;
+      failed = Boolean(res.error);
+    } catch {
+      failed = true;
+    }
+    if (failed) {
+      // Nothing was deleted: backup carries on as before.
+      if (wasEnabled) useBackupStore.getState().patch({ enabled: true, status: 'idle', progress: null });
+      throw new AccountDeletionError();
+    }
     result = data === 'login_kept' ? 'login_kept' : 'deleted';
   }
 

@@ -5,6 +5,7 @@
 const mockMem = new Map<string, string>();
 const mockCalls: string[] = [];
 const mockRpc = jest.fn();
+const mockKeychain = new Map<string, string>();
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
@@ -22,17 +23,30 @@ jest.mock('../secureStorage', () => ({
   },
   encryptedWritesSettled: async () => {},
 }));
-jest.mock('../supabase', () => ({
-  supabase: {
-    rpc: (...args: unknown[]) => mockRpc(...args),
-    auth: {
-      signOut: jest.fn(async () => {
-        mockCalls.push('signOut');
-        return { error: null };
-      }),
+// Tables and auth come from the in-memory Supabase so a backup run can really be in flight.
+jest.mock('../supabase', () => {
+  const fake = require('../../testing/fakeBackend').fakeSupabase;
+  return {
+    supabase: {
+      from: fake.from,
+      rpc: (...args: unknown[]) => mockRpc(...args),
+      auth: {
+        ...fake.auth,
+        signOut: jest.fn(async () => {
+          mockCalls.push('signOut');
+          return { error: null };
+        }),
+      },
     },
-  },
+  };
+});
+jest.mock('expo-secure-store', () => ({
+  WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'x',
+  getItemAsync: jest.fn(async (k: string) => mockKeychain.get(k) ?? null),
+  setItemAsync: jest.fn(async (k: string, v: string) => void mockKeychain.set(k, v)),
+  deleteItemAsync: jest.fn(async (k: string) => void mockKeychain.delete(k)),
 }));
+jest.mock('react-native-libsodium', () => require('libsodium-wrappers-sumo'));
 jest.mock('../encryption', () => ({
   wipeLocal: jest.fn(async () => void mockCalls.push('wipeLocal')),
 }));
@@ -40,6 +54,10 @@ jest.mock('../../utils/notifications', () => ({
   cancelBedtimeReminder: jest.fn(async () => void mockCalls.push('cancelReminder')),
 }));
 
+import sodium from 'libsodium-wrappers-sumo';
+import { server } from '../../testing/fakeBackend';
+import { syncNow } from '../backupSync';
+import { encryptRecord, keyId, storeBackupKey } from '../backupCrypto';
 import { deleteAccountAndData, AccountDeletionError, LocalWipeError } from '../accountDeletion';
 import { wipeLocal } from '../encryption';
 import { useLogStore } from '../../store/logStore';
@@ -56,7 +74,13 @@ function seed(): void {
   mockMem.set('femmie-mood', 'x');
 }
 
+beforeAll(async () => {
+  await sodium.ready;
+});
+
 beforeEach(() => {
+  server.reset();
+  mockKeychain.clear();
   mockCalls.length = 0;
   mockRpc.mockReset();
   mockMem.clear();
@@ -72,6 +96,16 @@ it('server failure: throws and leaves all local data untouched', async () => {
   expect(Object.keys(useLogStore.getState().logs)).toEqual(['2026-11-01']);
   expect(useHealthStore.getState().permissionStatus).toBe('granted');
   expect(mockMem.has('femmie-mood')).toBe(true);
+  expect(useBackupStore.getState().enabled).toBe(true);
+});
+
+it('a server call that throws is the same failure, and backup stays on', async () => {
+  mockRpc.mockRejectedValue(new TypeError('Network request failed'));
+
+  await expect(deleteAccountAndData(true)).rejects.toBeInstanceOf(AccountDeletionError);
+
+  expect(useBackupStore.getState()).toMatchObject({ enabled: true, status: 'idle' });
+  expect(Object.keys(useLogStore.getState().logs)).toEqual(['2026-11-01']);
 });
 
 it('success: deletes the account first, then wipes every local store and key', async () => {
@@ -141,4 +175,71 @@ it('a failing device step still reports what the server did', async () => {
   (wipeLocal as jest.Mock).mockRejectedValueOnce(new Error('keychain'));
 
   await expect(deleteAccountAndData(true)).rejects.toMatchObject({ result: 'login_kept' });
+});
+
+describe('a backup run in flight while the account is deleted', () => {
+  const BK = new Uint8Array(32).fill(7);
+  const flush = () => new Promise<void>((resolve) => setImmediate(resolve));
+
+  async function arrangeRunMidPull(): Promise<{ run: Promise<unknown>; release: () => void }> {
+    server.users.set('a@b.co', { id: 'u1', email: 'a@b.co', secret: 's' });
+    server.session = { userId: 'u1', email: 'a@b.co' };
+    server.tables.key_material.set('u1', {
+      user_id: 'u1',
+      wrapped_dek: 'x',
+      salt: 'x',
+      kdf_params: {},
+      key_id: await keyId(BK),
+    });
+    await storeBackupKey(BK);
+    // A day only the server has: a pull that finishes after the wipe would bring it back.
+    const { id, payload } = await encryptRecord(BK, {
+      date: '2026-10-01',
+      savedAt: '2026-10-01T10:00:00.000Z',
+      log: { date: '2026-10-01', cycleDay: 1, entries: [], savedAt: '2026-10-01T10:00:00.000Z' },
+    });
+    server.tables.logs.set(`u1|${id}`, { user_id: 'u1', id, payload, updated_at: '2026-11-01T00:00:00.000Z' });
+
+    const hold = server.pauseNext('logs', 'select');
+    const run = syncNow('manual');
+    await hold.reached;
+    server.ops.length = 0;
+    return { run, release: hold.release };
+  }
+
+  it('deletion waits for the run, then neither re-merges server logs nor uploads anything', async () => {
+    mockRpc.mockResolvedValue({ data: 'deleted', error: null });
+    const { run, release } = await arrangeRunMidPull();
+
+    const deletion = deleteAccountAndData(true);
+    await flush();
+    expect(mockRpc).not.toHaveBeenCalled();
+    expect(useBackupStore.getState().enabled).toBe(false);
+
+    release();
+    await expect(deletion).resolves.toBe('deleted');
+    await run;
+    await flush();
+
+    expect(useLogStore.getState().logs).toEqual({});
+    expect(useLogStore.getState().tombstones).toEqual({});
+    expect(server.upserts()).toEqual([]);
+    expect(useBackupStore.getState()).toMatchObject({ enabled: false, synced: {}, cursor: null });
+  });
+
+  it('when the server refuses, the run that was stopped can run again', async () => {
+    mockRpc.mockResolvedValue({ error: { message: 'down' } });
+    const { run, release } = await arrangeRunMidPull();
+
+    const deletion = deleteAccountAndData(true);
+    release();
+    await expect(deletion).rejects.toBeInstanceOf(AccountDeletionError);
+    await run;
+
+    expect(useBackupStore.getState()).toMatchObject({ enabled: true, status: 'idle' });
+    expect(Object.keys(useLogStore.getState().logs)).toEqual(['2026-11-01']);
+    await syncNow('manual');
+    // The logged day and the deleted day (a tombstone) are both uploaded.
+    expect(server.upserts().flat()).toHaveLength(2);
+  });
 });

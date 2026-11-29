@@ -6,6 +6,10 @@
  *   3. Push dirty days in chunks of 100; a day counts as backed up only after the
  *      server confirmed its chunk.
  *
+ * A run only continues while `enabled` is true; it re-checks before every merge and every
+ * upload, so turning backup off (sign-out, deletion, replace) stops it. `whenSyncIdle()`
+ * lets those flows wait until the run has really stopped.
+ *
  * Everything uploaded is ciphertext from `backupCrypto`; a row is exactly
  * `{ user_id, id, payload }`. There is no plaintext fallback and nothing here logs.
  */
@@ -17,6 +21,7 @@ import {
   encryptRecord,
   forgetBackupKey,
   isBackupCryptoAvailable,
+  keyId,
   loadBackupKey,
 } from './backupCrypto';
 import {
@@ -83,6 +88,11 @@ export function syncNow(reason: SyncReason): Promise<SyncSummary> {
   return inFlight;
 }
 
+/** Resolves once no run is in flight (a rerun queued by `finally` is waited for too). */
+export async function whenSyncIdle(): Promise<void> {
+  while (inFlight) await inFlight.catch(() => {});
+}
+
 async function run(): Promise<SyncSummary> {
   const store = useBackupStore.getState();
   if (!store.enabled) return EMPTY;
@@ -92,28 +102,49 @@ async function run(): Promise<SyncSummary> {
     store.patch({ status: 'locked' });
     return EMPTY;
   }
+  try {
+    return await runWithKey(bk);
+  } finally {
+    bk.fill(0);
+  }
+}
+
+async function runWithKey(bk: Uint8Array): Promise<SyncSummary> {
   if (!(await isBackupCryptoAvailable())) {
-    store.patch({ status: 'unavailable' });
+    useBackupStore.getState().patch({ status: 'unavailable' });
     return EMPTY;
   }
 
   try {
     const session = await requireSession();
     if (!session) {
-      store.patch({ status: 'needsSignIn' });
+      useBackupStore.getState().patch({ status: 'needsSignIn' });
       return EMPTY;
     }
-    store.patch({ status: 'syncing', progress: null });
-    if (!(await keyMaterialExists())) {
+    useBackupStore.getState().patch({ status: 'syncing', progress: null });
+    const serverKey = await readServerKey();
+    const mine = await keyId(bk);
+    // Backup may have been turned off, or the key replaced, during the awaits above.
+    if (!stillEnabled()) return EMPTY;
+    if (!serverKey) {
       // An empty read also happens when the session vanished mid-run (RLS then hides
       // every row). Only a still-valid session means the backup was really deleted.
       if (!(await requireSession())) {
-        store.patch({ status: 'needsSignIn', progress: null });
+        useBackupStore.getState().patch({ status: 'needsSignIn', progress: null });
         return EMPTY;
       }
+      if (!stillEnabled()) return EMPTY;
       await handleBackupDeletedElsewhere();
       return EMPTY;
     }
+    // The account now holds a different BK (the backup was replaced elsewhere). Pushing
+    // would add rows nobody can read, so this phone's copy of the old key goes away.
+    if (serverKey.keyId !== mine) {
+      await forgetBackupKey();
+      useBackupStore.getState().patch({ status: 'locked', progress: null });
+      return EMPTY;
+    }
+    await retryPendingRewrap(mine, session.userId);
     const pulledDays = await pull(bk);
     await push(bk, session.userId);
     if (!stillEnabled()) return EMPTY;
@@ -130,10 +161,31 @@ function stillEnabled(): boolean {
   return useBackupStore.getState().enabled;
 }
 
-async function keyMaterialExists(): Promise<boolean> {
-  const res = await supabase.from('key_material').select('user_id').limit(1);
+/** The account's key row, reduced to the BK it names. Null when there is none. */
+async function readServerKey(): Promise<{ keyId: string | null } | null> {
+  const res = await supabase.from('key_material').select('user_id,key_id').limit(1);
   if (res.error) throw failure(res);
-  return (res.data ?? []).length > 0;
+  const row = ((res.data ?? []) as { key_id: string | null }[])[0];
+  return row ? { keyId: row.key_id ?? null } : null;
+}
+
+/**
+ * A password change set the new login secret but its key_material write did not land.
+ * Writes the stored wrap now. Only for the BK it was made from; another one drops it.
+ */
+async function retryPendingRewrap(mine: string, userId: string): Promise<void> {
+  const pending = useBackupStore.getState().pendingRewrap;
+  if (!pending) return;
+  if (pending.keyId !== mine) {
+    useBackupStore.getState().patch({ pendingRewrap: null });
+    return;
+  }
+  const res = await supabase
+    .from('key_material')
+    .update({ wrapped_dek: pending.wrappedDek, salt: pending.salt, kdf_params: pending.kdfParams })
+    .eq('user_id', userId);
+  // A rejected write stays pending for the next run; it must not block the logs.
+  if (!res.error && stillEnabled()) useBackupStore.getState().patch({ pendingRewrap: null });
 }
 
 /** E9: the account's key row is gone while the session is valid. Backup turns off, logs stay. */
@@ -147,6 +199,7 @@ async function handleBackupDeletedElsewhere(): Promise<void> {
     synced: {},
     cursor: null,
     lastBackupAt: null,
+    pendingRewrap: null,
     notice: 'deletedElsewhere',
   });
 }
@@ -265,6 +318,8 @@ async function push(bk: Uint8Array, userId: string): Promise<void> {
       const { id, payload } = await encryptRecord(bk, record);
       rows.push({ user_id: userId, id, payload });
     }
+    // Encrypting took awaits; backup may have been turned off meanwhile.
+    if (!stillEnabled()) return;
     const res = await supabase.from('logs').upsert(rows, { onConflict: 'user_id,id' });
     if (res.error) throw failure(res);
 
@@ -280,9 +335,13 @@ async function push(bk: Uint8Array, userId: string): Promise<void> {
 
 // ─── Triggers ────────────────────────────────────────────────────────────────
 
-function whenHydrated(callback: () => void): void {
-  if (useBackupStore.persist.hasHydrated()) callback();
-  else useBackupStore.persist.onFinishHydration(callback);
+/** Runs `callback` once the store has hydrated. Returns a function that cancels the wait. */
+function whenHydrated(callback: () => void): () => void {
+  if (useBackupStore.persist.hasHydrated()) {
+    callback();
+    return () => {};
+  }
+  return useBackupStore.persist.onFinishHydration(callback);
 }
 
 /**
@@ -295,7 +354,7 @@ export function startAutoBackup(): () => void {
     if (useBackupStore.getState().enabled) void syncNow(reason);
   };
 
-  whenHydrated(() => syncIfEnabled('foreground'));
+  const cancelHydration = whenHydrated(() => syncIfEnabled('foreground'));
   const appState = AppState.addEventListener('change', (next) => {
     if (next === 'active') syncIfEnabled('foreground');
   });
@@ -309,6 +368,7 @@ export function startAutoBackup(): () => void {
 
   return () => {
     clearTimeout(timer);
+    cancelHydration();
     appState.remove();
     unsubscribe();
   };

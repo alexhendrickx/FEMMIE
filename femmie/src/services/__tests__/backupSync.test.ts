@@ -39,14 +39,16 @@ jest.mock('react-native-libsodium', () => {
   );
 });
 
+import { AppState } from 'react-native';
 import sodium from 'libsodium-wrappers-sumo';
 import { server } from '../../testing/fakeBackend';
-import { syncNow } from '../backupSync';
+import { startAutoBackup, syncNow, whenSyncIdle } from '../backupSync';
 import {
   decryptRow,
   dropBackupKeyFromMemory,
   encryptRecord,
   forgetBackupKey,
+  keyId,
   loadBackupKey,
   rowId,
   storeBackupKey,
@@ -102,6 +104,7 @@ async function enablePhone(options: { restorePending?: boolean } = {}): Promise<
     wrapped_dek: 'x',
     salt: 'x',
     kdf_params: {},
+    key_id: await keyId(BK),
   });
   await storeBackupKey(BK);
   useBackupStore.getState().patch({
@@ -344,7 +347,7 @@ describe('uploads in chunks', () => {
 });
 
 describe('turning backup off during a run', () => {
-  it('forgetting the key between chunks stops the upload: no further upsert', async () => {
+  it('turning backup off between chunks stops the upload: no further upsert', async () => {
     await enablePhone();
     putLogs(...Array.from({ length: 250 }, (_, i) => logOf(dayN(i), new Date(Date.UTC(2026, 0, 1, 0, 0, i)).toISOString())));
     server.onOp = (table, op) => {
@@ -362,11 +365,216 @@ describe('turning backup off during a run', () => {
     expect(backupNow().enabled).toBe(false);
   });
 
-  it('an in-flight run holds its own key: zeroing the stored copy cannot make it upload under zeros', async () => {
+  it('forgetting the stored key mid-run, with backup still on: every chunk still decrypts under BK', async () => {
+    await enablePhone();
+    putLogs(...Array.from({ length: 250 }, (_, i) => logOf(dayN(i), new Date(Date.UTC(2026, 0, 1, 0, 0, i)).toISOString())));
+    server.onOp = (table, op) => {
+      if (table === 'logs' && op === 'upsert') {
+        server.onOp = null;
+        void forgetBackupKey();
+      }
+    };
+
+    await syncNow('manual');
+
+    expect(server.upserts().map((r) => r.length)).toEqual([100, 100, 50]);
+    for (const row of server.logRows()) {
+      expect(await decryptRow(BK, { id: String(row.id), payload: String(row.payload) })).not.toBeNull();
+    }
+    expect(await loadBackupKey()).toBeNull();
+  });
+
+  it('a loaded key is a copy: zeroing the stored one leaves it intact', async () => {
     await enablePhone();
     const held = (await loadBackupKey())!;
     await forgetBackupKey();
     expect(Array.from(held).every((b) => b === 7)).toBe(true);
+  });
+
+  it('whenSyncIdle resolves only after a run that backup was switched off under has stopped', async () => {
+    await enablePhone();
+    await seedServer([day('2026-11-01', iso(10, 1))]);
+    const hold = server.pauseNext('logs', 'select');
+    const run = syncNow('manual');
+    await hold.reached;
+
+    backupNow().patch({ enabled: false });
+    let idle = false;
+    const waiting = whenSyncIdle().then(() => (idle = true));
+    await Promise.resolve();
+    expect(idle).toBe(false);
+
+    hold.release();
+    await waiting;
+    await run;
+    expect(idle).toBe(true);
+    expect(logsNow()['2026-11-01']).toBeUndefined();
+    expect(server.upserts()).toEqual([]);
+  });
+});
+
+describe('a different key on the server (the backup was replaced elsewhere)', () => {
+  it('forgets BK, locks, and neither pulls nor pushes', async () => {
+    await enablePhone();
+    server.tables.key_material.get(USER.id)!.key_id = await keyId(new Uint8Array(32).fill(9));
+    putLogs(logOf('2026-11-03', iso(10, 3)));
+    server.ops.length = 0;
+
+    await syncNow('manual');
+
+    expect(backupNow().status).toBe('locked');
+    expect(await loadBackupKey()).toBeNull();
+    expect(server.ops.map((o) => `${o.table}:${o.op}`)).toEqual(['key_material:select']);
+    expect(server.upserts()).toEqual([]);
+  });
+
+  it('a row with no key_id cannot be matched either: fail closed', async () => {
+    await enablePhone();
+    delete server.tables.key_material.get(USER.id)!.key_id;
+    putLogs(logOf('2026-11-03', iso(10, 3)));
+
+    await syncNow('manual');
+
+    expect(backupNow().status).toBe('locked');
+    expect(server.upserts()).toEqual([]);
+  });
+});
+
+describe('a queued password re-wrap', () => {
+  const wrap = async (id: string) => ({
+    keyId: id,
+    wrappedDek: 'new-wrap',
+    salt: 'new-salt',
+    kdfParams: { v: 2 },
+  });
+
+  it('is written once the key matches, then cleared; the logs sync as usual', async () => {
+    await enablePhone();
+    backupNow().patch({ pendingRewrap: await wrap(await keyId(BK)) });
+    putLogs(logOf('2026-11-03', iso(10, 3)));
+
+    await syncNow('manual');
+
+    expect(server.tables.key_material.get(USER.id)).toMatchObject({ wrapped_dek: 'new-wrap', salt: 'new-salt' });
+    expect(backupNow().pendingRewrap).toBeNull();
+    expect(server.upserts()).toHaveLength(1);
+  });
+
+  it('is dropped, not written, when it was made for another BK', async () => {
+    await enablePhone();
+    backupNow().patch({ pendingRewrap: await wrap('someone-else') });
+
+    await syncNow('manual');
+
+    expect(server.tables.key_material.get(USER.id)).toMatchObject({ wrapped_dek: 'x' });
+    expect(backupNow().pendingRewrap).toBeNull();
+  });
+
+  it('stays queued when the write is rejected, and the logs still sync', async () => {
+    await enablePhone();
+    backupNow().patch({ pendingRewrap: await wrap(await keyId(BK)) });
+    putLogs(logOf('2026-11-03', iso(10, 3)));
+    server.failNext('key_material', 'update', { status: 503 });
+
+    await syncNow('manual');
+
+    expect(backupNow().pendingRewrap).not.toBeNull();
+    expect(server.upserts()).toHaveLength(1);
+  });
+});
+
+describe('automatic backup (startAutoBackup)', () => {
+  let stop: () => void = () => {};
+  let onAppState: (state: string) => void = () => {};
+  const removeListener = jest.fn();
+  const keyReads = () => server.ops.filter((o) => o.table === 'key_material' && o.op === 'select').length;
+
+  beforeEach(async () => {
+    jest.useFakeTimers({ doNotFake: ['nextTick', 'queueMicrotask', 'setImmediate'] });
+    removeListener.mockClear();
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, handler) => {
+      onAppState = handler as (state: string) => void;
+      return { remove: removeListener };
+    });
+    await enablePhone();
+    stop = startAutoBackup();
+    await whenSyncIdle(); // the run it starts as soon as the store is hydrated
+    server.ops.length = 0;
+  });
+
+  afterEach(() => {
+    stop();
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  it('an edit syncs once, 3 seconds after the last change', async () => {
+    putLogs(logOf('2026-11-03', iso(10, 3)));
+    await jest.advanceTimersByTimeAsync(1000);
+    putLogs(logOf('2026-11-04', iso(10, 4)));
+    await jest.advanceTimersByTimeAsync(2999);
+    expect(server.ops).toEqual([]);
+
+    await jest.advanceTimersByTimeAsync(1);
+    await whenSyncIdle();
+
+    expect(keyReads()).toBe(1);
+    expect(server.upserts().flat()).toHaveLength(2);
+  });
+
+  it('what a pull merges into the log store does not start another sync', async () => {
+    await seedServer([day('2026-11-01', iso(10, 1))]);
+
+    await syncNow('manual');
+    await jest.advanceTimersByTimeAsync(10000);
+    await whenSyncIdle();
+
+    expect(logsNow()['2026-11-01']).toBeDefined();
+    expect(keyReads()).toBe(1);
+    expect(server.upserts()).toEqual([]);
+  });
+
+  it('the app coming to the foreground syncs once; going to the background does not', async () => {
+    onAppState('background');
+    await whenSyncIdle();
+    expect(server.ops).toEqual([]);
+
+    onAppState('active');
+    await whenSyncIdle();
+
+    expect(keyReads()).toBe(1);
+  });
+
+  it('stopping removes the app-state listener and cancels a waiting edit', async () => {
+    putLogs(logOf('2026-11-03', iso(10, 3)));
+    stop();
+
+    await jest.advanceTimersByTimeAsync(10000);
+    putLogs(logOf('2026-11-04', iso(10, 4)));
+    await jest.advanceTimersByTimeAsync(10000);
+
+    expect(removeListener).toHaveBeenCalledTimes(1);
+    expect(server.ops).toEqual([]);
+  });
+
+  it('stopping before the store has hydrated cancels the wait for it', async () => {
+    stop();
+    const unsubscribe = jest.fn();
+    jest.spyOn(useBackupStore.persist, 'hasHydrated').mockReturnValue(false);
+    jest.spyOn(useBackupStore.persist, 'onFinishHydration').mockReturnValue(unsubscribe);
+
+    startAutoBackup()();
+
+    expect(unsubscribe).toHaveBeenCalledTimes(1);
+  });
+
+  it('does nothing while backup is off', async () => {
+    backupNow().patch({ enabled: false });
+    putLogs(logOf('2026-11-03', iso(10, 3)));
+    await jest.advanceTimersByTimeAsync(10000);
+    onAppState('active');
+    await whenSyncIdle();
+    expect(server.ops).toEqual([]);
   });
 });
 

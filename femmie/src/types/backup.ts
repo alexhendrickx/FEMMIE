@@ -19,6 +19,19 @@ export interface BackupKeyMaterial {
   keyId: string;
 }
 
+/**
+ * A password change whose key_material write may not have landed. Holds only the
+ * finished wrap (BK under the new KEK), never the password or the KEK, so a later sync
+ * can write it without asking again.
+ */
+export interface PendingRewrap {
+  /** `keyId` of the BK that was wrapped; the write is skipped for any other BK. */
+  keyId: string;
+  wrappedDek: string;
+  salt: string;
+  kdfParams: Record<string, string | number>;
+}
+
 export type BackupStatus =
   | 'idle'
   | 'syncing'

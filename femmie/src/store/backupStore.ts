@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { encryptedStorage } from '../services/secureStorage';
-import type { BackupStatus } from '../types/backup';
+import type { BackupStatus, PendingRewrap } from '../types/backup';
 
 export const BACKUP_STORE_VERSION = 1;
 
@@ -19,6 +19,8 @@ interface PersistedBackupState {
   cursor: string | null;
   /** date -> the `savedAt` the server last confirmed. */
   synced: Record<string, string>;
+  /** A password change whose re-wrap write is still owed; the next sync retries it. */
+  pendingRewrap: PendingRewrap | null;
   /** One-time notice shown after the backup was deleted from another device. */
   notice: 'deletedElsewhere' | null;
 }
@@ -43,6 +45,7 @@ const INITIAL_PERSISTED: PersistedBackupState = {
   lastBackupAt: null,
   cursor: null,
   synced: {},
+  pendingRewrap: null,
   notice: null,
 };
 
@@ -77,6 +80,7 @@ export const useBackupStore = create<BackupState>()(
         lastBackupAt: s.lastBackupAt,
         cursor: s.cursor,
         synced: s.synced,
+        pendingRewrap: s.pendingRewrap,
         notice: s.notice,
       }),
       migrate: (persisted) => migrateBackupState(persisted) as BackupState,
