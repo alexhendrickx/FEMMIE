@@ -1,0 +1,49 @@
+# Femmie history
+
+How the app got to where it is, phase by phase, so a new session doesn't have to dig through
+git. Read `PROJECT.md` for how the code is split today. Each phase links its pull requests.
+
+## 1. Prototype and pipeline (Oct 29 – Nov 1)
+
+- v1.0.0: a 3-tab Expo prototype with a Fastify backend sketch, SQLite and PASETO.
+- #1 added the multi-agent build pipeline (`.claude/`) and the first spec.
+- #2–#4: CycleRing, dev builds, libsodium installed, passkeys limited to a dev fallback.
+- #5 wrote down the UX decisions (rounds 1–6) and the full app vision:
+  `femmie/specs/ux-decisions.md`, `femmie/specs/app-vision.md`.
+
+## 2. Today/You app and phase-2 features (Nov 2 – Nov 5)
+
+- #6 replaced the 3 tabs with the Today/You shell.
+- #7–#13: quick-symptom picker, patterns and recap, Today's Outlook, pain episodes, opt-in DRSP
+  mood tracking, custom tags. Insights run on the phone only.
+- #9 encrypted the daily log at rest. Before that it sat in plain AsyncStorage.
+- #14: the onboarding stepper.
+
+## 3. Supabase and TestFlight (Nov 13 – Nov 24)
+
+- #15 moved the backend to Supabase (project shared with Hourbolt's tables) and real libsodium.
+- #16 expanded daily logging and set up the TestFlight environment. #17 routed agents by model.
+- On Nov 22 we found that cloud sync had never been wired: `syncToCloud` had no caller and the
+  data key was device-only. A reinstall lost everything. Decision: two slices.
+- #18 simplified the app to the daily ritual. #19 prepared the iOS build.
+- #20 account deletion removes the account, not only its rows.
+- #21 slice 1: start without an account, local-only, every privacy claim true
+  (`femmie/specs/local-first-start.md`).
+- #22 pinned Xcode 26.6 so the app launches on iOS 27. #23 landed the stack on `main`.
+
+## 4. Encrypted backup, slice 2 (Nov 29 – now)
+
+- #24 upgraded to Expo SDK 57 with the iOS scene lifecycle.
+- #26 the spec: `femmie/specs/encrypted-backup.md`. One password, split on the phone into a login
+  secret and a key that wraps the data key; plus a one-time recovery code. No email reset.
+- #27 the build: backup crypto, sync, account flows and the Backup screens. Open.
+- `feat/backup-consent` (not pushed yet, stacked on #27): asks for explicit GDPR art. 9 consent
+  before backup turns on.
+- #25 business and growth plan. Open.
+
+## What's next
+
+1. Test backup on a device: turn it on, delete the app, reinstall, sign in, history is back.
+2. Push `feat/backup-consent`, then merge #26, #27 and the consent branch.
+3. Custom SMTP (Resend) if password reset by email comes back into scope.
+4. Move Hourbolt's tables to its own Supabase project, so Femmie's health data sits alone.
