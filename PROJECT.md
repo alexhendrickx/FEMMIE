@@ -11,7 +11,7 @@ Status: TestFlight · Owner: Officina Studios · Updated: 2026-11-30
 | App | `femmie/` | `com.femmie.app` | Expo / React Native, iOS and Android |
 | API | none | | Supabase handles auth, Postgres and row-level security. No server of our own. |
 | Database | Supabase `xftklvzkkbwwlbzbfysi` | eu-central-1 | Shared with the Hourbolt timer app (its `activities` and `sessions` tables). Free tier pauses when idle. |
-| Site | `femmie-marketing` (`/Users/alex/Development/business/femmie-marketing`) | https://femmie.vercel.app | Static Next.js site: landing, privacy, support |
+| Site | `../site` (femmie-marketing) | https://femmie.vercel.app | Static Next.js site: landing, privacy, support |
 | Other repos | GitHub org `officina-studios` for new repos | | This repo is still at `alexhendrickx/FEMMIE` |
 
 ## How the code is split
@@ -20,7 +20,7 @@ Status: TestFlight · Owner: Officina Studios · Updated: 2026-11-30
 femmie/App.tsx          app shell (Today / You tabs)
 femmie/src/components/  screens and UI
 femmie/src/store/       Zustand stores
-femmie/src/services/    SQLite, encryption, Supabase sync, auth
+femmie/src/services/    encryption, encrypted storage, Supabase, auth, account deletion
 femmie/src/lib/         pure cycle logic (prediction, correlation, recap, mood)
 femmie/src/health/      HealthKit / Health Connect bridges
 femmie/supabase/        schema.sql and migrations (run by hand in the SQL editor)
