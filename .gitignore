@@ -42,3 +42,6 @@ femmie-work.bundle
 
 # nested agent-state under femmie (plans/progress are not committed)
 femmie/.claude/state/
+
+# Claude Code agent worktrees
+.claude/worktrees/
