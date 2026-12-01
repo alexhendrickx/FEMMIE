@@ -36,14 +36,15 @@ git. Read `PROJECT.md` for how the code is split today. Each phase links its pul
 - #24 upgraded to Expo SDK 57 with the iOS scene lifecycle.
 - #26 the spec: `femmie/specs/encrypted-backup.md`. One password, split on the phone into a login
   secret and a key that wraps the data key; plus a one-time recovery code. No email reset.
-- #27 the build: backup crypto, sync, account flows and the Backup screens. Open.
-- `feat/backup-consent` (not pushed yet, stacked on #27): asks for explicit GDPR art. 9 consent
+- #27 the build: backup crypto, sync, account flows and the Backup screens.
+- Dec 1: the first SDK 57 builds failed twice (an unused Sign in with Apple package, and `react-native-health` calling an API React Native 0.86 removed). Build 10 fixed both and went to TestFlight. Everything in it is PR #31.
+- `feat/backup-consent` (stacked on #27): asks for explicit GDPR art. 9 consent
   before backup turns on.
 - #25 business and growth plan. Open.
 
 ## What's next
 
 1. Test backup on a device: turn it on, delete the app, reinstall, sign in, history is back.
-2. Push `feat/backup-consent`, then merge #26, #27 and the consent branch.
+2. Merge PR #31, then close #26 and #27.
 3. Custom SMTP (Resend) if password reset by email comes back into scope.
 4. Move Hourbolt's tables to its own Supabase project, so Femmie's health data sits alone.
