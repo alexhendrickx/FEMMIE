@@ -2,7 +2,7 @@
 
 A private period and cycle tracker for iPhone and Android. Health data is encrypted on the phone before it leaves it.
 
-Status: TestFlight · Owner: Mevit · Updated: 2026-11-30
+Status: TestFlight · Owner: Officina Studios · Updated: 2026-11-30
 
 ## Parts
 
@@ -12,7 +12,7 @@ Status: TestFlight · Owner: Mevit · Updated: 2026-11-30
 | API | none | | Supabase handles auth, Postgres and row-level security. No server of our own. |
 | Database | Supabase `xftklvzkkbwwlbzbfysi` | eu-central-1 | Shared with the Hourbolt timer app (its `activities` and `sessions` tables). Free tier pauses when idle. |
 | Site | `femmie-marketing` (`/Users/alex/Development/business/femmie-marketing`) | https://femmie.vercel.app | Static Next.js site: landing, privacy, support |
-| Other repos | GitHub org `mevit-hq` for new repos | | This repo is still at `alexhendrickx/FEMMIE` |
+| Other repos | GitHub org `officina-studios` for new repos | | This repo is still at `alexhendrickx/FEMMIE` |
 
 ## How the code is split
 

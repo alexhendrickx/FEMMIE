@@ -15,4 +15,4 @@
 - [ ] Merge `docs/claude-md-refresh` (updated `CLAUDE.md`) after this PR
 - [ ] Decide what to do with `femmie/backend/` leftovers (untracked) and the two `worktree-agent-*` branches
 - [ ] Test HealthKit and Health Connect on a real device (F2-09, F5-27)
-- Repo stays at `alexhendrickx/FEMMIE` for now (Vercel free plan); move to `mevit-hq` later if needed
+- Repo stays at `alexhendrickx/FEMMIE` for now (Vercel free plan); move to `officina-studios` later if needed
