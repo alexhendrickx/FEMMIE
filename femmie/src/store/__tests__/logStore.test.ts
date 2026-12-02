@@ -125,6 +125,7 @@ describe('upgrade from a pre-ritual build (persist v0 → v1)', () => {
   it('migrateLogState fills defaults for a missing or empty blob', () => {
     expect(migrateLogState(undefined)).toEqual({
       logs: {},
+      tombstones: {},
       reminderEnabled: false,
       cycleLengthPref: 28,
       phaseContentMuted: false,
@@ -151,5 +152,47 @@ describe('upgrade from a pre-ritual build (persist v0 → v1)', () => {
 
   it('treats an upgrading user with logs as already onboarded', () => {
     expect(migrateLogState({ logs: legacyState.logs }).onboardingDone).toBe(true);
+  });
+});
+
+describe('tombstones and backup merge (persist v2)', () => {
+  beforeEach(() => useLogStore.getState().clearAll());
+
+  it('deleteLog removes the day from logs and records a tombstone outside logs', () => {
+    useLogStore.getState().saveLog({ date: '2026-11-01', cycleDay: 1, entries: [] });
+    useLogStore.getState().deleteLog('2026-11-01');
+    const s = useLogStore.getState();
+    expect(Object.values(s.logs)).toEqual([]);
+    expect(Object.keys(s.tombstones)).toEqual(['2026-11-01']);
+    expect(Number.isNaN(Date.parse(s.tombstones['2026-11-01']))).toBe(false);
+  });
+
+  it('saveLog clears the tombstone for that day', () => {
+    useLogStore.getState().deleteLog('2026-11-01');
+    useLogStore.getState().saveLog({ date: '2026-11-01', cycleDay: 1, entries: [] });
+    expect(useLogStore.getState().tombstones).toEqual({});
+    expect(useLogStore.getState().logs['2026-11-01']).toBeDefined();
+  });
+
+  it('a log saved through the normal path has no seeded flag', () => {
+    useLogStore.getState().saveLog({ date: '2026-11-01', cycleDay: 1, entries: [] });
+    expect(useLogStore.getState().logs['2026-11-01']).not.toHaveProperty('seeded');
+  });
+
+  it('applyBackupMerge replaces logs and tombstones', () => {
+    useLogStore.getState().applyBackupMerge({ logs: {}, tombstones: { '2026-11-02': 'x' } });
+    expect(useLogStore.getState().tombstones).toEqual({ '2026-11-02': 'x' });
+  });
+
+  it('v1 -> v2 adds empty tombstones, keeps every log and removes femmie-encryption', async () => {
+    const log = { date: '2026-10-01', cycleDay: 1, entries: [], savedAt: '2026-10-01T20:00:00.000Z' };
+    mockMem.set('femmie-logs', JSON.stringify({ state: { logs: { '2026-10-01': log } }, version: 1 }));
+    mockMem.set('femmie-encryption', '{"state":{"keyMaterial":null}}');
+
+    await useLogStore.persist.rehydrate();
+
+    expect(useLogStore.getState().logs['2026-10-01']).toEqual(log);
+    expect(useLogStore.getState().tombstones).toEqual({});
+    expect(mockMem.has('femmie-encryption')).toBe(false);
   });
 });

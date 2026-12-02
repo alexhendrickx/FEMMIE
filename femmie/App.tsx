@@ -12,7 +12,7 @@ import * as Notifications from 'expo-notifications';
 import { scheduleBedtimeReminder } from './src/utils/notifications';
 
 import { AuthProvider, useAuth } from './src/context/AuthContext';
-import { OnboardingScreen, ReconnectBanner } from './src/components/Onboarding';
+import { OnboardingScreen } from './src/components/Onboarding';
 import { CycleSummary } from './src/components/CycleRing';
 import { TodayOutlookCard } from './src/components/TodayOutlook';
 import { DailyFlow } from './src/components/DailyFlow';
@@ -28,10 +28,11 @@ import {
 } from './src/lib/cycle';
 import { todayISO } from './src/components/CycleCalendar/utils';
 import { shouldShowOnboarding } from './src/lib/onboarding';
+import { startBackupWatch } from './src/services/backupAccount';
+import { startAutoBackup } from './src/services/backupSync';
 
 // ── Main app (shown after onboarding) ───────────────────────────────────────────────
 function MainApp() {
-  const { isOffline } = useAuth();
   const [youOpen, setYouOpen] = useState(false);
   const [flowOpen, setFlowOpen] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -39,6 +40,17 @@ function MainApp() {
   const hasLoggedToday = useLogStore((s) => s.hasLoggedToday);
   const alreadyLogged = hasLoggedToday();
   const reminderEnabled = useLogStore((s) => s.reminderEnabled);
+
+  // Backup runs on foreground and shortly after a log changes; it does nothing unless
+  // the user turned it on in Settings.
+  useEffect(() => {
+    const stopWatch = startBackupWatch();
+    const stopAuto = startAutoBackup();
+    return () => {
+      stopWatch();
+      stopAuto();
+    };
+  }, []);
 
   // Keep the daily reminder scheduled, and open the flow straight away when the user
   // taps the notification (UX decision #11).
@@ -64,7 +76,6 @@ function MainApp() {
 
   return (
     <>
-      <ReconnectBanner visible={isOffline} />
       <SafeAreaView style={styles.safe}>
         <View style={styles.screen}>
           <View style={styles.topBar}>
@@ -141,6 +152,8 @@ function AppGate() {
         date: firstCycleDate,
         cycleDay: 1,
         entries: [{ categoryId: 'menstrual_flow', value: 'medium' }],
+        // A placeholder: any backup record for its day replaces it (see lib/backupMerge).
+        seeded: true,
       });
     }
     completeOnboarding();

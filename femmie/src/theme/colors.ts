@@ -12,6 +12,11 @@ export const colors = {
   surface: '#FFFFFF',
   border: '#EBEBF2',
   danger: '#C62828',
+  success: '#2E7D5B',
+  link: '#B8475F',
+  noticeBackground: '#FDEEF1',
+  switchTrackOn: '#34C759',
+  switchTrackOff: '#E3E3EA',
   sheetHandle: '#D0D0DC',
   overlay: 'rgba(0,0,0,0.35)',
 } as const;

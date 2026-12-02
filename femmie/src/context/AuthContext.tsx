@@ -1,14 +1,15 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { signUp, signIn, signInWithApple, signOut, getSession } from '../services/authService';
+import { signInWithApple, getSession } from '../services/authService';
 import { supabase } from '../services/supabase';
 import { initLocalDEK } from '../services/encryption';
 import type { AuthState } from '../types/auth';
 
+/**
+ * Session state only. Backup sign-in, sign-out and key handling live in
+ * services/backupAccount.ts.
+ */
 interface AuthContextValue extends AuthState {
-  register: (email: string, password: string) => Promise<void>;
-  login: (email: string, password: string) => Promise<void>;
   loginWithApple: (identityToken: string) => Promise<void>;
-  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -18,29 +19,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     session: null,
     isAuthenticated: false,
     isLoading: true,
-    isOffline: false,
   });
 
   useEffect(() => {
     (async () => {
       const session = await getSession();
-      setState({
-        session,
-        isAuthenticated: session !== null,
-        isLoading: false,
-        isOffline: false,
-      });
+      setState({ session, isAuthenticated: session !== null, isLoading: false });
     })();
 
     // supabase-js's client keeps the session fresh in the background (auto
-    // refresh) and tells us whenever it changes — this is the direct
-    // replacement for the old hand-rolled silent-refresh-on-foreground effect.
+    // refresh) and tells us whenever it changes.
     const { data: sub } = supabase.auth.onAuthStateChange((_event, authSession) => {
       setState((s) => ({
         ...s,
         session: authSession
           ? {
               userId: authSession.user.id,
+              email: authSession.user.email,
               accessToken: authSession.access_token,
               refreshToken: authSession.refresh_token,
             }
@@ -52,34 +47,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  const register = async (email: string, password: string) => {
-    const session = await signUp(email, password);
-    setState({ session, isAuthenticated: true, isLoading: false, isOffline: false });
-    // The encryption key is handled silently on-device; no user passphrase.
-    await initLocalDEK();
-  };
-
-  const login = async (email: string, password: string) => {
-    const session = await signIn(email, password);
-    setState({ session, isAuthenticated: true, isLoading: false, isOffline: false });
-    await initLocalDEK();
-  };
-
   const loginWithApple = async (identityToken: string) => {
     const session = await signInWithApple(identityToken);
-    setState({ session, isAuthenticated: true, isLoading: false, isOffline: false });
+    setState({ session, isAuthenticated: true, isLoading: false });
     await initLocalDEK();
-  };
-
-  const logout = async () => {
-    await signOut();
-    setState({ session: null, isAuthenticated: false, isLoading: false, isOffline: false });
   };
 
   return (
-    <AuthContext.Provider value={{ ...state, register, login, loginWithApple, logout }}>
-      {children}
-    </AuthContext.Provider>
+    <AuthContext.Provider value={{ ...state, loginWithApple }}>{children}</AuthContext.Provider>
   );
 }
 

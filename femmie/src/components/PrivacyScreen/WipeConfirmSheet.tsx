@@ -12,11 +12,13 @@ import { colors } from '../../theme/colors';
 
 interface WipeConfirmSheetProps {
   visible: boolean;
+  /** From `wipeSheetBody`: says what this wipe really erases. */
+  body: string;
   onConfirm: () => void;
   onCancel: () => void;
 }
 
-export function WipeConfirmSheet({ visible, onConfirm, onCancel }: WipeConfirmSheetProps) {
+export function WipeConfirmSheet({ visible, body, onConfirm, onCancel }: WipeConfirmSheetProps) {
   const slideAnim = useRef(new Animated.Value(400)).current;
 
   useEffect(() => {
@@ -41,11 +43,7 @@ export function WipeConfirmSheet({ visible, onConfirm, onCancel }: WipeConfirmSh
         <View style={styles.handle} />
 
         <Text style={styles.title}>Delete everything?</Text>
-        <Text style={styles.body}>
-          This permanently deletes your account and erases your cycle history, health data, and
-          settings from this device and our servers. There is no undo.
-        </Text>
-
+        <Text style={styles.body}>{body}</Text>
         <View style={styles.actions}>
           <TouchableOpacity style={styles.confirmBtn} onPress={onConfirm} accessibilityRole="button">
             <Text style={styles.confirmBtnText}>Delete everything</Text>

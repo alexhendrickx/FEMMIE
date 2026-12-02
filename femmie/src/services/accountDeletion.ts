@@ -12,7 +12,8 @@ import { cancelBedtimeReminder } from '../utils/notifications';
 import { encryptedWritesSettled } from './secureStorage';
 import { useLogStore, LEGACY_STORE_KEYS } from '../store/logStore';
 import { useHealthStore } from '../store/healthStore';
-import { useEncryptionStore } from '../store/encryptionStore';
+import { useBackupStore } from '../store/backupStore';
+import { whenSyncIdle } from './backupSync';
 
 /** The server refused or was unreachable. Nothing was deleted anywhere. */
 export class AccountDeletionError extends Error {
@@ -24,25 +25,54 @@ export class AccountDeletionError extends Error {
 
 /** The account is gone, but part of the on-device cleanup failed. */
 export class LocalWipeError extends Error {
-  constructor() {
+  constructor(public readonly result: DeletionResult) {
     super('Account deleted, but some on-device data could not be removed');
     this.name = 'LocalWipeError';
   }
 }
 
 /**
+ * `deleted`: the backup and the login are gone. `login_kept`: the backup is gone, but the
+ * sign-in is shared with another app, so that login still exists. `local_only`: no server
+ * account was involved; only this phone was wiped.
+ */
+export type DeletionResult = 'deleted' | 'login_kept' | 'local_only';
+
+/**
  * @param signedIn whether there is a server account to delete. Without one,
  *   only the device is wiped.
  * @throws AccountDeletionError when the server delete fails. Local data is intact.
- * @throws LocalWipeError when the account is gone but a device step failed.
+ * @throws LocalWipeError when the account is gone but a device step failed (it carries
+ *   the server result).
  *   Every remaining step still runs, and the session is always dropped.
  */
-export async function deleteAccountAndData(signedIn: boolean): Promise<void> {
+export async function deleteAccountAndData(signedIn: boolean): Promise<DeletionResult> {
+  let result: DeletionResult = 'local_only';
+
+  // A backup run in flight could merge server rows back in after the wipe, or push rows
+  // after the account is gone. Switch it off and wait until it has really stopped.
+  const wasEnabled = useBackupStore.getState().enabled;
+  useBackupStore.getState().patch({ enabled: false });
+  await whenSyncIdle();
+
   if (signedIn) {
-    // Deletes auth.users for auth.uid(); logs + key_material cascade.
-    // See supabase/migrations/20261122120000_delete_my_account.sql.
-    const { error } = await supabase.rpc('delete_my_account');
-    if (error) throw new AccountDeletionError();
+    // Deletes the caller's logs and key_material, then the login unless another app
+    // still references it. See supabase/migrations/20261129120000_encrypted_backup.sql.
+    let data: unknown;
+    let failed = false;
+    try {
+      const res = await supabase.rpc('delete_femmie_account');
+      data = res.data;
+      failed = Boolean(res.error);
+    } catch {
+      failed = true;
+    }
+    if (failed) {
+      // Nothing was deleted: backup carries on as before.
+      if (wasEnabled) useBackupStore.getState().patch({ enabled: true, status: 'idle', progress: null });
+      throw new AccountDeletionError();
+    }
+    result = data === 'login_kept' ? 'login_kept' : 'deleted';
   }
 
   // Past this point the account no longer exists, so every step runs even if
@@ -69,11 +99,13 @@ export async function deleteAccountAndData(signedIn: boolean): Promise<void> {
     await useHealthStore.persist.clearStorage();
   });
   await step(async () => {
-    useEncryptionStore.setState(useEncryptionStore.getInitialState());
-    await useEncryptionStore.persist.clearStorage();
+    useBackupStore.getState().reset();
+    await encryptedWritesSettled();
+    await useBackupStore.persist.clearStorage();
   });
   await step(() => Promise.all(LEGACY_STORE_KEYS.map((k) => AsyncStorage.removeItem(k))));
 
+  // Also removes the backup key from the Keychain (see encryption.wipeLocal).
   await step(wipeLocal);
 
   if (signedIn) {
@@ -84,5 +116,6 @@ export async function deleteAccountAndData(signedIn: boolean): Promise<void> {
     });
   }
 
-  if (failed) throw new LocalWipeError();
+  if (failed) throw new LocalWipeError(result);
+  return result;
 }

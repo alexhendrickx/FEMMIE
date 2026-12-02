@@ -9,13 +9,30 @@ import {
 } from 'react-native';
 import { WipeConfirmSheet } from './WipeConfirmSheet';
 import { AccountDeletionError, deleteAccountAndData } from '../../services/accountDeletion';
-import { useEncryptionStore } from '../../store/encryptionStore';
+import { isEncryptionReady } from '../../services/encryption';
+import { useBackupStore } from '../../store/backupStore';
 import { useAuth } from '../../context/AuthContext';
+import { BACKUP_DIALOGS } from '../../lib/backupStatus';
+import {
+  encryptionPillLabel,
+  privacyCopy,
+  privacyState,
+  wipeSheetBody,
+} from '../../lib/privacyCopy';
 import { colors } from '../../theme/colors';
 
 export function PrivacyScreen() {
   const { session } = useAuth();
-  const keyReady = useEncryptionStore((s) => s.keyReady);
+  const backupEnabled = useBackupStore((s) => s.enabled);
+  const backupEmail = useBackupStore((s) => s.email);
+  const keyReady = isEncryptionReady();
+  const state = privacyState({
+    enabled: backupEnabled,
+    hasSession: session !== null,
+    email: backupEmail,
+  });
+  const copy = privacyCopy(state);
+  const backupKnown = state !== 'none';
 
   const [wipeSheetOpen, setWipeSheetOpen] = useState(false);
   const [wiping, setWiping] = useState(false);
@@ -25,13 +42,13 @@ export function PrivacyScreen() {
     setWiping(true);
     const signedIn = session !== null;
     try {
-      await deleteAccountAndData(signedIn);
+      const result = await deleteAccountAndData(signedIn);
+      if (result === 'login_kept') {
+        Alert.alert(BACKUP_DIALOGS.loginKeptTitle, BACKUP_DIALOGS.loginKeptBody);
+      }
     } catch (e) {
       if (e instanceof AccountDeletionError) {
-        Alert.alert(
-          'Nothing was deleted',
-          "We couldn't reach the server to delete your account. Check your connection and try again.",
-        );
+        Alert.alert(BACKUP_DIALOGS.deleteUnreachableTitle, BACKUP_DIALOGS.deleteUnreachableBody);
       } else {
         Alert.alert(
           signedIn ? 'Account deleted' : 'Not everything was deleted',
@@ -54,48 +71,39 @@ export function PrivacyScreen() {
 
       {/* What we store */}
       <Section title="What Femmie stores">
-        <InfoRow icon="🩸" label="Cycle logs" desc="Period dates, flow, symptoms, mood: everything you log." />
-        <InfoRow icon="❤️" label="Health signals" desc="Sleep, HRV, and heart rate from Apple Health or Health Connect, only if you allow it." />
-        <InfoRow icon="⚙️" label="App settings" desc="Notification and display preferences." />
-        <InfoRow icon="🔑" label="Encryption key" desc="Your personal data key, kept in the iOS Keychain on this phone. We never receive it." />
+        {copy.stores.map((row) => (
+          <InfoRow key={row.label} icon={row.icon} label={row.label} desc={row.desc} />
+        ))}
       </Section>
 
       {/* Where it lives */}
       <Section title="Where it lives">
-        <InfoRow
-          icon="📱"
-          label="On this phone, encrypted"
-          desc="Everything you log is stored on this phone, encrypted with your key. Nothing is uploaded."
-        />
-        <InfoRow
-          icon="☁️"
-          label="Backup"
-          desc="Coming soon. When you turn it on, only encrypted data will leave your phone."
-        />
-
+        {copy.where.map((row) => (
+          <InfoRow key={row.label} icon={row.icon} label={row.label} desc={row.desc} />
+        ))}
         {/* Encryption status pill */}
         <View style={[styles.pill, keyReady ? styles.pillGreen : styles.pillGrey]}>
-          <Text style={styles.pillText}>
-            {keyReady ? '🔒 Encryption active' : '⚠️ Encryption key not loaded'}
-          </Text>
+          <Text style={styles.pillText}>{encryptionPillLabel(keyReady)}</Text>
         </View>
+      </Section>
+
+      {/* What the server can see */}
+      <Section title={copy.serverSees.title}>
+        {copy.serverSees.lines.map((line) => (
+          <Text key={line} style={styles.wipeText}>
+            {line}
+          </Text>
+        ))}
       </Section>
 
       {/* Legal access */}
       <Section title="Legal access to your data">
-        <Text style={styles.legalText}>
-          <Text style={styles.bold}>If we receive a legal request</Text> (subpoena, court order),
-          there is nothing on our servers to hand over. Your logs and your key exist only on this
-          phone.
-        </Text>
+        <Text style={styles.legalText}>{copy.legal}</Text>
       </Section>
 
       {/* Wipe */}
       <Section title="Delete your data">
-        <Text style={styles.wipeText}>
-          You can remove everything at any time: your cycle history, health logs, settings and, if
-          you have one, your account.
-        </Text>
+        <Text style={styles.wipeText}>{copy.deleteText}</Text>
         <TouchableOpacity
           style={[styles.wipeBtn, wiping && styles.wipeBtnDisabled]}
           onPress={() => setWipeSheetOpen(true)}
@@ -109,6 +117,7 @@ export function PrivacyScreen() {
 
       <WipeConfirmSheet
         visible={wipeSheetOpen}
+        body={wipeSheetBody({ signedIn: session !== null, backupKnown })}
         onConfirm={() => void handleWipeConfirm()}
         onCancel={() => setWipeSheetOpen(false)}
       />

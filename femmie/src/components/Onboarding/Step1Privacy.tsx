@@ -9,7 +9,7 @@ interface Props {
 const PROMISES = [
   { icon: '🔑', text: 'Encrypted on your device. Only you can read it.' },
   { icon: '🚫', text: 'No ads and no trackers. We never sell your data.' },
-  { icon: '🗑️', text: 'Delete everything, everywhere, in one tap.' },
+  { icon: '🗑️', text: 'You can delete your data, on your phone and in your backup.' },
 ];
 
 export function Step1Privacy({ onNext }: Props) {

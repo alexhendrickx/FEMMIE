@@ -7,17 +7,19 @@
  *   - authenticated encryption — tampering is detected
  *
  * Key lifecycle:
- *   1. Generate DEK (data encryption key) on first launch
- *   2. Wrap DEK via backend KMS endpoint → store wrapped key locally + in cloud
- *   3. On each app start: unwrap DEK via KMS → hold in memory only
- *   4. Never persist the plaintext DEK to disk or logs
+ *   1. Generate the DEK (data encryption key) on first launch
+ *   2. Keep it in the Keychain (SecureStore), this device only, and in memory
+ *   3. Never upload it, wrapped or not, and never persist it to disk or logs
+ *
+ * The backup uses a separate key: see services/backupCrypto.ts.
  *
  * Install: npx expo install react-native-libsodium expo-secure-store
  * Requires expo-dev-client (not compatible with Expo Go).
  */
 import * as SecureStore from 'expo-secure-store';
 import type { EncryptedPayload } from '../types/encryption';
-import type { RecoveryKeyMaterial } from '../types/auth';
+import { ensureFreshInstallChecked } from './freshInstall';
+import { forgetBackupKey } from './backupCrypto';
 
 // Lazy-require so the module degrades gracefully when not installed
 function getSodium() {
@@ -75,8 +77,7 @@ let _initInFlight: Promise<boolean> | null = null;
  * data encrypted with this key never leaves the device in readable form.
  *
  * Returns true once `_plaintextDek` is held in memory. Generates and persists a
- * fresh DEK on first launch. KMS wrapping (wrapAndStoreDEK) layers on top of
- * this later for cross-device sync; it is not required for at-rest safety.
+ * fresh DEK on first launch. The DEK itself never leaves the phone.
  */
 export function initLocalDEK(): Promise<boolean> {
   if (_plaintextDek) return Promise.resolve(true);
@@ -99,6 +100,8 @@ async function _initLocalDEKOnce(): Promise<boolean> {
 
   try {
     await sodium.ready;
+    // A reinstalled app must not pick up the previous install's Keychain items.
+    await ensureFreshInstallChecked();
 
     const existing = await SecureStore.getItemAsync(SECURE_STORE_KEY);
     if (existing) {
@@ -125,90 +128,6 @@ async function _initLocalDEKOnce(): Promise<boolean> {
 /** True once a DEK is loaded in memory and real encryption is available. */
 export function isEncryptionReady(): boolean {
   return _plaintextDek !== null && getSodium() !== null;
-}
-
-/**
- * Wrap the current in-memory DEK with a passphrase-derived key (Argon2id via
- * crypto_pwhash, libsodium). The plaintext passphrase and the plaintext DEK
- * never leave this function — only the wrapped blob + salt + KDF params are
- * returned, safe to upload to Supabase's key_material table.
- */
-export async function wrapDekWithPassphrase(
-  passphrase: string,
-): Promise<RecoveryKeyMaterial> {
-  const sodium = getSodium();
-  if (!sodium || !_plaintextDek) {
-    throw new Error('Cannot wrap DEK: encryption not ready');
-  }
-  await sodium.ready;
-
-  const salt = sodium.randombytes_buf(sodium.crypto_pwhash_SALTBYTES);
-  const opslimit = sodium.crypto_pwhash_OPSLIMIT_MODERATE;
-  const memlimit = sodium.crypto_pwhash_MEMLIMIT_MODERATE;
-
-  const kek = sodium.crypto_pwhash(
-    sodium.crypto_secretbox_KEYBYTES,
-    passphrase,
-    salt,
-    opslimit,
-    memlimit,
-    sodium.crypto_pwhash_ALG_ARGON2ID13,
-  );
-
-  const nonce = sodium.randombytes_buf(sodium.crypto_secretbox_NONCEBYTES);
-  const wrapped = sodium.crypto_secretbox_easy(_plaintextDek, nonce, kek);
-  kek.fill(0); // zero the derived KEK — it only ever lives for this call
-
-  return {
-    // Store nonce||ciphertext together — unwrap below splits them back out.
-    wrappedDek: Buffer.concat([Buffer.from(nonce), Buffer.from(wrapped)]).toString('base64'),
-    salt: Buffer.from(salt).toString('base64'),
-    kdfParams: { opslimit, memlimit },
-  };
-}
-
-/**
- * Unwrap a DEK fetched from Supabase's key_material table using the user's
- * passphrase. On success the DEK is held in memory AND mirrored into
- * SecureStore (WHEN_UNLOCKED_THIS_DEVICE_ONLY) so this device behaves like
- * initLocalDEK() on every subsequent launch — no passphrase re-entry needed
- * until the Keychain item is cleared (uninstall / wipeLocal).
- */
-export async function unwrapDekWithPassphrase(
-  material: RecoveryKeyMaterial,
-  passphrase: string,
-): Promise<boolean> {
-  const sodium = getSodium();
-  if (!sodium) return false;
-  await sodium.ready;
-
-  try {
-    const combined = Buffer.from(material.wrappedDek, 'base64');
-    const nonce = combined.subarray(0, sodium.crypto_secretbox_NONCEBYTES);
-    const wrapped = combined.subarray(sodium.crypto_secretbox_NONCEBYTES);
-    const salt = Buffer.from(material.salt, 'base64');
-
-    const kek = sodium.crypto_pwhash(
-      sodium.crypto_secretbox_KEYBYTES,
-      passphrase,
-      salt,
-      material.kdfParams.opslimit,
-      material.kdfParams.memlimit,
-      sodium.crypto_pwhash_ALG_ARGON2ID13,
-    );
-
-    const dek = sodium.crypto_secretbox_open_easy(wrapped, nonce, kek);
-    kek.fill(0);
-    if (!dek) return false; // wrong passphrase or tampered blob
-
-    _plaintextDek = dek;
-    await SecureStore.setItemAsync(SECURE_STORE_KEY, Buffer.from(dek).toString('base64'), {
-      keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-    });
-    return true;
-  } catch {
-    return false; // wrong passphrase, corrupted blob, or no libsodium
-  }
 }
 
 // ─── Encrypt / Decrypt ────────────────────────────────────────────────────────
@@ -290,7 +209,8 @@ export async function wipeLocal(): Promise<void> {
 
   // Delete from SecureStore
   await SecureStore.deleteItemAsync(SECURE_STORE_KEY).catch(() => {});
-
+  // The backup key goes with it: after a wipe nothing on this phone can open a backup.
+  await forgetBackupKey();
 }
 
 // ─── Private ──────────────────────────────────────────────────────────────────

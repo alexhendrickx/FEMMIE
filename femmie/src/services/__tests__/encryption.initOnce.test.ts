@@ -42,6 +42,12 @@ it('concurrent first launches create exactly one key', async () => {
   expect(decrypt<{ flow: string }>(payload)).toEqual({ flow: 'heavy' });
 });
 
+it('wipeLocal also removes the backup key from the keychain', async () => {
+  mockKeychain.set('femmie_backup_key_v1', 'AAAA');
+  await wipeLocal();
+  expect(mockKeychain.has('femmie_backup_key_v1')).toBe(false);
+});
+
 /** Simulate an app restart: drop the in-memory key but keep the keychain. */
 async function wipeLocalMemoryOnly(): Promise<void> {
   const saved = new Map(mockKeychain);
