@@ -119,19 +119,27 @@ beforeEach(() => {
 });
 
 describe('turn on', () => {
-  it('creates the account and key material, stores BK and returns a recovery code', async () => {
+  it('D-006: creates the account and key material and stores BK, without a recovery code', async () => {
     const result = ready(await enableBackup({ email: ` ${EMAIL} `, password: PASSWORD }));
 
-    expect(result.recoveryCode).toMatch(/^([0-9A-Z]{4}-){5}[0-9A-Z]{4}$/);
+    expect(result).not.toHaveProperty('recoveryCode');
     expect(keyRows()).toHaveLength(1);
     const row = keyRows()[0];
     expect(row.salt).toBeTruthy();
     expect(row.kdf_params).toMatchObject({ v: 2, opslimit: 3, memlimit: 67108864 });
-    expect(row.recovery_wrapped_dek).toBeTruthy();
+    expect(row.recovery_wrapped_dek ?? null).toBeNull();
     expect(mockKeychainRef.current.has(BK_ITEM)).toBe(true);
     const backup = useBackupStore.getState();
     expect(backup).toMatchObject({ enabled: true, email: NORMAL, recoveryConfirmed: false });
+  });
 
+  it('D-006: a code created from Settings after setup is wrapped and, once saved, confirmed', async () => {
+    await enableBackup({ email: EMAIL, password: PASSWORD });
+    const code = await createRecoveryCode();
+
+    expect(code).toMatch(/^([0-9A-Z]{4}-){5}[0-9A-Z]{4}$/);
+    expect(keyRows()[0].recovery_wrapped_dek).toBeTruthy();
+    expect(useBackupStore.getState().recoveryConfirmed).toBe(false);
     confirmRecoveryCode();
     expect(useBackupStore.getState().recoveryConfirmed).toBe(true);
   });
@@ -146,7 +154,7 @@ describe('turn on', () => {
     expect(server.users.get(NORMAL)?.secret).toBe(creds.loginSecret);
   });
 
-  it('E6: sign-up works, the key insert fails: running it again ends with one key row and a code', async () => {
+  it('E6: sign-up works, the key insert fails: running it again ends with one key row', async () => {
     server.failNext('key_material', 'insert', { status: 500 });
 
     await expect(enableBackup({ email: EMAIL, password: PASSWORD })).rejects.toMatchObject({ kind: 'unavailable' });
@@ -154,12 +162,12 @@ describe('turn on', () => {
     expect(server.users.has(NORMAL)).toBe(true);
     expect(useBackupStore.getState().enabled).toBe(false);
 
-    const result = ready(await enableBackup({ email: EMAIL, password: PASSWORD }));
+    ready(await enableBackup({ email: EMAIL, password: PASSWORD }));
     expect(keyRows()).toHaveLength(1);
-    expect(result.recoveryCode).toBeDefined();
+    expect(useBackupStore.getState().recoveryConfirmed).toBe(false);
   });
 
-  it('a kill between the key insert and activate still prompts for the recovery code afterwards', async () => {
+  it('a kill between the key insert and activate: running it again adopts the row, still without a code', async () => {
     server.onOp = (table, op) => {
       if (table === 'key_material' && op === 'insert') {
         server.onOp = null;
@@ -168,25 +176,20 @@ describe('turn on', () => {
     };
     await expect(enableBackup({ email: EMAIL, password: PASSWORD })).rejects.toMatchObject({ kind: 'offline' });
     expect(keyRows()).toHaveLength(1);
-    expect(useBackupStore.getState()).toMatchObject({ enabled: false, recoveryConfirmed: false });
+    expect(useBackupStore.getState().enabled).toBe(false);
 
-    // The flag must have reached storage before the insert: restart the store from disk.
-    await encryptedWritesSettled();
-    const onDisk = JSON.parse((await encryptedStorage.getItem('femmie-backup')) as string);
-    expect(onDisk.state).toMatchObject({ email: NORMAL, recoveryConfirmed: false });
-
-    const again = ready(await enableBackup({ email: EMAIL, password: PASSWORD }));
-    expect(again.recoveryCode).toBeUndefined();
+    ready(await enableBackup({ email: EMAIL, password: PASSWORD }));
+    expect(keyRows()).toHaveLength(1);
     expect(useBackupStore.getState()).toMatchObject({ enabled: true, recoveryConfirmed: false });
   });
 
-  it('a failed key insert puts the recovery flag back as it was', async () => {
+  it('a failed key insert leaves the backup store untouched', async () => {
     useBackupStore.getState().patch({ email: 'other@example.com', recoveryConfirmed: true });
     server.failNext('key_material', 'insert', { status: 500 });
 
     await expect(enableBackup({ email: EMAIL, password: PASSWORD })).rejects.toMatchObject({ kind: 'unavailable' });
 
-    expect(useBackupStore.getState()).toMatchObject({ email: 'other@example.com', recoveryConfirmed: true });
+    expect(useBackupStore.getState()).toMatchObject({ enabled: false, email: 'other@example.com', recoveryConfirmed: true });
   });
 
   it('E18: an email with a backup signs in with the right password and restores; another password is emailTaken', async () => {
@@ -197,7 +200,6 @@ describe('turn on', () => {
 
     newPhone();
     const again = ready(await enableBackup({ email: EMAIL, password: PASSWORD }));
-    expect(again.recoveryCode).toBeUndefined();
     expect(again.restored).toBe(1);
     expect(await bkHex()).toBe(bkA);
     expect(useLogStore.getState().logs['2026-11-03']).toBeDefined();
@@ -240,7 +242,8 @@ describe('sign in on another phone', () => {
     expect(await bkHex()).toBe(bkA);
     expect(result.restored).toBe(1);
     expect(useLogStore.getState().logs['2026-11-03']).toMatchObject({ cycleDay: 2 });
-    expect(useBackupStore.getState().recoveryConfirmed).toBe(true);
+    // The other phone never made a recovery code (D-006), so Settings keeps nudging.
+    expect(useBackupStore.getState().recoveryConfirmed).toBe(false);
     expect(phoneA.keychain).not.toBe(mockKeychainRef.current);
   });
 
@@ -292,10 +295,30 @@ describe('sign in on another phone', () => {
     server.users.get(NORMAL)!.secret = (await deriveCredentials(EMAIL, 'yet another password')).loginSecret;
     newPhone();
     const result = await signInToBackup({ email: EMAIL, password: 'yet another password' });
-    expect(result.kind).toBe('needsRecoveryCode');
+    // No code was ever created (D-006), so S7 could never succeed.
+    expect(result).toEqual({ kind: 'needsRecoveryCode', hasRecoveryCode: false });
     expect(mockKeychainRef.current.has(BK_ITEM)).toBe(false);
     expect(useBackupStore.getState().enabled).toBe(false);
     expect(phoneA.keychain.has(BK_ITEM)).toBe(true);
+  });
+
+  it('D-006: signing in reports whether the backup has a recovery code', async () => {
+    await enableBackup({ email: EMAIL, password: PASSWORD });
+    newPhone();
+    ready(await signInToBackup({ email: EMAIL, password: PASSWORD }));
+    expect(useBackupStore.getState().recoveryConfirmed).toBe(false);
+
+    await createRecoveryCode();
+    confirmRecoveryCode();
+    newPhone();
+    ready(await signInToBackup({ email: EMAIL, password: PASSWORD }));
+    // Made and saved on the other phone.
+    expect(useBackupStore.getState().recoveryConfirmed).toBe(true);
+
+    server.users.get(NORMAL)!.secret = (await deriveCredentials(EMAIL, 'yet another password')).loginSecret;
+    newPhone();
+    const result = await signInToBackup({ email: EMAIL, password: 'yet another password' });
+    expect(result).toEqual({ kind: 'needsRecoveryCode', hasRecoveryCode: true });
   });
 });
 
@@ -321,7 +344,7 @@ describe('old-scheme accounts (E12)', () => {
     expect(JSON.stringify(calls[1].args)).not.toContain(RAW);
     expect(server.users.get(NORMAL)!.secret).not.toBe(RAW);
     expect(keyRows()).toHaveLength(1);
-    expect(result.recoveryCode).toBeDefined();
+    expect(result.kind).toBe('ready');
   });
 
   it('finishSetup on a session without a key row calls updateUser and never signInWithPassword', async () => {
@@ -335,7 +358,7 @@ describe('old-scheme accounts (E12)', () => {
     expect(fns).not.toContain('signInWithPassword');
     expect(JSON.stringify(server.authCalls)).not.toContain('a chosen new password');
     expect(keyRows()).toHaveLength(1);
-    expect(result.recoveryCode).toBeDefined();
+    expect(result.kind).toBe('ready');
   });
 
   it('finishSetup with a key row that does not unwrap throws wrongPassword', async () => {
@@ -359,7 +382,8 @@ describe('old-scheme accounts (E12)', () => {
 
 describe('recovery code', () => {
   it('createRecoveryCode returns a new code; the old one stops unwrapping; confirmation resets', async () => {
-    const first = ready(await enableBackup({ email: EMAIL, password: PASSWORD })).recoveryCode!;
+    await enableBackup({ email: EMAIL, password: PASSWORD });
+    const first = await createRecoveryCode();
     confirmRecoveryCode();
     const oldKey = (await recoveryKeyFromCode(first))!;
     expect(await unwrapKey(String(keyRows()[0].recovery_wrapped_dek), oldKey)).not.toBeNull();
@@ -374,7 +398,8 @@ describe('recovery code', () => {
   });
 
   it('signed in without BK: the right code restores BK and sets a new password; a wrong code changes nothing', async () => {
-    const code = ready(await enableBackup({ email: EMAIL, password: PASSWORD })).recoveryCode!;
+    await enableBackup({ email: EMAIL, password: PASSWORD });
+    const code = await createRecoveryCode();
     const bkA = await bkHex();
     newPhone();
     server.session = { userId: server.users.get(NORMAL)!.id, email: NORMAL };
@@ -399,7 +424,8 @@ describe('recovery code', () => {
   });
 
   it('without a session the code is not enough (key_material is behind RLS)', async () => {
-    const code = ready(await enableBackup({ email: EMAIL, password: PASSWORD })).recoveryCode!;
+    await enableBackup({ email: EMAIL, password: PASSWORD });
+    const code = await createRecoveryCode();
     newPhone();
     server.session = null;
     await expect(unlockWithRecoveryCode(code)).rejects.toMatchObject({ kind: 'needsSignIn' });
@@ -511,7 +537,8 @@ describe('change password and replace backup', () => {
     const order = server.ops.map((o) => `${o.table}:${o.op}`);
     expect(order.indexOf('logs:delete')).toBeGreaterThanOrEqual(0);
     expect(order.indexOf('logs:delete')).toBeLessThan(order.indexOf('key_material:insert'));
-    expect(result.recoveryCode).toBeDefined();
+    expect(result.kind).toBe('ready');
+    expect(keyRows()[0].recovery_wrapped_dek ?? null).toBeNull();
     expect(await bkHex()).not.toBe(oldBk);
     expect(server.logRows()).toHaveLength(2);
   });

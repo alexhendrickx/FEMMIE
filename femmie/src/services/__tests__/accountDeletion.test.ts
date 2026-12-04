@@ -58,7 +58,7 @@ import sodium from 'libsodium-wrappers-sumo';
 import { server } from '../../testing/fakeBackend';
 import { syncNow } from '../backupSync';
 import { encryptRecord, keyId, storeBackupKey } from '../backupCrypto';
-import { deleteAccountAndData, AccountDeletionError, LocalWipeError } from '../accountDeletion';
+import { deleteAccountAndData, deleteFromPhoneOnly, AccountDeletionError, LocalWipeError } from '../accountDeletion';
 import { wipeLocal } from '../encryption';
 import { useLogStore } from '../../store/logStore';
 import { useHealthStore } from '../../store/healthStore';
@@ -248,3 +248,68 @@ describe('a backup run in flight while the account is deleted', () => {
     expect(server.upserts().flat()).toHaveLength(2);
   });
 });
+
+describe('D-008: delete from this phone only', () => {
+  const ALL_KEYS = ['femmie-logs', 'femmie-health', 'femmie-backup', 'femmie-encryption', 'femmie-mood'];
+
+  it('after the server refused: wipes every store and key, signs out locally, never calls the server again', async () => {
+    mockRpc.mockResolvedValue({ error: { message: 'network' } });
+    await expect(deleteAccountAndData(true)).rejects.toBeInstanceOf(AccountDeletionError);
+    expect(useBackupStore.getState().enabled).toBe(true);
+    mockRpc.mockClear();
+
+    await deleteFromPhoneOnly();
+
+    expect(mockRpc).not.toHaveBeenCalled();
+    expect(mockCalls).toEqual(['cancelReminder', 'wipeLocal', 'signOut']);
+    expect(useLogStore.getState().logs).toEqual({});
+    expect(useLogStore.getState().tombstones).toEqual({});
+    expect(useLogStore.getState().onboardingDone).toBe(false);
+    expect(useHealthStore.getState().permissionStatus).toBe('not_determined');
+    expect(useBackupStore.getState()).toMatchObject({ enabled: false, email: null, synced: {}, consent: null });
+    for (const key of ALL_KEYS) expect(mockMem.has(key)).toBe(false);
+  });
+
+  it('a failing device step still runs the rest and reports it', async () => {
+    (wipeLocal as jest.Mock).mockRejectedValueOnce(new Error('keychain'));
+
+    const result = deleteFromPhoneOnly();
+
+    await expect(result).rejects.toBeInstanceOf(LocalWipeError);
+    await expect(result).rejects.toMatchObject({ result: 'local_only' });
+    expect(mockCalls).toEqual(['cancelReminder', 'signOut']);
+    expect(useLogStore.getState().logs).toEqual({});
+  });
+
+  it('a backup run in flight stops first and neither re-merges server logs nor uploads anything', async () => {
+    const BK = new Uint8Array(32).fill(9);
+    server.users.set('a@b.co', { id: 'u1', email: 'a@b.co', secret: 's' });
+    server.session = { userId: 'u1', email: 'a@b.co' };
+    server.tables.key_material.set('u1', { user_id: 'u1', wrapped_dek: 'x', salt: 'x', kdf_params: {}, key_id: await keyId(BK) });
+    await storeBackupKey(BK);
+    const { id, payload } = await encryptRecord(BK, {
+      date: '2026-10-01',
+      savedAt: '2026-10-01T10:00:00.000Z',
+      log: { date: '2026-10-01', cycleDay: 1, entries: [], savedAt: '2026-10-01T10:00:00.000Z' },
+    });
+    server.tables.logs.set(`u1|${id}`, { user_id: 'u1', id, payload, updated_at: '2026-11-01T00:00:00.000Z' });
+    const hold = server.pauseNext('logs', 'select');
+    const run = syncNow('manual');
+    await hold.reached;
+    server.ops.length = 0;
+
+    const wipe = deleteFromPhoneOnly();
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    expect(useBackupStore.getState().enabled).toBe(false);
+    expect(useLogStore.getState().logs).not.toEqual({});
+
+    hold.release();
+    await wipe;
+    await run;
+
+    expect(useLogStore.getState().logs).toEqual({});
+    expect(server.upserts()).toEqual([]);
+    expect(server.tables.logs.size).toBe(1); // the encrypted backup stays on the server
+  });
+});
+

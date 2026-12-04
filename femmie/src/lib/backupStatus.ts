@@ -217,7 +217,6 @@ export const BACKUP_ROWS = {
   createRecoveryCode: 'Create recovery code',
   skipped: "{n} entries in your backup couldn't be read and were skipped.",
   newRecoveryCode: 'New recovery code',
-  changePassword: 'Change password',
   signOut: 'Sign out',
   deletedElsewhere:
     'Your backup was deleted from another device. The logs on this phone are untouched.',
@@ -234,7 +233,8 @@ export const BACKUP_DIALOGS = {
   replaceBody: "The old backup will be deleted. This can't be undone.",
   deleteUnreachableTitle: 'Nothing was deleted',
   deleteUnreachableBody:
-    "We couldn't reach the server to delete your account. Check your connection and try again.",
+    "We couldn't reach the server to delete your account. You can still delete your data from this phone. Your encrypted backup stays on our server until you sign in and delete it.",
+  deletePhoneOnly: 'Delete from this phone only',
   loginKeptTitle: 'Your data is deleted',
   loginKeptBody:
     'Your logs and your backup are gone from this phone and from our server. Your sign-in is shared with another app, so that login still exists.',
@@ -279,7 +279,7 @@ export const ENABLE_COPY = {
   passwordHelper: 'At least 10 characters. Your password never leaves this phone.',
   repeat: 'Repeat password',
   notice:
-    "If you forget your password, your recovery code unlocks the backup on a phone that is still signed in. On a new phone, the backup can't be opened without your password. You can then start a new backup from that phone's logs. You get your recovery code on the next screen.",
+    "If you forget your password, a recovery code unlocks the backup on a phone that is still signed in. You can create one in Settings once backup is on. On a new phone, the backup can't be opened without your password. You can then start a new backup from that phone's logs.",
   button: 'Turn on backup',
   working: 'Securing your backup…',
   haveBackup: 'I already have a backup',
@@ -321,7 +321,6 @@ export const SIGN_IN_COPY = {
   button: 'Sign in',
   unlocking: 'Unlocking your backup…',
   restoring: 'Restoring {done} of {total} days…',
-  forgot: 'Forgot password?',
   legacyPrompt: 'Made your account before backup existed?',
   legacyLink: 'Sign in the old way',
   doneTitle: 'Your logs are back',
@@ -333,7 +332,7 @@ export const SIGN_IN_COPY = {
 
 export const RECOVERY_ENTRY_COPY = {
   title: 'Enter your recovery code',
-  body: 'Type the 24-character code you saved when you turned on backup.',
+  body: 'Type the 24-character recovery code you saved.',
   placeholder: 'XXXX-XXXX-XXXX-XXXX-XXXX-XXXX',
   button: 'Unlock backup',
   error: "That code doesn't unlock this backup. Check for typos.",

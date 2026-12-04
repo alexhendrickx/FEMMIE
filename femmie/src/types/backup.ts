@@ -52,5 +52,6 @@ export type BackupErrorKind =
   | 'unknown';
 
 export type BackupFlowResult =
-  | { kind: 'ready'; recoveryCode?: string; restored?: number }
-  | { kind: 'needsRecoveryCode' };
+  | { kind: 'ready'; restored?: number }
+  /** `hasRecoveryCode` false: no code was ever made, so only S8 can help. */
+  | { kind: 'needsRecoveryCode'; hasRecoveryCode: boolean };

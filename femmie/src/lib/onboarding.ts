@@ -16,3 +16,15 @@ export function shouldShowOnboarding({
 }): boolean {
   return hydrated && !onboardingDone;
 }
+
+/**
+ * D-007: where onboarding goes when "Restore from backup" ends.
+ *   - `done`: backup is on and the phone holds logs, so the questions are not needed;
+ *   - `questions`: backup is on but there was nothing to restore (an empty backup, or S8
+ *     "start over"), so ask for the last period as usual;
+ *   - `welcome`: backup is off (Back, wrong password, a recovery screen left), start again.
+ */
+export function afterRestore({ backupOn, dayCount }: { backupOn: boolean; dayCount: number }): 'done' | 'questions' | 'welcome' {
+  if (!backupOn) return 'welcome';
+  return dayCount > 0 ? 'done' : 'questions';
+}

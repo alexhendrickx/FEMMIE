@@ -152,76 +152,67 @@ async function unwrapWithRecoveryCode(row: KeyRow | null, code: string): Promise
   }
 }
 
-type KeyResult = { kind: 'ready'; recoveryCode?: string } | { kind: 'needsRecoveryCode' };
+type KeyResult = { kind: 'ready' | 'needsRecoveryCode'; hasRecoveryCode: boolean };
 
 /**
  * Makes sure this phone holds BK for the account.
  *   - row exists and unwraps: store BK;
  *   - row exists and does not unwrap: re-wrap from a Keychain BK with a matching key_id,
  *     else ask for the recovery code;
- *   - row missing: new BK and recovery code, insert (on a unique violation read it again).
+ *   - row missing: new BK, insert (on a unique violation read it again). No recovery code:
+ *     the user creates one from Settings (D-006).
  */
-async function ensureKeyMaterial(email: string, userId: string, creds: DerivedCredentials): Promise<KeyResult> {
+async function ensureKeyMaterial(userId: string, creds: DerivedCredentials): Promise<KeyResult> {
   const row = await readKeyRow(userId);
-  return row ? adoptExisting(userId, row, creds) : createKeyMaterial(email, userId, creds);
+  return row ? adoptExisting(userId, row, creds) : createKeyMaterial(userId, creds);
 }
 
 async function adoptExisting(userId: string, row: KeyRow, creds: DerivedCredentials): Promise<KeyResult> {
+  const hasRecoveryCode = Boolean(row.recovery_wrapped_dek);
   const bk = await unwrapKey(row.wrapped_dek, creds.kek);
   if (bk) {
     await storeBackupKey(bk);
-    return { kind: 'ready' };
+    return { kind: 'ready', hasRecoveryCode };
   }
   const local = await loadBackupKey();
   if (local && row.key_id && (await keyId(local)) === row.key_id) {
     await writeRewrap(userId, await prepareRewrap(local, creds));
-    return { kind: 'ready' };
+    return { kind: 'ready', hasRecoveryCode };
   }
-  return { kind: 'needsRecoveryCode' };
+  return { kind: 'needsRecoveryCode', hasRecoveryCode };
 }
 
-async function createKeyMaterial(email: string, userId: string, creds: DerivedCredentials): Promise<KeyResult> {
+async function createKeyMaterial(userId: string, creds: DerivedCredentials): Promise<KeyResult> {
   const bk = await generateBackupKey();
   try {
-    const code = await generateRecoveryCode();
-    const recoveryWrap = await wrapUnderRecoveryCode(bk, code);
-    // Saved before the insert: a kill between the insert and `activate` must still prompt
-    // for the recovery code the user never got to see.
-    const backup = useBackupStore.getState();
-    const before = { email: backup.email, recoveryConfirmed: backup.recoveryConfirmed };
-    backup.patch({ email, recoveryConfirmed: false });
-    await encryptedWritesSettled();
     const res = await supabase.from('key_material').insert({
       user_id: userId,
       wrapped_dek: await wrapKey(bk, creds.kek),
-      recovery_wrapped_dek: recoveryWrap,
       key_id: await keyId(bk),
       salt: creds.salt,
       kdf_params: kdfParams(),
     });
     if (res.error) {
-      // Another run created the row first: use it. The flag stays false.
+      // Another run created the row first: use it.
       if (res.error.code === '23505') return adoptExisting(userId, (await readKeyRow(userId))!, creds);
-      backup.patch(before);
       throw failure(res);
     }
     await storeBackupKey(bk);
-    return { kind: 'ready', recoveryCode: code };
+    return { kind: 'ready', hasRecoveryCode: false };
   } finally {
     bk.fill(0);
   }
 }
 
-/** Turns backup on for this phone and runs the first sync (a full reconcile). */
-async function activate(email: string, recoveryCode?: string): Promise<BackupFlowResult> {
-  const before = useBackupStore.getState();
-  // No code was shown this time, but an earlier attempt for this email created one that
-  // was never confirmed (e.g. the app was killed): keep asking for it.
-  const neverConfirmed = before.email === email && !before.recoveryConfirmed;
+/**
+ * Turns backup on for this phone and runs the first sync (a full reconcile).
+ * `hasRecoveryCode`: a code exists for this backup and the user has it.
+ */
+async function activate(email: string, hasRecoveryCode: boolean): Promise<BackupFlowResult> {
   useBackupStore.getState().patch({
     enabled: true,
     email,
-    recoveryConfirmed: recoveryCode === undefined && !neverConfirmed,
+    recoveryConfirmed: hasRecoveryCode,
     restorePending: true,
     synced: {},
     cursor: null,
@@ -233,17 +224,16 @@ async function activate(email: string, recoveryCode?: string): Promise<BackupFlo
     notice: null,
   });
   const summary = await syncNow('setup');
-  return { kind: 'ready', recoveryCode, restored: summary.pulledDays };
+  return { kind: 'ready', restored: summary.pulledDays };
 }
 
 async function finishWithKeys(email: string, userId: string, creds: DerivedCredentials): Promise<BackupFlowResult> {
-  const result = await ensureKeyMaterial(email, userId, creds);
+  const result = await ensureKeyMaterial(userId, creds);
   if (result.kind === 'needsRecoveryCode') {
-    // The user already has a code from the phone that made this backup.
-    useBackupStore.getState().patch({ email, recoveryConfirmed: true });
-    return result;
+    useBackupStore.getState().patch({ email, recoveryConfirmed: result.hasRecoveryCode });
+    return { kind: 'needsRecoveryCode', hasRecoveryCode: result.hasRecoveryCode };
   }
-  return activate(email, result.recoveryCode);
+  return activate(email, result.hasRecoveryCode);
 }
 
 // ─── Turn on, sign in, finish setup ──────────────────────────────────────────
@@ -413,7 +403,7 @@ export function unlockWithRecoveryCode(
       await storeBackupKey(bk);
       // Typing the code proves the user has it.
       useBackupStore.getState().patch({ recoveryConfirmed: true });
-      return await activate(email);
+      return await activate(email, true);
     } finally {
       bk.fill(0);
     }
