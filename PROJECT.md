@@ -37,8 +37,8 @@ docs/                   design notes (Supabase-only backend)
 - On-device insights (patterns, recap, outlook, pain, mood, custom tags): done
 - Local encryption of the daily log: done
 - Onboarding and sign-in: done
-- Encrypted cloud backup (slice 2): partly. Spec is on `docs/encrypted-backup-spec`. Code and screens are on `feat/encrypted-backup`, consent screen on `feat/backup-consent`. Not on `main`.
-- Expo SDK 57 upgrade: partly, on `chore/expo-sdk-upgrade`. `main` is on SDK 53.
+- Encrypted cloud backup (slice 2): on `main` since #31 (build 10), waiting for the device test. Spec: `femmie/specs/encrypted-backup.md`. Decisions: `docs/DECISIONS.md`. Not built yet: the changes decided in D-005 to D-009, and email features (launch gate).
+- Expo SDK 57 upgrade: done, on `main` (#24, #31).
 - Health integration (HealthKit / Health Connect): needs a real device, not verified
 - Roadmap phases 3 to 5: not started
 - Fastify backend: dropped. Supabase replaced it. `femmie/backend/` is untracked leftovers.
@@ -47,11 +47,12 @@ docs/                   design notes (Supabase-only backend)
 
 Empty upstream means the branch exists only on this machine.
 
-- `feat/backup-consent`: not pushed
+- `chore/use-global-pipeline`: not pushed, 1 commit ahead of `main`
+- `docs/folder-names`: not pushed, 1 commit ahead of `main`
 - `worktree-agent-a4e39c49cea4685db`: not pushed, no commits ahead of `main`
 - `worktree-agent-a8a9af08ee0c3278d`: not pushed, no commits ahead of `main`
 
-Pushed but not merged: `docs/encrypted-backup-spec`, `feat/encrypted-backup`, `chore/expo-sdk-upgrade`, `docs/business-plan`.
+The other local branches belong to PRs that are merged or closed (#24 to #33).
 
 ## Run it
 
