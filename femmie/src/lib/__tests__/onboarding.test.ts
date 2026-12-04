@@ -18,15 +18,15 @@ describe('onboarding', () => {
   });
 });
 
-describe('afterRestore (D-007)', () => {
-  it('a restored backup with logs ends onboarding', () => {
+describe('afterRestore (D-007, D-012)', () => {
+  it('a restored backup with days goes straight to Today', () => {
     expect(afterRestore({ backupOn: true, dayCount: 120 })).toBe('done');
+    expect(afterRestore({ backupOn: true, dayCount: 1 })).toBe('done');
   });
-  it('backup on but nothing restored asks the questions', () => {
+  it('an empty backup asks the cycle questions', () => {
     expect(afterRestore({ backupOn: true, dayCount: 0 })).toBe('questions');
   });
-  it('leaving without backup goes back to the welcome step', () => {
-    expect(afterRestore({ backupOn: false, dayCount: 0 })).toBe('welcome');
-    expect(afterRestore({ backupOn: false, dayCount: 5 })).toBe('welcome');
+  it('Back without a backup asks the cycle questions', () => {
+    expect(afterRestore({ backupOn: false, dayCount: 0 })).toBe('questions');
   });
 });

@@ -31,7 +31,12 @@ export function OnboardingScreen({ onComplete, onRestored }: Props) {
       dayCount: Object.keys(useLogStore.getState().logs).length,
     });
     if (where === 'done') onRestored();
-    else if (where === 'questions') setIndex(ONBOARDING_STEPS.indexOf('cycleDate'));
+    else setIndex(ONBOARDING_STEPS.indexOf('cycleDate'));
+  };
+  // D-013: S8 "Not now" goes back to the welcome step.
+  const restoreNotNow = () => {
+    setRestoring(false);
+    setIndex(0);
   };
 
   if (restoring) {
@@ -47,7 +52,12 @@ export function OnboardingScreen({ onComplete, onRestored }: Props) {
         >
           <Text style={[styles.backText, restoreBusy && styles.backDisabled]}>‹ Back</Text>
         </TouchableOpacity>
-        <BackupFlow initial={{ kind: 'signIn' }} onExit={leaveRestore} onBusyChange={setRestoreBusy} />
+        <BackupFlow
+          initial={{ kind: 'signIn' }}
+          onExit={leaveRestore}
+          onNotNow={restoreNotNow}
+          onBusyChange={setRestoreBusy}
+        />
       </View>
     );
   }

@@ -10,6 +10,8 @@ interface Props {
   initial: BackupStep;
   /** Leave the flow (back to Settings). */
   onExit: () => void;
+  /** S8 "Not now". Defaults to `onExit`; onboarding sends it to the welcome step (D-013). */
+  onNotNow?: () => void;
   /** True while a call is running, so the sheet can lock its Back and Close buttons. */
   onBusyChange: (busy: boolean) => void;
 }
@@ -19,7 +21,7 @@ interface Props {
  * `finish` replaces the history after a flow completed, so Back never returns to a form;
  * with no next step it leaves the flow.
  */
-export function BackupFlow({ initial, onExit, onBusyChange }: Props) {
+export function BackupFlow({ initial, onExit, onNotNow, onBusyChange }: Props) {
   const [stack, setStack] = useState<BackupStep[]>([initial]);
   const step = stack[stack.length - 1];
 
@@ -76,7 +78,7 @@ export function BackupFlow({ initial, onExit, onBusyChange }: Props) {
           key={key}
           onBack={back}
           onReplace={(label) => go({ kind: 'replace', label })}
-          onLeave={onExit}
+          onLeave={onNotNow ?? onExit}
         />
       );
     case 'recoveryCode':

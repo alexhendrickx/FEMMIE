@@ -18,13 +18,11 @@ export function shouldShowOnboarding({
 }
 
 /**
- * D-007: where onboarding goes when "Restore from backup" ends.
- *   - `done`: backup is on and the phone holds logs, so the questions are not needed;
- *   - `questions`: backup is on but there was nothing to restore (an empty backup, or S8
- *     "start over"), so ask for the last period as usual;
- *   - `welcome`: backup is off (Back, wrong password, a recovery screen left), start again.
+ * D-007 / D-012: where onboarding goes when "Restore from backup" ends. Backup on with at
+ * least one day restored goes straight to Today; anything else (an empty backup, S8
+ * "start over", or Back) asks the two cycle questions. S8 "Not now" returns to the welcome
+ * step without this rule (D-013).
  */
-export function afterRestore({ backupOn, dayCount }: { backupOn: boolean; dayCount: number }): 'done' | 'questions' | 'welcome' {
-  if (!backupOn) return 'welcome';
-  return dayCount > 0 ? 'done' : 'questions';
+export function afterRestore({ backupOn, dayCount }: { backupOn: boolean; dayCount: number }): 'done' | 'questions' {
+  return backupOn && dayCount > 0 ? 'done' : 'questions';
 }

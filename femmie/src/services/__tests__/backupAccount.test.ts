@@ -30,7 +30,6 @@ import sodium from 'libsodium-wrappers-sumo';
 import { fakeSupabase, server } from '../../testing/fakeBackend';
 import {
   BackupError,
-  changePassword,
   confirmRecoveryCode,
   createRecoveryCode,
   enableBackup,
@@ -320,6 +319,16 @@ describe('sign in on another phone', () => {
     const result = await signInToBackup({ email: EMAIL, password: 'yet another password' });
     expect(result).toEqual({ kind: 'needsRecoveryCode', hasRecoveryCode: true });
   });
+
+  it('a code created here but never confirmed stays "not saved" after signing in again', async () => {
+    await enableBackup({ email: EMAIL, password: PASSWORD });
+    await createRecoveryCode(); // the app dies on S4, before "I've saved my recovery code"
+    await signOutOfBackup();
+
+    ready(await signInToBackup({ email: EMAIL, password: PASSWORD }));
+
+    expect(useBackupStore.getState().recoveryConfirmed).toBe(false);
+  });
 });
 
 describe('old-scheme accounts (E12)', () => {
@@ -432,29 +441,19 @@ describe('recovery code', () => {
   });
 });
 
-describe('change password and replace backup', () => {
-  it('changePassword needs the current password and re-wraps BK under the new one', async () => {
+describe('new password through the recovery code, and replace backup', () => {
+  async function withCode(): Promise<string> {
     await enableBackup({ email: EMAIL, password: PASSWORD });
-    const bkA = await bkHex();
-
-    await expect(
-      changePassword({ email: EMAIL, currentPassword: 'wrong wrong wrong', newPassword: 'the next password' }),
-    ).rejects.toMatchObject({ kind: 'wrongPassword' });
-
-    await changePassword({ email: EMAIL, currentPassword: PASSWORD, newPassword: 'the next password' });
-    newPhone();
-    ready(await signInToBackup({ email: EMAIL, password: 'the next password' }));
-    expect(await bkHex()).toBe(bkA);
-    expect(JSON.stringify(server.authCalls)).not.toContain('the next password');
-  });
+    return createRecoveryCode();
+  }
 
   it('a re-wrap that fails after the password changed is retried, from the stored wrap, by the next sync', async () => {
-    await enableBackup({ email: EMAIL, password: PASSWORD });
+    const code = await withCode();
     const bkA = await bkHex();
     server.failNext('key_material', 'update', { status: 503 });
 
     await expect(
-      changePassword({ email: EMAIL, currentPassword: PASSWORD, newPassword: 'the next password' }),
+      unlockWithRecoveryCode(code, { email: EMAIL, newPassword: 'the next password' }),
     ).rejects.toMatchObject({ kind: 'unavailable' });
 
     const next = await deriveCredentials(EMAIL, 'the next password');
@@ -474,14 +473,14 @@ describe('change password and replace backup', () => {
   });
 
   it('a password change the server refused leaves nothing queued', async () => {
-    await enableBackup({ email: EMAIL, password: PASSWORD });
+    const code = await withCode();
     jest.spyOn(fakeSupabase.auth, 'updateUser').mockResolvedValueOnce({
       data: null,
       error: { name: 'AuthApiError', message: 'Password too weak', status: 422, code: 'weak_password' },
     } as never);
 
     await expect(
-      changePassword({ email: EMAIL, currentPassword: PASSWORD, newPassword: 'the next password' }),
+      unlockWithRecoveryCode(code, { email: EMAIL, newPassword: 'the next password' }),
     ).rejects.toBeInstanceOf(BackupError);
 
     expect(useBackupStore.getState().pendingRewrap).toBeNull();

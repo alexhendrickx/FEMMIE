@@ -4,7 +4,9 @@
 - [x] Backup, consent and SDK 57 fixes merged (#31). If the device test fails, fix on a new branch
 - [x] Answer the 9 open questions in `femmie/specs/encrypted-backup.md`: see `docs/DECISIONS.md` D-001 to D-011
 - [x] Approve the `libsodium-wrappers-sumo` dev dependency (D-004)
-- [ ] `/plan` and build the decided backup changes as one spec: recovery code optional at setup (D-006), phone-only wipe during an outage (D-008), "Restore from backup" in onboarding (D-007), remove the Sign in with Apple code (D-009), remove the unused reset and change-password copy (D-005)
+- [x] Build the decided backup changes (D-005 to D-009, D-012 to D-015): `femmie/specs/backup-finish.md`, branch `feat/backup-finish`
+- [ ] Test build 11 on the iPhone: the build 10 backup test plus the four checks in `femmie/specs/backup-finish.md` ("Owner test")
+- [ ] Later: a restore killed halfway leaves onboarding open with backup on; consider treating "backup on and logs present" as onboarding done
 - [ ] Research: can the backup key sit in iCloud Keychain sync and Android Block Store from Expo, end-to-end encrypted, so a new phone only needs a sign-in? (D-006)
 - [ ] Launch gate: decide email (confirmation, password reset, Resend domain) before public launch. Until then a forgotten password on a new phone loses the backup (D-005)
 - [ ] Later: "Delete this day" button with its own mockup (D-010)

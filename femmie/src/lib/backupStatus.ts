@@ -235,6 +235,12 @@ export const BACKUP_DIALOGS = {
   deleteUnreachableBody:
     "We couldn't reach the server to delete your account. You can still delete your data from this phone. Your encrypted backup stays on our server until you sign in and delete it.",
   deletePhoneOnly: 'Delete from this phone only',
+  tryAgain: 'Try again',
+  partialWipeTitle: 'Not everything was deleted',
+  partialWipeBody: "Some data on this phone couldn't be removed. Delete the Femmie app to remove it.",
+  partialWipeAccountTitle: 'Account deleted',
+  partialWipeAccountBody:
+    "Your account is gone, but some data on this phone couldn't be removed. Delete the Femmie app to remove it.",
   loginKeptTitle: 'Your data is deleted',
   loginKeptBody:
     'Your logs and your backup are gone from this phone and from our server. Your sign-in is shared with another app, so that login still exists.',

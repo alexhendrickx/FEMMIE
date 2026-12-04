@@ -209,10 +209,13 @@ async function createKeyMaterial(userId: string, creds: DerivedCredentials): Pro
  * `hasRecoveryCode`: a code exists for this backup and the user has it.
  */
 async function activate(email: string, hasRecoveryCode: boolean): Promise<BackupFlowResult> {
+  const before = useBackupStore.getState();
+  // A code made on this phone but never confirmed (the app was killed on S4) stays unsaved.
+  const unconfirmedHere = before.email === email && !before.recoveryConfirmed;
   useBackupStore.getState().patch({
     enabled: true,
     email,
-    recoveryConfirmed: hasRecoveryCode,
+    recoveryConfirmed: hasRecoveryCode && !unconfirmedHere,
     restorePending: true,
     synced: {},
     cursor: null,
@@ -404,25 +407,6 @@ export function unlockWithRecoveryCode(
       // Typing the code proves the user has it.
       useBackupStore.getState().patch({ recoveryConfirmed: true });
       return await activate(email, true);
-    } finally {
-      bk.fill(0);
-    }
-  });
-}
-
-/** Signed in with the current password: switch to a new one and re-wrap BK. */
-export function changePassword(input: { email: string; currentPassword: string; newPassword: string }): Promise<void> {
-  return guarded(async () => {
-    const session = await getSession();
-    if (!session) throw new BackupError('needsSignIn');
-    const email = normalizeEmail(input.email);
-    const row = await readKeyRow(session.userId);
-    const bk = row
-      ? await withCredentials(email, input.currentPassword, (current) => unwrapKey(row.wrapped_dek, current.kek))
-      : null;
-    if (!bk) throw new BackupError('wrongPassword');
-    try {
-      await withCredentials(email, input.newPassword, (next) => changeLogin(session.userId, bk, next));
     } finally {
       bk.fill(0);
     }

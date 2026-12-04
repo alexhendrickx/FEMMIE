@@ -25,17 +25,18 @@ together with the build 10 screens (D-011).
 - `Step1Privacy` shows a text link "Restore from backup" under "Sounds good →".
 - It opens the existing `BackupFlow` at S5 inside onboarding, with a "‹ Back" header
   instead of the stepper. Back is disabled while a call runs.
-- When the flow exits, a pure rule (`lib/onboarding.ts`, `afterRestore`) decides:
-  - backup on and the phone holds logs: onboarding is done, the app opens on Today;
-  - backup on but no logs (empty backup, or S8 "start over"): go to the last-period question;
-  - backup off (Back, cancel, wrong password, S7/S8 left): back to the welcome step.
+- When the flow exits, a pure rule (`lib/onboarding.ts`, `afterRestore`) decides (D-012):
+  - backup on and at least one day restored: onboarding is done, the app opens on Today;
+  - anything else (a backup with 0 days, S8 "start over", or Back): the two cycle questions.
+- S8 keeps "Delete old backup and start over" with its warning. Its "Not now" returns to
+  the welcome step (D-013, `BackupFlow.onNotNow`).
 - An account stays optional.
 
 ### D-008 · Delete from this phone only
 - When account deletion cannot reach the server, the native alert reads:
   - title "Nothing was deleted";
   - body "We couldn't reach the server to delete your account. You can still delete your data from this phone. Your encrypted backup stays on our server until you sign in and delete it.";
-  - buttons "Cancel" (cancel) and "Delete from this phone only" (destructive).
+  - buttons "Try again", "Delete from this phone only" (destructive) and "Cancel" (D-014).
 - `deleteFromPhoneOnly()` (`services/accountDeletion.ts`): switches backup off, waits for
   sync to stop, runs the same device wipe as a full delete (reminder, stores, legacy keys,
   data key and backup key), and drops the local session. It never calls the server.
@@ -46,8 +47,8 @@ together with the build 10 screens (D-011).
 
 ### D-005 · Remove unused email copy
 - Delete `BACKUP_ROWS.changePassword` and `SIGN_IN_COPY.forgot`. Neither has a screen.
-- The `changePassword()` service stays: it is tested and needed once email ships at the
-  launch gate.
+- `changePassword()` and its test go too (D-015). The re-wrap retry tests move to
+  `unlockWithRecoveryCode(code, { newPassword })`, which still uses that mechanism.
 
 ## Acceptance criteria (tests)
 - [ ] `enableBackup` returns `{ kind: 'ready' }` without a code; the key row has a null
@@ -57,13 +58,14 @@ together with the build 10 screens (D-011).
 - [ ] A sign-in that cannot unwrap returns `hasRecoveryCode` matching the row;
   `stepAfterFlow` sends false to `cantUnlock` and true to `recoveryEntry`.
 - [ ] `stepAfterFlow` never returns a `recoveryCode` step.
-- [ ] `afterRestore` returns `done`, `questions` and `welcome` for the three cases above.
+- [ ] `afterRestore` returns `done` for backup on with days, else `questions`.
+- [ ] A code created on this phone but never confirmed stays "not saved" after signing in again.
 - [ ] `deleteFromPhoneOnly()` with a server that would fail: no RPC call, logs, stores and
   keys wiped, local sign-out called, backup off and no sync running.
 - [ ] `deleteFromPhoneOnly()` with a failing device step throws `LocalWipeError` and still
   runs every other step.
-- [ ] No source file mentions `signInWithApple`, `loginWithApple`, `changePassword:` copy
-  or `forgot:` copy.
+- [ ] No source file mentions `signInWithApple`, `loginWithApple`, `changePassword` or
+  `forgot:` copy.
 - [ ] `tsc --noEmit` clean, full jest suite green, iOS export bundles.
 
 ## Assumptions (no open questions)
@@ -76,5 +78,7 @@ together with the build 10 screens (D-011).
 1. Fresh install: welcome → "Restore from backup" → sign in → logs are back, Today opens.
 2. Turn on backup on a phone with logs: no recovery code screen; Settings shows
    "Recovery code not saved" → "Create recovery code" → S4.
-3. Airplane mode → Privacy → Delete everything → "Delete from this phone only" → the app
-   returns to the welcome screen. Back online, "Restore from backup" brings the logs back.
+3. Airplane mode → Privacy → Delete everything → the dialog shows "Try again", "Delete
+   from this phone only" and "Cancel" → delete from this phone → the welcome screen.
+   Back online, "Restore from backup" brings the logs back.
+4. Restore with a wrong password, then Back: the cycle questions follow.

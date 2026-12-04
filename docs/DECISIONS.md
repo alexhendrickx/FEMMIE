@@ -18,8 +18,40 @@
 
 <!-- newest first -->
 
-D-001 to D-011 come from the backup decision round on 2026-12-04. It resolved the open
+D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015 from the follow-up round for `femmie/specs/backup-finish.md`. It resolved the open
 questions in `femmie/specs/encrypted-backup.md` after PR #31 had already put the backup on `main`.
+
+### D-015 · Remove `changePassword()` · 2026-12-04
+- **Decision:** The `changePassword()` service and its test go. The re-wrap retry tests move to the recovery-code path, which still uses that mechanism.
+- **Why:** No screen calls it (D-005). Dead code that touches keys is a liability.
+- **Options considered:** remove (chosen); keep for the launch gate.
+- **Applies to:** `services/backupAccount.ts`
+- **Decided by:** owner
+- **Status:** Active
+
+### D-014 · The unreachable-delete dialog has three buttons · 2026-12-04
+- **Decision:** "Nothing was deleted" offers "Try again", "Delete from this phone only" (red) and "Cancel". The phone-only wipe also removes the session and the backup key from the phone.
+- **Why:** A retry is the first thing to try. The wipe must leave nothing behind on the phone.
+- **Options considered:** three buttons (chosen); Cancel and wipe only.
+- **Applies to:** `PrivacyScreen`, `accountDeletion.ts`, D-008
+- **Decided by:** owner
+- **Status:** Active
+
+### D-013 · S8 during onboarding restore · 2026-12-04
+- **Decision:** "Delete old backup and start over" stays, with the existing warning. "Not now" goes back to the welcome screen.
+- **Why:** Same screen everywhere. The warning already says the old backup is deleted.
+- **Options considered:** keep with warning (chosen); hide it in onboarding.
+- **Applies to:** onboarding, S8, D-007
+- **Decided by:** owner
+- **Status:** Active
+
+### D-012 · Where onboarding goes after a restore · 2026-12-04
+- **Decision:** A restored backup with 1 or more days goes straight to Today. A backup with 0 days, or tapping Back, leads to the two cycle questions.
+- **Why:** Restored history drives predictions. Without it the app still needs a starting point.
+- **Options considered:** questions after an empty restore or Back (chosen); back to the welcome step.
+- **Applies to:** onboarding, D-007
+- **Decided by:** owner
+- **Status:** Active
 
 ### D-011 · Backup screens are approved on build 10 · 2026-12-04
 - **Decision:** The built screens (S1, S2 with the consent switch, S4, S5, S7, S8) are approved by the build 10 device test, not by separate mockups. Anything that looks wrong or unclear goes into one fix branch. Mockups N1 (phone-only wipe) and N2 (restore link) set the direction for D-008 and D-007; the build spec settles their exact copy.
