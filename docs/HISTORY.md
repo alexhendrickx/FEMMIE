@@ -45,6 +45,6 @@ git. Read `PROJECT.md` for how the code is split today. Each phase links its pul
 ## What's next
 
 1. Test backup on a device: turn it on, delete the app, reinstall, sign in, history is back.
-2. Merge PR #31, then close #26 and #27.
-3. Custom SMTP (Resend) if password reset by email comes back into scope.
+2. Build the backup changes decided on Dec 4 (`docs/DECISIONS.md`, D-005 to D-009).
+3. Before public launch: decide email (password reset, Resend domain), see D-005.
 4. Move Hourbolt's tables to its own Supabase project, so Femmie's health data sits alone.
