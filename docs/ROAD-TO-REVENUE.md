@@ -153,7 +153,9 @@ scheduler (Buffer has an MCP server) and the owner's yes.
    (`femmie/specs/backup-finish.md`). Then merge PR #35.
 2. Say "push" for the docs branches: `docs/road-to-revenue`, `docs/gate1-specs`,
    `docs/lock-export-specs`, `docs/legal-check`, `docs/research-keychain-billing`, and the site branch.
-3. Buy `officinastudios.be`, then set up Resend on `mail.officinastudios.be` (D-022).
+3. Mail (D-022): buy `officinastudios.be`; create a Resend account; add Resend's DNS records
+   for `mail.officinastudios.be` (company domain, so you or the coordinator in `officina-site`);
+   then set Supabase custom SMTP to Resend and put `{{ .Token }}` in the confirm and reset templates.
 4. Check "Max rows" in Supabase is 500 or more.
 5. Sign the Paid Apps agreement and join the Small Business Program.
 6. Later round: lawyer yes or no, Android at launch or later.
