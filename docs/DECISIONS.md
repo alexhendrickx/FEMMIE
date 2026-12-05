@@ -18,8 +18,32 @@
 
 <!-- newest first -->
 
-D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015 from the follow-up round for `femmie/specs/backup-finish.md`; D-016 to D-018 from the road-to-revenue round on 2026-12-05. It resolved the open
+D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015 from the follow-up round for `femmie/specs/backup-finish.md`; D-016 to D-021 from the road-to-revenue rounds on 2026-12-05. It resolved the open
 questions in `femmie/specs/encrypted-backup.md` after PR #31 had already put the backup on `main`.
+
+### D-021 · Approve `expo-iap` after a test build · 2026-12-05
+- **Decision:** Store billing (D-017) uses `expo-iap` (MIT, StoreKit 2 and Play Billing 8). A development build on SDK 57 / RN 0.86 must work first; if it fails, the fallback is `react-native-iap`.
+- **Why:** Official-style config plugin, maintained, and no vendor in between. Neither library is proven on our Expo version yet.
+- **Options considered:** expo-iap after a test build (chosen); wait.
+- **Applies to:** Gate 3, `femmie/specs/research-keychain-and-billing.md`
+- **Decided by:** owner
+- **Status:** Active
+
+### D-020 · Supabase stays free and shared until the paywall · 2026-12-05
+- **Decision:** Femmie stays on the free plan in project `xftklvzkkbwwlbzbfysi`, shared with Hourbolt. Before the first sale Hourbolt moves out and Femmie keeps the project (`femmie/specs/own-supabase-project.md`).
+- **Why:** EUR 0 until there is revenue. The org already has two active free projects, so Hourbolt can't get its own free one now.
+- **Options considered:** free and shared until the paywall (chosen); Pro now (about $25/month); pause the Factuurt mobile project.
+- **Applies to:** Gate 1, D-003, studio D-g
+- **Decided by:** owner
+- **Status:** Active
+
+### D-019 · New accounts confirm their email with a 6-digit code · 2026-12-05
+- **Decision:** At launch, Supabase "Confirm email" goes on. Sign-up (S3) and password reset (S6) use a 6-digit code typed in the app, not a link (`femmie/specs/email-launch-gate.md`). Supersedes the "stays off" part of D-005 once the email gate ships.
+- **Why:** No fake addresses, so a reset always reaches the owner of the account.
+- **Options considered:** confirm with a code (chosen); no confirmation, reset only.
+- **Applies to:** Gate 1, S3, S6, D-005
+- **Decided by:** owner
+- **Status:** Active
 
 ### D-018 · Femmie Plus at launch is backup plus support · 2026-12-05
 - **Decision:** Plus launches with encrypted backup and restore as its only feature, sold as "backup and support the app". Prices follow `femmie/specs/business-plan.md`: $1.99 a month, $14.99 a year with a 14-day trial, $34.99 lifetime, and a Founding Member lifetime at $24.99 for the first 500. Depth features come later as updates.

@@ -15,7 +15,7 @@ Road to the first paying customer, gate by gate: `docs/ROAD-TO-REVENUE.md`. Run 
 - [ ] Later: "Delete this day" button with its own mockup (D-010)
 - [x] Backup migration is applied on Supabase (`encrypted_backup`)
 - [ ] Keep Supabase Auth "Confirm email" off (D-005). Email templates and SMTP wait for the launch gate
-- [ ] Add repo secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY` for the keep-alive workflow (free tier pauses when idle)
+- [x] Repo secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY` set (2026-11-29); keep-alive ran green on 2026-12-04
 - [ ] Check Supabase "Max rows" is 500 or more
 - [x] SDK 57 merged (#24); first SDK 57 build is build 10
 - [ ] Replace `react-native-health` (unmaintained, patched with patch-package for RN 0.86) with a maintained HealthKit library

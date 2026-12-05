@@ -45,20 +45,17 @@ Owner-only: every push and merge, the TestFlight upload, the phone test.
 ## Gate 1: backup is safe to give to strangers
 
 Exit criteria:
-- [ ] Repo secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY` set; the keep-alive workflow has run green twice.
+- [ ] Repo secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY` set (done); the keep-alive workflow has run green twice (once so far, 2026-12-04; next run 2026-12-07).
 - [ ] Supabase "Max rows" is 500 or more.
-- [ ] Femmie runs on its own Supabase project, or the owner has accepted sharing with Hourbolt in
-      writing (D-003 names a split as the real fix). The Hourbolt side belongs to the Hourbolt
-      session, not this repo.
-- [ ] Supabase plan decided: Pro (about $25/month, daily backups, no pausing) or free with the
-      keep-alive. Needs the owner's yes, because it costs money.
+- [ ] Hourbolt has moved out of `xftklvzkkbwwlbzbfysi` before the first sale (D-020). The Hourbolt side belongs to the Hourbolt session.
 - [ ] Email launch gate closed (D-005): a domain, a mail sender (Resend free tier is the plan's
       default), Supabase "Confirm email" on, password reset by email (S3, S6) built and tested, and
       "Change password" rebuilt (removed in D-015).
-- [ ] Keychain-sync research done (D-006): a yes/no on iCloud Keychain and Android Block Store
-      from Expo, written up with sources.
+- [x] Keychain-sync research done (D-006): partial, a convenience on top of the password, never a replacement (`femmie/specs/research-keychain-and-billing.md`, branch `docs/research-keychain-billing`).
 
-Loopable: the email feature (`/plan` then `/build-loop`, with an Opus review since it touches
+Specs ready: `femmie/specs/email-launch-gate.md` (D-019, branch `docs/gate1-specs`). Waiting on the mail domain.
+
+Loopable: the email feature (`/build-loop`, with an Opus review since it touches
 auth), the keychain research, the migration to a Femmie-only project (spec first).
 Owner-only: buying the domain, the Resend account, DNS records, Supabase settings and plan,
 any secret.
@@ -74,6 +71,8 @@ Exit criteria:
       patched one for launch. HealthKit and Health Connect tested on a real phone (F2-09, F5-27).
 - [ ] Rating prompt through Apple's standard API (`expo-store-review`) after a value moment
       (third completed check-in or first restore), never on a timer.
+
+Specs ready: `femmie/specs/app-lock.md` and `femmie/specs/data-export.md` (branch `docs/lock-export-specs`), with mockups waiting for approval. Export needs `expo-file-system` and `expo-sharing` (not approved yet).
 
 Loopable: all four builds, each through `/plan` → mockup → `/build-loop` → Maestro run.
 Owner-only: the mockups, the device test. The two Expo modules are approved (D-016).
@@ -119,7 +118,9 @@ Exit criteria:
       explain the encrypted backup (5.1.3(ii): no health data in iCloud).
 - [ ] Submitted to App Review and approved.
 
-Loopable: policy and terms drafts, the claims check script, screenshots on the simulator with
+Prep done (branch `docs/legal-check`): `docs/legal/claims-check.md` (37 claims: 17 OK, 4 wrong, 8 missing, 8 vague), terms and medical disclaimer drafts, and `CODEMAP.md`. The wrong claims get fixed before any release: password never leaves the phone (legacy sign-in sends it), backup key locked with the recovery code (optional since D-006), Apple Health read-only (the app asks for write), and the support page's recovery-code promise.
+
+Loopable: fixing the wrong claims in app and site, the claims check script, screenshots on the simulator with
 demo data, listing copy, review notes.
 Owner-only: lawyer, final approval of every legal text, the App Store Connect submission.
 
@@ -150,13 +151,14 @@ scheduler (Buffer has an MCP server) and the owner's yes.
 
 1. Check that build 11 is in TestFlight, install it and run the owner test
    (`femmie/specs/backup-finish.md`). Then merge PR #35.
-2. Say "push" for the `femmie-site` branch and for this roadmap branch.
-3. Set the two keep-alive secrets; check "Max rows".
-4. Decide in one round: Supabase plan (Pro or free with keep-alive), the email domain,
-   lawyer yes/no, Android at launch or later, the Expo billing library.
-5. Sign the Paid Apps agreement and join the Small Business Program.
-6. Buy the domain and set up the mail sender (after decision 4).
-7. Approve the mockups for app lock and export when they arrive.
+2. Say "push" for the docs branches: `docs/road-to-revenue`, `docs/gate1-specs`,
+   `docs/lock-export-specs`, `docs/legal-check`, `docs/research-keychain-billing`, and the site branch.
+3. Approve the app lock and export mockups, the assumptions in those two specs, and
+   `expo-file-system` plus `expo-sharing` for export.
+4. Pick the mail domain, then buy it and set up Resend (D-019 needs it).
+5. Check "Max rows" in Supabase is 500 or more.
+6. Sign the Paid Apps agreement and join the Small Business Program.
+7. Later round: lawyer yes or no, Android at launch or later.
 
 ## Costs we know of
 
