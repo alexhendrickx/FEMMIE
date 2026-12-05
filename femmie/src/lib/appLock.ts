@@ -6,6 +6,17 @@
 /** Away from the app this long (or longer) and it locks. Fixed, no setting (D-016). */
 export const LOCK_TIMEOUT_MS = 60_000;
 
+/** The gate waits this long for the stored setting, then stops waiting and locks. */
+export const LOCK_READ_TIMEOUT_MS = 3_000;
+
+/**
+ * Does the lock apply? A setting that could not be read counts as on: skipping a lock that
+ * was on is worse than one extra prompt. No stored setting is a normal "off", not a failure.
+ */
+export function lockOnFor(input: { enabled: boolean; readFailed: boolean }): boolean {
+  return input.enabled || input.readFailed;
+}
+
 export type AppStateName = 'active' | 'inactive' | 'background';
 
 /** Mirrors `SecurityLevel` of expo-local-authentication: 0 none, 1 secret, 2+ biometric. */

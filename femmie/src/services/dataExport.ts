@@ -3,7 +3,7 @@ import * as Sharing from 'expo-sharing';
 import { CATEGORIES } from '../data/categories';
 import { buildExportCsv, buildExportJson, exportFileName, type ExportKind } from '../lib/exportData';
 import { useLogStore } from '../store/logStore';
-import { useAppLockStore } from '../store/appLockStore';
+import { isLockOn } from '../store/appLockStore';
 import { authenticate, withAuthSuspended } from './appLockAuth';
 
 /**
@@ -37,7 +37,7 @@ function deleteLeftovers(): void {
  * @throws when the file cannot be written or shared (the caller shows the fixed error line).
  */
 export async function exportData(kind: ExportKind): Promise<ExportOutcome> {
-  if (useAppLockStore.getState().enabled && (await authenticate('Export your data')) !== 'success') {
+  if (isLockOn() && (await authenticate('Export your data')) !== 'success') {
     return 'cancelled';
   }
   deleteLeftovers();

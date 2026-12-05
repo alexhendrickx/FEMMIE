@@ -1,8 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import { colors } from '../../theme/colors';
-import { LOCK_COPY, reduceLock, type LockState } from '../../lib/appLock';
-import { useAppLockStore } from '../../store/appLockStore';
+import { LOCK_COPY, LOCK_READ_TIMEOUT_MS, reduceLock, type LockState } from '../../lib/appLock';
+import {
+  isLockOn,
+  settleAppLockReadTimeout,
+  useAppLockRead,
+  useAppLockStore,
+} from '../../store/appLockStore';
 import { authenticate, getLockInfo, isAuthBusy } from '../../services/appLockAuth';
 import { LockScreen } from './LockScreen';
 
@@ -11,7 +16,7 @@ import { LockScreen } from './LockScreen';
  * is unmounted, not covered: open sheets are native Modals that sit above any overlay view.
  */
 export function AppLockGate({ children }: { children: React.ReactNode }) {
-  const hydrated = useAppLockStore((s) => s.hydrated);
+  const hydrated = useAppLockRead((s) => s.hydrated);
   const [lock, setLock] = useState<LockState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [buttonLabel, setButtonLabel] = useState('Unlock');
@@ -30,8 +35,14 @@ export function AppLockGate({ children }: { children: React.ReactNode }) {
   }, []);
 
   // Cold start: decided as soon as the setting is read, before any screen renders.
+  // A read that fails or never answers locks; the blank view below is never permanent.
   useEffect(() => {
-    if (hydrated) dispatch({ type: 'coldStart', enabled: useAppLockStore.getState().enabled });
+    if (hydrated) {
+      dispatch({ type: 'coldStart', enabled: isLockOn() });
+      return;
+    }
+    const timer = setTimeout(settleAppLockReadTimeout, LOCK_READ_TIMEOUT_MS);
+    return () => clearTimeout(timer);
   }, [hydrated, dispatch]);
 
   useEffect(() => {
@@ -41,7 +52,7 @@ export function AppLockGate({ children }: { children: React.ReactNode }) {
         type: 'appState',
         next,
         now: Date.now(),
-        enabled: useAppLockStore.getState().enabled,
+        enabled: isLockOn(),
         authBusy: isAuthBusy(),
       });
     });

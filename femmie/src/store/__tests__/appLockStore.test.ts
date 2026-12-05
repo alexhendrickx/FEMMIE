@@ -9,7 +9,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   },
 }));
 
-import { useAppLockStore, APP_LOCK_KEY } from '../appLockStore';
+import { useAppLockStore, useAppLockRead, APP_LOCK_KEY } from '../appLockStore';
 
 describe('appLockStore', () => {
   it('is off by default', () => expect(useAppLockStore.getState().enabled).toBe(false));
@@ -25,7 +25,7 @@ describe('appLockStore', () => {
   it('marks itself hydrated after reading storage, and reads the stored value', async () => {
     mockMem.set(APP_LOCK_KEY, JSON.stringify({ state: { enabled: true }, version: 0 }));
     await useAppLockStore.persist.rehydrate();
-    expect(useAppLockStore.getState().hydrated).toBe(true);
+    expect(useAppLockRead.getState().hydrated).toBe(true);
     expect(useAppLockStore.getState().enabled).toBe(true);
   });
 

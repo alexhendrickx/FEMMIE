@@ -4,6 +4,7 @@ import {
   lockAvailability,
   lockCopy,
   lockMethod,
+  lockOnFor,
   reduceLock,
   shouldLockOnResume,
   NO_SECRET_HINT,
@@ -136,5 +137,15 @@ describe('lockMethod and lockCopy', () => {
   it('shows the passcode hint when the lock is not available', () => {
     expect(lockCopy('Face ID', 'no-secret').hint).toBe(NO_SECRET_HINT);
     expect(lockCopy('Face ID', 'no-hardware').hint).toBe(NO_SECRET_HINT);
+  });
+});
+
+describe('lockOnFor', () => {
+  it('follows the setting when it was read', () => {
+    expect(lockOnFor({ enabled: true, readFailed: false })).toBe(true);
+    expect(lockOnFor({ enabled: false, readFailed: false })).toBe(false);
+  });
+  it('an unreadable setting counts as on', () => {
+    expect(lockOnFor({ enabled: false, readFailed: true })).toBe(true);
   });
 });
