@@ -53,7 +53,7 @@ Someone who holds the unlocked phone cannot open Femmie without the owner's face
   - `lockAvailability({ hasHardware, enrolledLevel })` returns `'ok' | 'no-hardware' | 'no-secret'`
   - `reduceLock(state, event)` for events `coldStart`, `appState(next, now)`, `unlocked`, `disabled`
   - `lockCopy(...)`: switch hint and button label per method
-- `src/store/appLockStore.ts`: `enabled`, `setEnabled`, hydration flag.
+- `src/store/appLockStore.ts`: `enabled`, `setEnabled`; `useAppLockRead` (`hydrated`, `readFailed`) and `isLockOn()`. A setting that cannot be read (storage error, corrupt or wrong-shaped value, no answer within `LOCK_READ_TIMEOUT_MS` = 3 s) counts as on, so the app locks instead of skipping the lock or staying blank. No stored setting is a normal "off". A failed read writes nothing.
 - `src/services/appLockAuth.ts`: wraps `expo-local-authentication` (`authenticateAsync`, `getEnrolledLevelAsync`, `supportedAuthenticationTypesAsync`).
 - `src/components/AppLock/AppLockGate.tsx` and `LockScreen.tsx`: the gate wraps `AppGate` content inside `AuthProvider`. Settings row reuses the existing `row`, `rowTextWrap`, `rowLabel`, `hint` styles and the `Switch` props of "Daily reminder". No new row component.
 - `app.json`: `expo-local-authentication` plugin with `faceIDPermission: "Femmie uses Face ID to keep your health data private."` Needs a new native build (build 12).
@@ -96,3 +96,19 @@ Someone who holds the unlocked phone cannot open Femmie without the owner's face
 6. The setting lives in plain AsyncStorage, per device, never in backup.
 7. No Android hard screenshot block.
 8. No wipe after failed attempts.
+
+## Driven on the simulator
+2026-12-06, iOS 18.6 simulator `femmie-lock`, Release build, `SIM=<udid> .maestro/scripts/run-app-lock.sh` (it runs `.maestro/app-lock.yaml` and plays the face).
+
+| Step | Seen |
+|---|---|
+| Onboarding, Settings, tap the App lock switch | Face ID prompt; after a match the switch is on |
+| Stop and relaunch | Lock screen "Femmie is locked" with the Face ID prompt; no app content behind it |
+| Face ID match | Lock screen goes away |
+| App content after unlock | **Fails.** The welcome screen shows again instead of Today |
+
+The last step is not a lock fault. In a Release build `src/services/encryption.ts` uses a global `Buffer` that Hermes does not have, so the device key is never created and no encrypted store is saved: every relaunch starts at onboarding. The file is the same on `feat/backup-finish`. It needs its own fix and review; this flow passes once that lands.
+
+Not driven: background 60 s then return, a non-matching face, the passcode fallback, the app switcher shield (criterion 17 stays open for those).
+
+A worktree needs `femmie/.env` before a Release build. Without it the bundle has no Supabase URL, `services/supabase.ts` throws while loading and the app shows a white screen. Metro caches that result, so bundle once with `--reset-cache` after adding the file.
