@@ -17,6 +17,7 @@
  * Requires expo-dev-client (not compatible with Expo Go).
  */
 import * as SecureStore from 'expo-secure-store';
+import { fromBase64, toBase64, utf8Decode, utf8Encode } from '../lib/bytes';
 import type { EncryptedPayload } from '../types/encryption';
 import { ensureFreshInstallChecked } from './freshInstall';
 import { forgetBackupKey } from './backupCrypto';
@@ -105,12 +106,12 @@ async function _initLocalDEKOnce(): Promise<boolean> {
 
     const existing = await SecureStore.getItemAsync(SECURE_STORE_KEY);
     if (existing) {
-      _plaintextDek = Buffer.from(existing, 'base64');
+      _plaintextDek = fromBase64(existing);
       return true;
     }
 
     const key = sodium.crypto_secretbox_keygen();
-    await SecureStore.setItemAsync(SECURE_STORE_KEY, Buffer.from(key).toString('base64'), {
+    await SecureStore.setItemAsync(SECURE_STORE_KEY, toBase64(key), {
       // Never roam to another device or survive in a restored backup.
       keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
     });
@@ -148,19 +149,19 @@ export function encrypt(value: unknown): EncryptedPayload {
     // Dev fallback: base64-only, clearly labeled — never use in production
     const raw = JSON.stringify(value);
     return {
-      ciphertext: Buffer.from(raw).toString('base64'),
+      ciphertext: toBase64(utf8Encode(raw)),
       nonce: 'PLAINTEXT_FALLBACK',
       v: 1,
     };
   }
 
-  const message = new TextEncoder().encode(JSON.stringify(value));
+  const message = utf8Encode(JSON.stringify(value));
   const nonce = sodium.randombytes_buf(sodium.crypto_secretbox_NONCEBYTES);
   const ciphertext = sodium.crypto_secretbox_easy(message, nonce, _plaintextDek);
 
   return {
-    ciphertext: Buffer.from(ciphertext).toString('base64'),
-    nonce: Buffer.from(nonce).toString('base64'),
+    ciphertext: toBase64(ciphertext),
+    nonce: toBase64(nonce),
     v: 1,
   };
 }
@@ -171,7 +172,7 @@ export function decrypt<T>(payload: EncryptedPayload): T | null {
     // In fail-closed mode we refuse to interpret unencrypted payloads.
     if (!_allowPlaintextFallback) return null;
     try {
-      return JSON.parse(Buffer.from(payload.ciphertext, 'base64').toString()) as T;
+      return JSON.parse(utf8Decode(fromBase64(payload.ciphertext))) as T;
     } catch {
       return null;
     }
@@ -181,10 +182,10 @@ export function decrypt<T>(payload: EncryptedPayload): T | null {
   if (!sodium || !_plaintextDek) return null;
 
   try {
-    const ciphertext = Buffer.from(payload.ciphertext, 'base64');
-    const nonce = Buffer.from(payload.nonce, 'base64');
+    const ciphertext = fromBase64(payload.ciphertext);
+    const nonce = fromBase64(payload.nonce);
     const message = sodium.crypto_secretbox_open_easy(ciphertext, nonce, _plaintextDek);
-    return JSON.parse(new TextDecoder().decode(message)) as T;
+    return JSON.parse(utf8Decode(message)) as T;
   } catch {
     // Decryption failure — wrong key or tampered data
     return null;
