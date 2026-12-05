@@ -41,17 +41,6 @@ export async function signIn(email: string, secret: string): Promise<AuthSession
   return session;
 }
 
-export async function signInWithApple(identityToken: string): Promise<AuthSession> {
-  const { data, error } = await supabase.auth.signInWithIdToken({
-    provider: 'apple',
-    token: identityToken,
-  });
-  if (error) throw error;
-  const session = toSession(data.session);
-  if (!session) throw new Error('Apple sign-in succeeded but no session was returned');
-  return session;
-}
-
 /** Replaces the account's password with the derived login secret. Needs a live session. */
 export async function setPassword(secret: string): Promise<void> {
   const { error } = await supabase.auth.updateUser({ password: secret });

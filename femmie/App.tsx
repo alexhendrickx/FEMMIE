@@ -167,7 +167,7 @@ function AppGate() {
   if (shouldShowOnboarding({ onboardingDone, hydrated })) {
     return (
       <SafeAreaView style={styles.safe}>
-        <OnboardingScreen onComplete={finishOnboarding} />
+        <OnboardingScreen onComplete={finishOnboarding} onRestored={completeOnboarding} />
       </SafeAreaView>
     );
   }

@@ -1,16 +1,13 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { signInWithApple, getSession } from '../services/authService';
+import { getSession } from '../services/authService';
 import { supabase } from '../services/supabase';
-import { initLocalDEK } from '../services/encryption';
 import type { AuthState } from '../types/auth';
 
 /**
  * Session state only. Backup sign-in, sign-out and key handling live in
  * services/backupAccount.ts.
  */
-interface AuthContextValue extends AuthState {
-  loginWithApple: (identityToken: string) => Promise<void>;
-}
+type AuthContextValue = AuthState;
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -47,15 +44,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  const loginWithApple = async (identityToken: string) => {
-    const session = await signInWithApple(identityToken);
-    setState({ session, isAuthenticated: true, isLoading: false });
-    await initLocalDEK();
-  };
-
-  return (
-    <AuthContext.Provider value={{ ...state, loginWithApple }}>{children}</AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={state}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthContextValue {

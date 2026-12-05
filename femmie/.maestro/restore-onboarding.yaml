@@ -1,0 +1,19 @@
+appId: com.femmie.app
+---
+# D-007 / D-012: welcome → Restore from backup → S5 → Back → cycle questions.
+# No network call: nothing is submitted, so production is never touched.
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: "Restore from backup"
+    timeout: 60000
+- takeScreenshot: 01-welcome
+- tapOn: "Restore from backup"
+- assertVisible: "Restore your backup"
+- assertVisible: "Sign in to bring your logs back to this phone."
+- assertNotVisible: "Forgot password?"
+- takeScreenshot: 02-restore
+- tapOn: "Back"
+- assertVisible: "When did your last period start?"
+- takeScreenshot: 03-cycle-question

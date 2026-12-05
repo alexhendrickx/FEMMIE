@@ -64,16 +64,14 @@ describe('cardButtons', () => {
 describe('stepAfterFlow', () => {
   const idle = { status: 'idle', enabled: true } as const;
 
-  it('shows a new recovery code first, even when the first sync did not finish', () => {
-    expect(stepAfterFlow({ kind: 'ready', recoveryCode: 'AAAA' }, idle)).toEqual({ kind: 'recoveryCode', code: 'AAAA' });
-    expect(stepAfterFlow({ kind: 'ready', recoveryCode: 'AAAA' }, { status: 'offline', enabled: true })).toEqual({
-      kind: 'recoveryCode',
-      code: 'AAAA',
+  it('asks for the code when this phone cannot open the backup and a code exists', () => {
+    expect(stepAfterFlow({ kind: 'needsRecoveryCode', hasRecoveryCode: true }, { status: 'idle', enabled: false })).toEqual({
+      kind: 'recoveryEntry',
     });
   });
-  it('asks for the code when this phone cannot open the backup', () => {
-    expect(stepAfterFlow({ kind: 'needsRecoveryCode' }, { status: 'idle', enabled: false })).toEqual({
-      kind: 'recoveryEntry',
+  it('D-006: goes straight to S8 when no code was ever made', () => {
+    expect(stepAfterFlow({ kind: 'needsRecoveryCode', hasRecoveryCode: false }, { status: 'idle', enabled: false })).toEqual({
+      kind: 'cantUnlock',
     });
   });
   it('otherwise reports the restored days, zero when unknown', () => {
