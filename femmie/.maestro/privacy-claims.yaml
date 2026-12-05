@@ -6,13 +6,19 @@ appId: com.femmie.app
     clearState: true
     clearKeychain: true
 - extendedWaitUntil:
-    visible: "Sounds good →"
+    visible: "Continue"
     timeout: 60000
-- tapOn: "Sounds good →"
+- tapOn: "Continue"
 - tapOn: "Skip for now"
 - tapOn: "Done"
-- tapOn:
-    label: "Open profile"
+- extendedWaitUntil:
+    visible: "Open profile"
+    timeout: 15000
+- waitForAnimationToEnd
+- tapOn: "Open profile"
+- extendedWaitUntil:
+    visible: "Privacy"
+    timeout: 15000
 - tapOn: "Privacy"
 - scrollUntilVisible:
     element: "Backup key"
