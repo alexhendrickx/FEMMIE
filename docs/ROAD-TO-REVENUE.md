@@ -69,6 +69,7 @@ Exit criteria:
       on the phone only, never uploaded.
 - [ ] `react-native-health` replaced by a maintained HealthKit library, or the owner accepts the
       patched one for launch. HealthKit and Health Connect tested on a real phone (F2-09, F5-27).
+- [ ] Period days written to Apple Health and Health Connect, as the permission text promises (D-026): spec, handbook check, build, device test.
 - [ ] Rating prompt through Apple's standard API (`expo-store-review`) after a value moment
       (third completed check-in or first restore), never on a timer.
 
@@ -158,7 +159,8 @@ scheduler (Buffer has an MCP server) and the owner's yes.
    then set Supabase custom SMTP to Resend and put `{{ .Token }}` in the confirm and reset templates.
 4. Check "Max rows" in Supabase is 500 or more.
 5. Sign the Paid Apps agreement and join the Small Business Program.
-6. Later round: lawyer yes or no, Android at launch or later.
+6. Site privacy policy and support page: the fixes from `docs/legal/claims-check.md`, including the legacy sign-in exception (D-025). Say "go" and I'll draft them on a site branch.
+7. Later round: lawyer yes or no, Android at launch or later.
 
 ## Costs we know of
 

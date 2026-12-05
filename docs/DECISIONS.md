@@ -18,8 +18,24 @@
 
 <!-- newest first -->
 
-D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015 from the follow-up round for `femmie/specs/backup-finish.md`; D-016 to D-024 from the road-to-revenue rounds on 2026-12-05. It resolved the open
+D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015 from the follow-up round for `femmie/specs/backup-finish.md`; D-016 to D-026 from the road-to-revenue rounds on 2026-12-05. It resolved the open
 questions in `femmie/specs/encrypted-backup.md` after PR #31 had already put the backup on `main`.
+
+### D-026 · Femmie writes period days to Apple Health and Health Connect · 2026-12-05
+- **Decision:** Build what the permission text promises: period days go to Apple Health / Health Connect. Spec first (opt-in, what the privacy copy says once data lives in Apple Health), then the design handbook, then the build.
+- **Why:** The owner wants everything the app promises to be true ("do everything we promise"). Today the app asks for write access and never writes.
+- **Options considered:** build the write (chosen); drop the write permission and align the copy.
+- **Applies to:** `femmie/src/health/`, app.json health permissions, privacy policy, claims-check #6
+- **Decided by:** owner (via the parallel session)
+- **Status:** Active
+
+### D-025 · Keep the legacy sign-in, and say what it sends · 2026-12-05
+- **Decision:** `legacySignIn` stays. Under "Sign in the old way" the app says it sends the password to the server once, as older versions did. The site policy gets the same exception.
+- **Why:** "Don't break anything": one old account may still need it. The copy must match the code.
+- **Options considered:** keep with a note (chosen); remove the legacy path.
+- **Applies to:** `backupAccount.ts`, `SIGN_IN_COPY.legacyNote`, privacy policy, claims-check #11
+- **Decided by:** owner (via the parallel session)
+- **Status:** Active
 
 ### D-024 · Femmie gets a design handbook before new UI · 2026-12-05
 - **Decision:** Before the lock and export screens are built, Femmie gets the studio's design handbook setup (as in Ambacto): `.claude/rules/ui.md`, a building-block guide (one component per job, its file, its guard test), guard tests against hand-rolled copies, and a Design System artifact. New UI reuses blocks first, adjusts one second, and builds new only with a written reason.
