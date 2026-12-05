@@ -1,10 +1,13 @@
 # To-do
 
+Road to the first paying customer, gate by gate: `docs/ROAD-TO-REVENUE.md`. Run it with `/goal` one gate at a time.
+
 - [ ] Test build 10 on the iPhone: backup on, delete the app, reinstall, sign in, history is back. This test also approves the backup screens (D-011); note every screen that looks wrong or unclear
 - [x] Backup, consent and SDK 57 fixes merged (#31). If the device test fails, fix on a new branch
 - [x] Answer the 9 open questions in `femmie/specs/encrypted-backup.md`: see `docs/DECISIONS.md` D-001 to D-011
 - [x] Approve the `libsodium-wrappers-sumo` dev dependency (D-004)
 - [x] Build the decided backup changes (D-005 to D-009, D-012 to D-015): `femmie/specs/backup-finish.md`, branch `feat/backup-finish`
+- [ ] Check in App Store Connect that build 11 reached TestFlight (EAS finished it; the upload is not confirmed)
 - [ ] Test build 11 on the iPhone: the build 10 backup test plus the four checks in `femmie/specs/backup-finish.md` ("Owner test")
 - [ ] Later: a restore killed halfway leaves onboarding open with backup on; consider treating "backup on and logs present" as onboarding done
 - [ ] Research: can the backup key sit in iCloud Keychain sync and Android Block Store from Expo, end-to-end encrypted, so a new phone only needs a sign-in? (D-006)
