@@ -13,6 +13,8 @@ Road to the first paying customer, gate by gate: `docs/ROAD-TO-REVENUE.md`. Run 
 - [ ] Research: can the backup key sit in iCloud Keychain sync and Android Block Store from Expo, end-to-end encrypted, so a new phone only needs a sign-in? (D-006)
 - [ ] Launch gate: decide email (confirmation, password reset, Resend domain) before public launch. Until then a forgotten password on a new phone loses the backup (D-005)
 - [ ] Later: "Delete this day" button with its own mockup (D-010)
+- [ ] Later: log a past day (the Agenda only lists days that already have data), so a new user can enter earlier periods and the irregular-cycle note can show. Needs a mockup; pairs with D-010
+- [ ] Range prediction built on `feat/range-prediction` (D-031): rebase onto `fix/hermes-buffer` once that lands
 - [x] Backup migration is applied on Supabase (`encrypted_backup`)
 - [ ] Keep Supabase Auth "Confirm email" off (D-005). Email templates and SMTP wait for the launch gate
 - [x] Repo secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY` set (2026-11-29); keep-alive ran green on 2026-12-04
