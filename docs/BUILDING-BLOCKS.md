@@ -10,7 +10,9 @@ Paths are under `femmie/src/`. Run the guard with `cd femmie && npx jest src/__t
 |-----|-----------|------|-------|----------|------------|
 | Main action at the foot of a screen | `PrimaryButton` | `components/common/PrimaryButton.tsx` | `label`, `onPress`, `disabled`, `shadow`, `accessibilityLabel`, `style` (layout only) | One per screen: welcome, onboarding, daily flow, Today | `PrimaryButton` |
 | Heading above a card or group of rows | `SectionLabel` | `components/common/SectionLabel.tsx` | `size`: `small` (11 pt) or `regular` (13 pt), `style` (margins) | Any grouped list or card | `SectionLabel` |
-| Settings card with an on/off switch | `SettingsToggleRow` | `components/common/SettingsToggleRow.tsx` | `label`, `hint`, `value`, `onValueChange` | A boolean setting (reminders, app lock) | `SettingsToggleRow` |
+| Settings card with an on/off switch | `SettingsToggleRow` | `components/common/SettingsToggleRow.tsx` | `label`, `hint`, `value`, `onValueChange`, `disabled` | A boolean setting (reminders, app lock). `disabled` when the device cannot do it (the hint says why) | `SettingsToggleRow` |
+| Settings card that opens a screen or sheet | `SettingsLinkRow` | `components/common/SettingsLinkRow.tsx` | `label`, `hint`, `onPress` | A navigation row in Settings (Export my data). New because `SettingsToggleRow` has a switch and the You list rows are a different list style | `SettingsLinkRow` |
+| Lock screen and privacy shield | `LockScreen` | `components/AppLock/LockScreen.tsx` | `onUnlock` (without it: the shield), `buttonLabel`, `error` | Only the app lock gate. Reads no store, so it can never show health data | `LockScreen` |
 | Onboarding step bar with back | `Stepper` | `components/common/Stepper.tsx` | `total`, `current`, `onBack` | Multi-step onboarding | none yet |
 | Backup flow page parts | `Screen`, `Title`, `Lead`, `InfoCard`, `Notice`, `ErrorLine`, `Field`, `ReadOnlyField`, `Button`, `LinkButton`, `BackLink`, `ConsentRow`, `ConsentHint` | `components/Backup/ui.tsx` | see the file | Backup screens today. Lock and export screens: reuse these for forms, notices and buttons until they move to `common/` | none yet |
 

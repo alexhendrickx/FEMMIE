@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLogStore } from '../../store/logStore';
 import { scheduleBedtimeReminder, cancelBedtimeReminder } from '../../utils/notifications';
@@ -7,6 +7,11 @@ import type { BackupStep } from '../../lib/backupFlow';
 import { colors } from '../../theme/colors';
 import { SectionLabel } from '../common/SectionLabel';
 import { SettingsToggleRow } from '../common/SettingsToggleRow';
+import { SettingsLinkRow } from '../common/SettingsLinkRow';
+import { ExportSheet } from './ExportSheet';
+import { useAppLockStore } from '../../store/appLockStore';
+import { authenticate, getLockInfo, type LockInfo } from '../../services/appLockAuth';
+import { lockCopy } from '../../lib/appLock';
 
 interface SettingsScreenProps {
   onOpenBackup: (step: BackupStep) => void;
@@ -17,6 +22,22 @@ export function SettingsScreen({ onOpenBackup }: SettingsScreenProps) {
   const setReminder = useLogStore((s) => s.setReminder);
   const phaseContentMuted = useLogStore((s) => s.phaseContentMuted);
   const setPhaseContentMuted = useLogStore((s) => s.setPhaseContentMuted);
+
+  const lockEnabled = useAppLockStore((s) => s.enabled);
+  const setLockEnabled = useAppLockStore((s) => s.setEnabled);
+  const [lockInfo, setLockInfo] = useState<LockInfo | null>(null);
+  const [exportOpen, setExportOpen] = useState(false);
+
+  useEffect(() => {
+    void getLockInfo().then(setLockInfo);
+  }, []);
+
+  // On and off both ask the OS first, so a thief holding the unlocked phone cannot switch it off.
+  // Cancel leaves the switch where it was.
+  const toggleLock = async (value: boolean) => {
+    const outcome = await authenticate(value ? 'Turn on app lock' : 'Turn off app lock');
+    if (outcome === 'success' || (!value && outcome === 'unavailable')) setLockEnabled(value);
+  };
 
   const toggleReminder = async (value: boolean) => {
     setReminder(value);
@@ -29,6 +50,17 @@ export function SettingsScreen({ onOpenBackup }: SettingsScreenProps) {
       <View style={styles.section}>
         <SectionLabel size="regular">Backup</SectionLabel>
         <BackupSection onOpen={onOpenBackup} />
+      </View>
+
+      <View style={styles.section}>
+        <SectionLabel size="regular">Privacy</SectionLabel>
+        <SettingsToggleRow
+          label="App lock"
+          hint={(lockInfo?.copy ?? lockCopy('your device passcode')).hint}
+          value={lockEnabled}
+          onValueChange={(v) => void toggleLock(v)}
+          disabled={lockInfo === null || (lockInfo.availability !== 'ok' && !lockEnabled)}
+        />
       </View>
 
       <View style={styles.section}>
@@ -50,6 +82,13 @@ export function SettingsScreen({ onOpenBackup }: SettingsScreenProps) {
           onValueChange={setPhaseContentMuted}
         />
       </View>
+
+      <View style={styles.section}>
+        <SectionLabel size="regular">Your data</SectionLabel>
+        <SettingsLinkRow label="Export my data" hint="Save a copy of your logs" onPress={() => setExportOpen(true)} />
+      </View>
+
+      <ExportSheet visible={exportOpen} onClose={() => setExportOpen(false)} />
     </ScrollView>
   );
 }

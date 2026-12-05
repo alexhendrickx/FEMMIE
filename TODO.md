@@ -5,6 +5,8 @@
 - [x] Answer the 9 open questions in `femmie/specs/encrypted-backup.md`: see `docs/DECISIONS.md` D-001 to D-011
 - [x] Approve the `libsodium-wrappers-sumo` dev dependency (D-004)
 - [x] Build the decided backup changes (D-005 to D-009, D-012 to D-015): `femmie/specs/backup-finish.md`, branch `feat/backup-finish`
+- [x] Build app lock and data export (D-016): `femmie/specs/app-lock.md`, `femmie/specs/data-export.md`, branch `feat/lock-export`
+- [ ] Owner test: app lock and export (build 12). 1) Settings, Privacy, turn on App lock, accept Face ID, background the app for over a minute, reopen: the lock screen shows and Face ID unlocks. 2) Open the app switcher with the lock on: Femmie shows only its name, no data. 3) Settings, Export my data, Export as JSON: the share sheet opens, save it to Files, and the file opens with your days and no email or keys
 - [ ] Test build 11 on the iPhone: the build 10 backup test plus the four checks in `femmie/specs/backup-finish.md` ("Owner test")
 - [ ] Later: a restore killed halfway leaves onboarding open with backup on; consider treating "backup on and logs present" as onboarding done
 - [ ] Research: can the backup key sit in iCloud Keychain sync and Android Block Store from Expo, end-to-end encrypted, so a new phone only needs a sign-in? (D-006)

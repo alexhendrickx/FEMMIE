@@ -9,10 +9,12 @@ interface Props {
   hint?: string;
   value: boolean;
   onValueChange: (value: boolean) => void;
+  /** Greys the switch out when the setting cannot be used (the hint says why). */
+  disabled?: boolean;
 }
 
 /** A settings card with a label, an optional hint and an OS switch. The label is the spoken name. */
-export function SettingsToggleRow({ label, hint, value, onValueChange }: Props) {
+export function SettingsToggleRow({ label, hint, value, onValueChange, disabled }: Props) {
   return (
     <View style={styles.row}>
       <View style={styles.textWrap}>
@@ -22,6 +24,7 @@ export function SettingsToggleRow({ label, hint, value, onValueChange }: Props) 
       <Switch
         value={value}
         onValueChange={onValueChange}
+        disabled={disabled}
         trackColor={{ false: colors.border, true: colors.periodConfirmed }}
         accessibilityLabel={label}
       />

@@ -95,6 +95,36 @@ describe('SettingsToggleRow', () => {
   });
 });
 
+describe('SettingsLinkRow', () => {
+  // A hand-rolled chevron text node outside common/ is a hand-rolled navigation row.
+  const HAND_ROLLED = />\s*›\s*</g;
+  const ALLOWED: Record<string, number> = {
+    'components/You/YouSheet.tsx': 1, // the You list rows (icon rows, a different list style)
+    'components/Onboarding/Step3CycleDate.tsx': 1, // inline step arrow
+  };
+  it('is the only place that renders a settings chevron in JSX', () => {
+    expectRatchet(offenders(HAND_ROLLED), ALLOWED);
+  });
+  it('is used by the Export row in Settings', () => {
+    const settings = FILES.find((f) => rel(f.rel) === 'components/You/SettingsScreen.tsx')!.source;
+    expect(settings).toMatch(/<SettingsLinkRow\b/);
+  });
+});
+
+describe('LockScreen', () => {
+  const lock = FILES.find((f) => rel(f.rel) === 'components/AppLock/LockScreen.tsx')!.source;
+  it('reads no store, service or health data (it shows on a locked phone)', () => {
+    const imports = lock.match(/from '[^']+'/g) ?? [];
+    expect(imports.filter((i) => /store|services|health|context/.test(i))).toEqual([]);
+  });
+  it('uses PrimaryButton for the unlock action', () => {
+    expect(lock).toMatch(/<PrimaryButton\b/);
+  });
+  it('is the only place that renders the lock title', () => {
+    expect(offenders(/Femmie is locked/g)).toEqual({});
+  });
+});
+
 describe('guard self-check', () => {
   it('finds the component files', () => {
     expect(FILES.length).toBeGreaterThan(20);
