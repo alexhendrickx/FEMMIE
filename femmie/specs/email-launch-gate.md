@@ -92,10 +92,12 @@ before building.
 
 ## Decisions (to log in docs/DECISIONS.md by the femmie-app-36 session)
 - 6-digit code instead of a link for confirm and reset (existing S3/S6 design, cited).
-- Mail sender and domain: open, see owner questions.
+- Confirm email with a 6-digit code (owner, 2026-12-05; logged as D-019).
+- Mail comes from a subdomain of officinastudios.be (e.g. `mail.officinastudios.be`), sent through
+  Resend's free tier as Supabase custom SMTP (owner, 2026-12-05; to be logged).
 
 ## Ready check
 - [x] Every acceptance criterion is testable
 - [x] Edge cases listed (offline, wrong code, expired, killed mid-flow, rate limit, unknown email)
-- [ ] Open questions: 2 for the owner (mail domain, confirm email at launch). Assumption until
-      answered: Resend free tier as SMTP, confirmation on.
+- [x] Open questions: 0. Owner steps left before the Maestro criterion can run against real mail:
+      Resend account, DNS records on officinastudios.be, Supabase SMTP and template settings.

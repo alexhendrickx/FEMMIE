@@ -59,10 +59,10 @@ Femmie. That keeps the app's URL and keys unchanged and needs no new Femmie buil
 - [ ] `PROJECT.md`, `CLAUDE.md` and `schema.sql` no longer mention Hourbolt's tables.
 
 ## Decisions (to log by the femmie-app-36 session)
-- Femmie keeps `xftklvzkkbwwlbzbfysi`; Hourbolt moves out (recommendation, needs the owner's yes).
+- D-020: Femmie keeps `xftklvzkkbwwlbzbfysi`; free and shared until the paywall, then Hourbolt moves out.
 
 ## Ready check
 - [x] Every acceptance criterion is testable
 - [x] Edge cases listed (shared logins, destructive drop, rollback)
-- [ ] Open questions: 1 for the owner (plan and when). Assumption until answered: stay shared and
-      free until the paywall is ready, then move Hourbolt before the first sale (studio D-g).
+- [x] Open questions: 0. Owner chose (D-020): stay shared and free until the paywall is ready,
+      then Hourbolt moves out before the first sale and Femmie keeps the project.
