@@ -63,6 +63,7 @@ import { wipeLocal } from '../encryption';
 import { useLogStore } from '../../store/logStore';
 import { useHealthStore } from '../../store/healthStore';
 import { useBackupStore } from '../../store/backupStore';
+import { useAppLockStore } from '../../store/appLockStore';
 
 function seed(): void {
   useLogStore.getState().saveLog({ date: '2026-11-01', cycleDay: 1, entries: [] });
@@ -135,6 +136,21 @@ it('success: deletes the account first, then wipes every local store and key', a
   for (const key of ['femmie-logs', 'femmie-health', 'femmie-backup', 'femmie-encryption', 'femmie-mood']) {
     expect(mockMem.has(key)).toBe(false);
   }
+});
+
+it('turns the app lock off and clears its stored setting (account deletion)', async () => {
+  useAppLockStore.getState().setEnabled(true);
+  mockRpc.mockResolvedValue({ data: 'deleted', error: null });
+  await deleteAccountAndData(true);
+  expect(useAppLockStore.getState().enabled).toBe(false);
+  expect(mockMem.has('femmie-app-lock')).toBe(false);
+});
+
+it('turns the app lock off and clears its stored setting (this phone only)', async () => {
+  useAppLockStore.getState().setEnabled(true);
+  await deleteFromPhoneOnly();
+  expect(useAppLockStore.getState().enabled).toBe(false);
+  expect(mockMem.has('femmie-app-lock')).toBe(false);
 });
 
 it('a failing device step after the server delete: still finishes and signs out', async () => {

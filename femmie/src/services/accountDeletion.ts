@@ -14,6 +14,7 @@ import { encryptedWritesSettled } from './secureStorage';
 import { useLogStore, LEGACY_STORE_KEYS } from '../store/logStore';
 import { useHealthStore } from '../store/healthStore';
 import { useBackupStore } from '../store/backupStore';
+import { useAppLockStore } from '../store/appLockStore';
 import { whenSyncIdle } from './backupSync';
 
 /** The server refused or was unreachable. Nothing was deleted anywhere. */
@@ -125,6 +126,11 @@ async function wipeDevice(signOut: boolean, result: DeletionResult): Promise<voi
     useBackupStore.getState().reset();
     await encryptedWritesSettled();
     await useBackupStore.persist.clearStorage();
+  });
+  // The lock setting belongs to this phone's data: a wiped phone starts with the lock off.
+  await step(async () => {
+    useAppLockStore.getState().setEnabled(false);
+    await useAppLockStore.persist.clearStorage();
   });
   await step(() => Promise.all(LEGACY_STORE_KEYS.map((k) => AsyncStorage.removeItem(k))));
 

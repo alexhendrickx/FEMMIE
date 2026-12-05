@@ -11,6 +11,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as Notifications from 'expo-notifications';
 import { scheduleBedtimeReminder } from './src/utils/notifications';
 
+import { AppLockGate } from './src/components/AppLock';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { OnboardingScreen } from './src/components/Onboarding';
 import { CycleSummary } from './src/components/CycleRing';
@@ -179,7 +180,9 @@ export default function App() {
     <GestureHandlerRootView style={styles.root}>
       <StatusBar style="dark" />
       <AuthProvider>
-        <AppGate />
+        <AppLockGate>
+          <AppGate />
+        </AppLockGate>
       </AuthProvider>
     </GestureHandlerRootView>
   );
