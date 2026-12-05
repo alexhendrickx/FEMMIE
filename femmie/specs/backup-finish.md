@@ -74,6 +74,12 @@ together with the build 10 screens (D-011).
 - The Delete alert keeps "Cancel" as the safe default; iOS shows the destructive button in red.
 - Existing accounts keep their recovery wrap and code. Nothing on the server changes.
 
+## Driven on the simulator
+`maestro test femmie/.maestro/restore-onboarding.yaml` (Release build, iPhone 16, iOS 18.4):
+welcome → "Restore from backup" → S5 without "Forgot password?" → Back → the cycle
+question. Passed on 2026-12-05. Sign-in, restore and the delete dialog need the production
+backend or a dropped connection, so the owner test below covers them.
+
 ## Owner test (build 11)
 1. Fresh install: welcome → "Restore from backup" → sign in → logs are back, Today opens.
 2. Turn on backup on a phone with logs: no recovery code screen; Settings shows

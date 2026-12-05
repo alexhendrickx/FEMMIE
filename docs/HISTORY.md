@@ -41,10 +41,10 @@ git. Read `PROJECT.md` for how the code is split today. Each phase links its pul
 - `feat/backup-consent` (stacked on #27): asks for explicit GDPR art. 9 consent
   before backup turns on.
 - #25 business and growth plan. Open.
+- Dec 4: a decision round settled the backup's open questions (D-001 to D-015). `feat/backup-finish` built them: no recovery code at setup, restore from the welcome screen, a phone-only wipe when the server is down, and the Sign in with Apple and change-password code removed. Build 11 went to TestFlight.
 
 ## What's next
 
-1. Test backup on a device: turn it on, delete the app, reinstall, sign in, history is back.
-2. Build the backup changes decided on Dec 4 (`docs/DECISIONS.md`, D-005 to D-009).
-3. Before public launch: decide email (password reset, Resend domain), see D-005.
-4. Move Hourbolt's tables to its own Supabase project, so Femmie's health data sits alone.
+1. Test build 11 on a device: the backup round trip plus the owner test in `femmie/specs/backup-finish.md`.
+2. Before public launch: decide email (password reset, Resend domain), see D-005.
+3. Move Hourbolt's tables to its own Supabase project, so Femmie's health data sits alone.

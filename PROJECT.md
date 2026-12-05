@@ -37,7 +37,7 @@ docs/                   design notes (Supabase-only backend)
 - On-device insights (patterns, recap, outlook, pain, mood, custom tags): done
 - Local encryption of the daily log: done
 - Onboarding and sign-in: done
-- Encrypted cloud backup (slice 2): on `main` since #31 (build 10), waiting for the device test. Spec: `femmie/specs/encrypted-backup.md`. Decisions: `docs/DECISIONS.md`. Not built yet: the changes decided in D-005 to D-009, and email features (launch gate).
+- Encrypted cloud backup (slice 2): on `main` since #31 (build 10). The follow-up decisions (D-005 to D-015, `femmie/specs/backup-finish.md`) are on `feat/backup-finish`, in build 11, waiting for the device test. Decisions: `docs/DECISIONS.md`. Not built: email features (launch gate, D-005).
 - Expo SDK 57 upgrade: done, on `main` (#24, #31).
 - Health integration (HealthKit / Health Connect): needs a real device, not verified
 - Roadmap phases 3 to 5: not started
