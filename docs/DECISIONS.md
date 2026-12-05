@@ -18,8 +18,32 @@
 
 <!-- newest first -->
 
-D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015 from the follow-up round for `femmie/specs/backup-finish.md`. It resolved the open
+D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015 from the follow-up round for `femmie/specs/backup-finish.md`; D-016 to D-018 from the road-to-revenue round on 2026-12-05. It resolved the open
 questions in `femmie/specs/encrypted-backup.md` after PR #31 had already put the backup on `main`.
+
+### D-018 · Femmie Plus at launch is backup plus support · 2026-12-05
+- **Decision:** Plus launches with encrypted backup and restore as its only feature, sold as "backup and support the app". Prices follow `femmie/specs/business-plan.md`: $1.99 a month, $14.99 a year with a 14-day trial, $34.99 lifetime, and a Founding Member lifetime at $24.99 for the first 500. Depth features come later as updates.
+- **Why:** Launch sooner. Backup is built; every extra Plus feature delays the first sale.
+- **Options considered:** backup plus support (chosen); wait for the doctor PDF; other prices.
+- **Applies to:** Gate 3, paywall, App Store products, site prices (the site still shows other prices)
+- **Decided by:** owner
+- **Status:** Active
+
+### D-017 · Payments use Apple and Google billing directly · 2026-12-05
+- **Decision:** Femmie follows the studio decision D-015 (`officina-studios/docs/DECISIONS.md`): StoreKit and Google Play Billing, no RevenueCat. Backup checks the purchase on the server, so a modified app cannot get around the paywall.
+- **Why:** No extra company sees purchase data, which fits the privacy promise. The cost is more code: two store paths and our own receipt check.
+- **Options considered:** native billing (chosen, studio D-015); RevenueCat (least code, free under $2.5K a month, adds a vendor).
+- **Applies to:** Gate 3, paywall, entitlement check
+- **Decided by:** owner (studio D-015)
+- **Status:** Active
+
+### D-016 · Approve `expo-local-authentication` and `expo-store-review` · 2026-12-05
+- **Decision:** Both first-party Expo modules may be added: Face ID / passcode app lock and Apple's rating prompt.
+- **Why:** Both are free-tier promises in the business plan. Both run on the phone and send no data.
+- **Options considered:** both (chosen); lock only; neither for now.
+- **Applies to:** Gate 2, app lock, rating prompt
+- **Decided by:** owner
+- **Status:** Active
 
 ### D-015 · Remove `changePassword()` · 2026-12-04
 - **Decision:** The `changePassword()` service and its test go. The re-wrap retry tests move to the recovery-code path, which still uses that mechanism.

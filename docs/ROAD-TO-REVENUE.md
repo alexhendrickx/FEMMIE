@@ -15,10 +15,9 @@ Sources: `TODO.md`, `PROJECT.md`, `docs/DECISIONS.md` (D-001 to D-015), `femmie/
 
 - **Built:** logging, predictions, calendar, on-device insights, local encryption, onboarding,
   encrypted backup (build 10 on `main` via #31) and the backup follow-ups D-005 to D-015
-  (build 11, branch `feat/backup-finish`, not pushed, no PR yet).
-- **Open PR:** #34 (`docs/backup-decision-round`, the decision log).
+  (build 11, PR #35 open; it replaces #34, now closed).
 - **Not tested on a phone:** build 10 backup, build 11 changes, HealthKit and Health Connect.
-- **Not built:** any way to pay (no StoreKit, no RevenueCat, no paywall), email (password reset,
+- **Not built:** any way to pay (no StoreKit or Play Billing, no paywall), email (password reset,
   confirmation), biometric lock, data export, review prompt. The business plan lists lock and
   export as free-tier promises, so they are launch work too.
 - **Infra:** Supabase free tier, shared with Hourbolt, pauses when idle; keep-alive workflow
@@ -29,16 +28,17 @@ Sources: `TODO.md`, `PROJECT.md`, `docs/DECISIONS.md` (D-001 to D-015), `femmie/
 ## Gate 0: unblock what is already built
 
 Exit criteria:
-- [ ] PR #34 merged.
-- [ ] `feat/backup-finish` pushed, PR open against `main`, CI green.
+- [x] `feat/backup-finish` pushed; PR #35 open against `main` (#34 closed, its commit is in #35).
+- [ ] PR #35 merged.
+- [ ] Build 11 confirmed in TestFlight (EAS built it; the upload is not confirmed).
 - [ ] Owner test of build 11 passed (the four checks in `femmie/specs/backup-finish.md`, plus the
       build 10 reinstall test). Every screen that looked wrong is listed in one fix task.
 - [ ] `femmie-site`: `feat/officina-studios-endorsement` (which contains the initial site and the
       privacy policy) pushed and merged into `main`; https://femmie.vercel.app serves it from
       `main` and shows the endorsement line.
-- [ ] Empty branches cleaned up: `docs/backup-finish-spec`, the two `worktree-agent-*` branches.
+- [ ] Empty branches cleaned up: the two `worktree-agent-*` branches (`docs/backup-finish-spec` is gone).
 
-Loopable: rebasing `feat/backup-finish` once #34 lands, fixes from the device test (`/debug` per
+Loopable: fixes from the device test (`/debug` per
 issue), Maestro run of `femmie/.maestro/restore-onboarding.yaml` on the simulator.
 Owner-only: every push and merge, the TestFlight upload, the phone test.
 
@@ -67,7 +67,7 @@ any secret.
 
 Exit criteria:
 - [ ] App lock with Face ID / Touch ID / device passcode, off by default. Uses
-      `expo-local-authentication` (first-party Expo module; still a new dependency to approve).
+      `expo-local-authentication` (approved in D-016).
 - [ ] Full export of the user's own data to a file through the system share sheet, decrypted
       on the phone only, never uploaded.
 - [ ] `react-native-health` replaced by a maintained HealthKit library, or the owner accepts the
@@ -76,18 +76,16 @@ Exit criteria:
       (third completed check-in or first restore), never on a timer.
 
 Loopable: all four builds, each through `/plan` → mockup → `/build-loop` → Maestro run.
-Owner-only: approving the two Expo modules, the mockups, the device test.
+Owner-only: the mockups, the device test. The two Expo modules are approved (D-016).
 
 ## Gate 3: money machinery
 
-Decide first (owner, one round, see the queue):
-- Payment stack: RevenueCat (recommended in the plan: free up to $2.5K monthly revenue, handles
-  receipts, paywall tests) or StoreKit 2 with our own receipt check (no third party, more code).
+Decided (2026-12-05):
+- Payment stack: StoreKit and Google Play Billing directly, no RevenueCat (D-017, studio D-015).
+  The Expo billing library is still a new dependency to name and approve.
 - Prices: $1.99 monthly, $14.99 yearly with a 14-day trial, $34.99 lifetime, Founding Member
-  lifetime at $24.99 for the first 500.
-- What Plus contains at launch: the plan says backup and restore, longer insights, doctor PDF,
-  widgets. At launch only backup exists, so either Plus starts as "backup + support the app" or
-  launch waits for one more Plus feature.
+  lifetime at $24.99 for the first 500 (D-018). The site shows other prices and must follow.
+- Plus at launch is "backup + support the app" (D-018).
 - TestFlight users keep backup for free (grandfathered, as the plan advises).
 
 Exit criteria:
@@ -98,7 +96,7 @@ Exit criteria:
       subscription terms Apple requires (3.1.2(c)).
 - [ ] Turning on backup needs an active Plus entitlement; grandfathered users pass the check;
       an expired subscription stops new uploads but never deletes the backup or local data.
-- [ ] The purchase SDK only sees a random app user ID: no email, no health field. Tests assert it.
+- [ ] The server checks the store receipt before it accepts a backup upload. No email or health field goes to Apple or Google beyond the purchase itself. Tests assert it.
 - [ ] A sandbox purchase, a restore and an expiry are driven end to end on the simulator.
 
 Loopable: the paywall and entitlement code, tests, the sandbox e2e run. Opus review is mandatory
@@ -109,7 +107,7 @@ Owner-only: every Apple agreement and form, creating the products, the payment-s
 
 Exit criteria:
 - [ ] Privacy policy matches the code line by line (what the phone keeps, what the server sees:
-      ciphertext, email, upload times; the purchase SDK if chosen). A code-to-claim check runs
+      ciphertext, email, upload times, purchase status). A code-to-claim check runs
       before each release.
 - [ ] Terms of use with subscription terms, and the medical disclaimer, live on the site and
       linked in the app.
@@ -150,13 +148,15 @@ scheduler (Buffer has an MCP server) and the owner's yes.
 
 ## Owner queue (in order)
 
-1. Merge #34; say "push" for `feat/backup-finish` and the site branch.
-2. Install build 11 from TestFlight and run the owner test.
+1. Check that build 11 is in TestFlight, install it and run the owner test
+   (`femmie/specs/backup-finish.md`). Then merge PR #35.
+2. Say "push" for the `femmie-site` branch and for this roadmap branch.
 3. Set the two keep-alive secrets; check "Max rows".
-4. Decide in one round: payment stack, prices, what Plus contains, Supabase plan, the email
-   domain, lawyer yes/no, the two Expo modules, Android at launch or later.
+4. Decide in one round: Supabase plan (Pro or free with keep-alive), the email domain,
+   lawyer yes/no, Android at launch or later, the Expo billing library.
 5. Sign the Paid Apps agreement and join the Small Business Program.
 6. Buy the domain and set up the mail sender (after decision 4).
+7. Approve the mockups for app lock and export when they arrive.
 
 ## Costs we know of
 
@@ -165,6 +165,5 @@ scheduler (Buffer has an MCP server) and the owner's yes.
 | Supabase Pro | about $25/month (plan price, check) | Gate 1, optional |
 | Domain | about €10/year (check) | Gate 1, email |
 | Resend | free tier | Gate 1, email |
-| RevenueCat | free under $2.5K monthly revenue, then 1% | Gate 3, if chosen |
 | Apple | 15% of sales with the Small Business Program | Gate 3 |
 | Privacy lawyer | unknown, get a quote | Gate 4, optional |
