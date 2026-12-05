@@ -18,8 +18,40 @@
 
 <!-- newest first -->
 
-D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015 from the follow-up round for `femmie/specs/backup-finish.md`; D-016 to D-026 from the road-to-revenue rounds on 2026-12-05. It resolved the open
+D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015 from the follow-up round for `femmie/specs/backup-finish.md`; D-016 to D-030 from the road-to-revenue rounds on 2026-12-05. It resolved the open
 questions in `femmie/specs/encrypted-backup.md` after PR #31 had already put the backup on `main`.
+
+### D-030 · The smart layer runs on the phone, after D-029 · 2026-12-06
+- **Decision:** After the D-029 build order: wrist temperature read-only from Apple Health to narrow the range, "ask your own data" (answers only from her own logs, never medical advice), end-to-end encrypted partner sharing, and quiet on-device AI (Apple Intelligence, Gemini Nano) with the normal app on older phones. Mirrors studio D-025.
+- **Why:** Real value without showing off; nothing leaves the phone and on-device models cost nothing per use.
+- **Options considered:** all four (chosen); AI only; none for launch.
+- **Applies to:** Plus roadmap; each screen through mockups and the design handbook (D-024)
+- **Decided by:** owner (studio D-025, PR #17)
+- **Status:** Active
+
+### D-029 · Position and build order: private, Dutch and French, irregular cycles · 2026-12-06
+- **Decision:** Femmie sells understanding of your own cycle, computed on the phone, in Dutch and French, built for irregular and long cycles. Build order: (1) fix the wrong privacy claims, (2) predictions shown as a range ("between day 3 and 9"), (3) a doctor report PDF generated on the phone. Describe, never diagnose. Mirrors studio D-024.
+- **Why:** Flo and Clue build their doctor reports on their servers; Clue's is English-only and drops cycles over 60 days. The combination is the edge.
+- **Options considered:** this combination (chosen); privacy alone; a calm tone alone.
+- **Applies to:** product, site copy, Plus content. The old F4-23 doctor-report spec assumed a server reading plaintext and must be rewritten.
+- **Decided by:** owner (studio D-024, PR #17)
+- **Status:** Active
+
+### D-028 · Lifetime is a founding offer for the first 200 · 2026-12-06
+- **Decision:** The first 200 buyers can buy lifetime for EUR 59.99; then it closes (the product is removed by hand). Lifetime means the lifetime of the product: at least 180 days' notice if Femmie stops, and export always stays free. Needs a legal check under Belgian consumer law. Mirrors studio D-023.
+- **Why:** Lifetime buyers bring no recurring income; a small capped batch gives launch cash without that risk.
+- **Options considered:** first 200 at EUR 59.99 (chosen); always on sale around EUR 79.99; no lifetime.
+- **Applies to:** store products, terms of use
+- **Decided by:** owner (studio D-023, PR #17)
+- **Status:** Active. Supersedes the lifetime and founding prices in D-018.
+
+### D-027 · Plus costs EUR 3.99 a month or 24.99 a year, rising later · 2026-12-06
+- **Decision:** At launch Plus costs EUR 3.99/month or EUR 24.99/year with a 14-day trial. Once the doctor report and patterns are live, new subscribers pay EUR 4.99 / 34.99; existing subscribers keep their price. Mirrors studio D-022.
+- **Why:** The owner wants Femmie to be the best, not the cheapest; Clue and Flo charge EUR 39.99 a year.
+- **Options considered:** two steps (chosen); EUR 34.99 from the start; the D-018 prices ($1.99 / $14.99).
+- **Applies to:** paywall, App Store products, site prices, terms draft
+- **Decided by:** owner (studio D-022, PR #17)
+- **Status:** Active. Supersedes the prices in D-018; "Plus at launch is backup plus support" stays.
 
 ### D-026 · Femmie writes period days to Apple Health and Health Connect · 2026-12-05
 - **Decision:** Build what the permission text promises: period days go to Apple Health / Health Connect. Spec first (opt-in, what the privacy copy says once data lives in Apple Health), then the design handbook, then the build.
@@ -91,7 +123,7 @@ questions in `femmie/specs/encrypted-backup.md` after PR #31 had already put the
 - **Options considered:** backup plus support (chosen); wait for the doctor PDF; other prices.
 - **Applies to:** Gate 3, paywall, App Store products, site prices (the site still shows other prices)
 - **Decided by:** owner
-- **Status:** Active
+- **Status:** Prices superseded by D-027 and D-028; the Plus contents stay active
 
 ### D-017 · Payments use Apple and Google billing directly · 2026-12-05
 - **Decision:** Femmie follows the studio decision D-015 (`officina-studios/docs/DECISIONS.md`): StoreKit and Google Play Billing, no RevenueCat. Backup checks the purchase on the server, so a modified app cannot get around the paywall.

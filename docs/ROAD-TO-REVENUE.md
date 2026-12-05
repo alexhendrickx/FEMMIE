@@ -78,13 +78,20 @@ Specs ready: `femmie/specs/app-lock.md` and `femmie/specs/data-export.md` (branc
 Loopable: all four builds, each through `/plan` → mockup → `/build-loop` → Maestro run.
 Owner-only: the mockups, the device test. The two Expo modules are approved (D-016).
 
+## Product build order (D-029)
+
+Runs alongside Gates 1 to 4: (1) the privacy claims fix (done in the app, branch
+`fix/privacy-claims`; the site still to do), (2) predictions as a range, (3) the doctor report
+PDF made on the phone. After that, the smart layer (D-030). Dutch and French copy is part of launch.
+
 ## Gate 3: money machinery
 
 Decided (2026-12-05):
 - Payment stack: StoreKit and Google Play Billing directly, no RevenueCat (D-017, studio D-015).
   The Expo billing library is still a new dependency to name and approve.
-- Prices: $1.99 monthly, $14.99 yearly with a 14-day trial, $34.99 lifetime, Founding Member
-  lifetime at $24.99 for the first 500 (D-018). The site shows other prices and must follow.
+- Prices: EUR 3.99 a month or EUR 24.99 a year with a 14-day trial, rising to 4.99 / 34.99 once the
+  doctor report and patterns are live (D-027). Lifetime only for the first 200 at EUR 59.99 (D-028).
+  The site and the terms draft still show older prices and must follow.
 - Plus at launch is "backup + support the app" (D-018).
 - TestFlight users keep backup for free (grandfathered, as the plan advises).
 
