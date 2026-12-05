@@ -329,6 +329,8 @@ export const SIGN_IN_COPY = {
   restoring: 'Restoring {done} of {total} days…',
   legacyPrompt: 'Made your account before backup existed?',
   legacyLink: 'Sign in the old way',
+  legacyNote:
+    'This sends your password to our server once, as older versions of Femmie did. After that, only a key made from it is used.',
   doneTitle: 'Your logs are back',
   doneBody: '{n} days restored to this phone.',
   doneButton: 'Done',
