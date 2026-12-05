@@ -20,6 +20,7 @@ import { YouSheet } from './src/components/You';
 import { CalendarModal } from './src/components/Calendar';
 import { useLogStore, isLogStoreHydrationSettled, onLogStoreHydrationSettled } from './src/store/logStore';
 import { colors } from './src/theme/colors';
+import { PrimaryButton } from './src/components/common/PrimaryButton';
 import {
   extractPeriodStarts,
   currentCycleDay,
@@ -94,16 +95,13 @@ function MainApp() {
           <TodayOutlookCard />
 
           <View style={styles.bottomBar}>
-            <TouchableOpacity
-              style={styles.fab}
+            <PrimaryButton
+              label={alreadyLogged ? '✓  Logged — update' : '＋  Start today'}
               onPress={() => setFlowOpen(true)}
-              accessibilityRole="button"
               accessibilityLabel={alreadyLogged ? 'Update today' : 'Start today'}
-            >
-              <Text style={styles.fabText}>
-                {alreadyLogged ? '✓  Logged — update' : '＋  Start today'}
-              </Text>
-            </TouchableOpacity>
+              shadow
+              style={styles.fab}
+            />
           </View>
         </View>
 
@@ -229,20 +227,5 @@ const styles = StyleSheet.create({
     right: 20,
     gap: 4,
   },
-  fab: {
-    backgroundColor: colors.periodConfirmed,
-    borderRadius: 16,
-    paddingVertical: 17,
-    alignItems: 'center',
-    shadowColor: colors.periodConfirmed,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 6,
-  },
-  fabText: {
-    color: colors.textLight,
-    fontSize: 16,
-    fontWeight: '700',
-  },
+  fab: { paddingVertical: 17 },
 });
