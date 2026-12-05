@@ -18,8 +18,32 @@
 
 <!-- newest first -->
 
-D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015 from the follow-up round for `femmie/specs/backup-finish.md`; D-016 to D-021 from the road-to-revenue rounds on 2026-12-05. It resolved the open
+D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015 from the follow-up round for `femmie/specs/backup-finish.md`; D-016 to D-024 from the road-to-revenue rounds on 2026-12-05. It resolved the open
 questions in `femmie/specs/encrypted-backup.md` after PR #31 had already put the backup on `main`.
+
+### D-024 · Femmie gets a design handbook before new UI · 2026-12-05
+- **Decision:** Before the lock and export screens are built, Femmie gets the studio's design handbook setup (as in Ambacto): `.claude/rules/ui.md`, a building-block guide (one component per job, its file, its guard test), guard tests against hand-rolled copies, and a Design System artifact. New UI reuses blocks first, adjusts one second, and builds new only with a written reason.
+- **Why:** The owner wants every element reusable and documented in one place, the system already tried at Ambacto.
+- **Options considered:** handbook first (chosen); build the screens first and document later.
+- **Applies to:** all Femmie UI work, starting with app lock and export
+- **Decided by:** owner
+- **Status:** Active
+
+### D-023 · App lock and export approved as mocked up · 2026-12-05
+- **Decision:** The mockups for app lock and data export are approved, with the spec assumptions in `femmie/specs/app-lock.md` and `femmie/specs/data-export.md`. The lock comes back after 60 seconds in the background (fixed, no setting). `expo-file-system` and `expo-sharing` may be added for export. Both follow platform conventions: the OS Face ID/passcode prompt, an app switcher shield, and the system share sheet with JSON (machine-readable, GDPR art. 20) and CSV.
+- **Why:** Free-tier promises from the business plan, built the way users know from other apps.
+- **Options considered:** lock after 60 s (chosen); lock immediately; a user setting. Export packages: yes (chosen); iOS only first.
+- **Applies to:** Gate 2, app lock, data export
+- **Decided by:** owner
+- **Status:** Active
+
+### D-022 · Email comes from mail.officinastudios.be through Resend · 2026-12-05
+- **Decision:** Confirmation and reset emails (D-019) are sent through Resend (free tier) from `mail.officinastudios.be`, with "Femmie" as the sender name. The studio domain still has to be bought (owner, `ops/YOUR-TODO.md`).
+- **Why:** No extra cost on top of the studio domain, which is needed anyway. Resend is free up to 3,000 mails a month.
+- **Options considered:** studio subdomain (chosen); own Femmie domain (about EUR 10-15/yr extra); wait.
+- **Applies to:** Gate 1, email launch gate, Supabase custom SMTP
+- **Decided by:** owner
+- **Status:** Active
 
 ### D-021 · Approve `expo-iap` after a test build · 2026-12-05
 - **Decision:** Store billing (D-017) uses `expo-iap` (MIT, StoreKit 2 and Play Billing 8). A development build on SDK 57 / RN 0.86 must work first; if it fails, the fallback is `react-native-iap`.

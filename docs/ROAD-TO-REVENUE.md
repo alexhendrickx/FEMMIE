@@ -72,7 +72,7 @@ Exit criteria:
 - [ ] Rating prompt through Apple's standard API (`expo-store-review`) after a value moment
       (third completed check-in or first restore), never on a timer.
 
-Specs ready: `femmie/specs/app-lock.md` and `femmie/specs/data-export.md` (branch `docs/lock-export-specs`), with mockups waiting for approval. Export needs `expo-file-system` and `expo-sharing` (not approved yet).
+Specs ready: `femmie/specs/app-lock.md` and `femmie/specs/data-export.md` (branch `docs/lock-export-specs`), mockups approved (D-023). The design handbook comes first (D-024).
 
 Loopable: all four builds, each through `/plan` → mockup → `/build-loop` → Maestro run.
 Owner-only: the mockups, the device test. The two Expo modules are approved (D-016).
@@ -153,12 +153,10 @@ scheduler (Buffer has an MCP server) and the owner's yes.
    (`femmie/specs/backup-finish.md`). Then merge PR #35.
 2. Say "push" for the docs branches: `docs/road-to-revenue`, `docs/gate1-specs`,
    `docs/lock-export-specs`, `docs/legal-check`, `docs/research-keychain-billing`, and the site branch.
-3. Approve the app lock and export mockups, the assumptions in those two specs, and
-   `expo-file-system` plus `expo-sharing` for export.
-4. Pick the mail domain, then buy it and set up Resend (D-019 needs it).
-5. Check "Max rows" in Supabase is 500 or more.
-6. Sign the Paid Apps agreement and join the Small Business Program.
-7. Later round: lawyer yes or no, Android at launch or later.
+3. Buy `officinastudios.be`, then set up Resend on `mail.officinastudios.be` (D-022).
+4. Check "Max rows" in Supabase is 500 or more.
+5. Sign the Paid Apps agreement and join the Small Business Program.
+6. Later round: lawyer yes or no, Android at launch or later.
 
 ## Costs we know of
 
