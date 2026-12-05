@@ -18,8 +18,16 @@
 
 <!-- newest first -->
 
-D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015 from the follow-up round for `femmie/specs/backup-finish.md`; D-016 to D-030 from the road-to-revenue rounds on 2026-12-05. It resolved the open
+D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015 from the follow-up round for `femmie/specs/backup-finish.md`; D-016 to D-031 from the road-to-revenue rounds on 2026-12-05. It resolved the open
 questions in `femmie/specs/encrypted-backup.md` after PR #31 had already put the backup on `main`.
+
+### D-031 · How the predicted range is computed and shown · 2026-12-06
+- **Decision:** (1) The range runs from the shortest to the longest of the last 12 cycles. (2) It is always shown, even when wide, with an honest note; the ring no longer hides it when cycles vary a lot. (3) Cycles longer than 1.8 times the median are left out of the prediction (likely a missed log) but stay in the history. (4) With 0 or 1 logged cycles, the estimate from the stated length gets plus or minus 4 days. Spec: `femmie/specs/range-prediction.md` (branch `feat/range-prediction`).
+- **Why:** Built for irregular cycles (D-029): a range she can check against her own history beats a precise-looking single day.
+- **Options considered:** shortest to longest (chosen); mean plus or minus the standard deviation; a statistical model. Always show (chosen); hide when wide. Outliers left out (chosen); ask "did you forget?" (later).
+- **Applies to:** `src/lib/cycle.ts`, `PredictionLine`, `CycleSummary`
+- **Decided by:** owner (via the parallel session)
+- **Status:** Active
 
 ### D-030 · The smart layer runs on the phone, after D-029 · 2026-12-06
 - **Decision:** After the D-029 build order: wrist temperature read-only from Apple Health to narrow the range, "ask your own data" (answers only from her own logs, never medical advice), end-to-end encrypted partner sharing, and quiet on-device AI (Apple Intelligence, Gemini Nano) with the normal app on older phones. Mirrors studio D-025.
