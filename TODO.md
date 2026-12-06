@@ -7,8 +7,7 @@ Road to the first paying customer, gate by gate: `docs/ROAD-TO-REVENUE.md`. Run 
 - [x] Answer the 9 open questions in `femmie/specs/encrypted-backup.md`: see `docs/DECISIONS.md` D-001 to D-011
 - [x] Approve the `libsodium-wrappers-sumo` dev dependency (D-004)
 - [x] Build the decided backup changes (D-005 to D-009, D-012 to D-015): `femmie/specs/backup-finish.md`, branch `feat/backup-finish`
-- [ ] Check in App Store Connect that build 11 reached TestFlight (EAS finished it; the upload is not confirmed)
-- [ ] Test build 11 on the iPhone: the build 10 backup test plus the four checks in `femmie/specs/backup-finish.md` ("Owner test")
+- [ ] Test build 13 on the iPhone (not 11: builds 10 and 11 had the Hermes `Buffer` bug, so nothing persisted in Release). Build 13 = `fix/local-today`: backup finish + Buffer fix + local-day fix. Owner test: log, close, reopen, the log is there; then: the build 10 backup test plus the four checks in `femmie/specs/backup-finish.md` ("Owner test")
 - [ ] Later: a restore killed halfway leaves onboarding open with backup on; consider treating "backup on and logs present" as onboarding done
 - [ ] Research: can the backup key sit in iCloud Keychain sync and Android Block Store from Expo, end-to-end encrypted, so a new phone only needs a sign-in? (D-006)
 - [ ] Launch gate: decide email (confirmation, password reset, Resend domain) before public launch. Until then a forgotten password on a new phone loses the backup (D-005)
