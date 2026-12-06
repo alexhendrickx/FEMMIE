@@ -53,8 +53,6 @@ export function CycleSummary({ onPressRing }: CycleSummaryProps) {
     let state: CycleSummaryState;
     if (cycleDay === null) {
       state = 'empty';
-    } else if (prediction.confidence === 'low') {
-      state = 'low';
     } else if (prediction.windowEnd !== undefined && today > prediction.windowEnd) {
       state = 'overdue';
     } else {
