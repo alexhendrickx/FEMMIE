@@ -114,6 +114,7 @@ A window is always shown once a period start exists, so there is no "low confide
 - The selected day: a caption in `SectionLabel` ("SUNDAY 6 DECEMBER · CYCLE DAY 14", no cycle day when unknown) over an inset grouped `Card` with one row per logged entry ("Flow" "medium"), or the state ("Expected period", "Fertile window") when the day has no log of its own, or "Nothing logged". From `lib/dayDetail`.
 - When the selected day is today: a `Button` "Log today" (nothing logged yet) or "Update today".
 - A day reads "2026-12-06, Period, today, logged" (ISO date, state, today, logged).
+- The fertile and expected windows come from `lib/calendar.buildCalendarDays`, which uses the cycle length from onboarding until history takes over, like the ring.
 
 **Behaviour:** tapping a day selects it and shows its summary; the sheet stays open. "Log today" or "Update today" closes the Calendar and opens DailyFlow for today. A past day cannot be edited (a later feature). Each opening starts on today in the current month.
 

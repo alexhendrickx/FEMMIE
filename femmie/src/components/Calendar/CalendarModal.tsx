@@ -34,9 +34,10 @@ interface CalendarModalProps {
 export function CalendarModal({ visible, onClose, onLogToday }: CalendarModalProps) {
   const logs = useLogStore((s) => s.logs);
   const logList = useMemo(() => Object.values(logs), [logs]);
+  const cycleLengthPref = useLogStore((s) => s.cycleLengthPref);
   const loggedDates = useMemo(() => Object.keys(logs), [logs]);
   const today = todayISO();
-  const days = useMemo(() => buildCalendarDays(logList, today), [logList, today]);
+  const days = useMemo(() => buildCalendarDays(logList, today, cycleLengthPref), [logList, today, cycleLengthPref]);
 
   const [month, setMonth] = useState(() => monthOf(today));
   const [selected, setSelected] = useState(today);

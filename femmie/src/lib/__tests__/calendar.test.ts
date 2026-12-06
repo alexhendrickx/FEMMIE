@@ -50,3 +50,22 @@ test('confirmed takes precedence over fertile/predicted on the same day', () => 
     expect(dupes).toHaveLength(1);
   }
 });
+
+test('with a stated cycle length, one logged period already gets a fertile and an expected window', () => {
+  const logs = [makeLog(isoAt(0), [{ categoryId: 'menstrual_flow', value: 'medium' }])];
+  const withoutStated = buildCalendarDays(logs, isoAt(10));
+  expect(withoutStated.some((d) => d.state === 'predicted')).toBe(false);
+
+  const days = buildCalendarDays(logs, isoAt(10), 30);
+  const expected = days.filter((d) => d.state === 'predicted').map((d) => d.date);
+  // 30-day cycle: most likely on day 31 (offset 30), plus and minus 4 days.
+  expect(expected[0]).toBe(isoAt(26));
+  expect(expected[expected.length - 1]).toBe(isoAt(34));
+  expect(days.some((d) => d.state === 'fertile')).toBe(true);
+});
+
+test('real history wins over the stated length', () => {
+  const logs: DailyLog[] = [];
+  for (let c = 0; c < 3; c++) logs.push(makeLog(isoAt(c * 28), [{ categoryId: 'menstrual_flow', value: 'medium' }]));
+  expect(buildCalendarDays(logs, isoAt(60), 40)).toEqual(buildCalendarDays(logs, isoAt(60)));
+});

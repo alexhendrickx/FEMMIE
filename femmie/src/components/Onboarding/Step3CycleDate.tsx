@@ -49,5 +49,5 @@ const styles = StyleSheet.create({
   title: { fontSize: 26, fontWeight: '800', color: colors.text, marginBottom: 10, lineHeight: 32 },
   body: { fontSize: 14, color: colors.textSecondary, lineHeight: 20 },
 
-  actions: { gap: 10, marginTop: 'auto' },
+  actions: { gap: 10, marginTop: 'auto', paddingTop: 16 },
 });
