@@ -27,6 +27,8 @@ In order. The road to the first paying customer: `docs/ROAD-TO-REVENUE.md`. Deci
 - [x] Owner answered the redesign questions (D-036 to D-039). Mockups: https://claude.ai/artifact/Xrbw2FMYKBjKAj3nzsMtGB; every screen as-is: `designsysteem/sections/flows.md`
 - [x] Native tab bar spike: `react-native-bottom-tabs` 1.5.1 works on Expo 57 / RN 0.86 with the iOS 26 glass and SF Symbols (`spike/native-tabs`, `femmie/specs/spike-native-tabs.md`). PR 8 must pin the version, set the tint to `actionFill`, move the backup and reminder effects to app level, and test the sheets, Android and small phones
 - [x] PR 1-2 tokens, contrast and one Button (`feat/redesign-foundation`, 521 tests, 3 Maestro flows)
+- [x] PR 3 Icon block, SF Symbols on iOS, emoji gone (`feat/redesign-icons`); PR 4 daily log restyle with OptionCard, haptics and a drawn check (`feat/redesign-daily-log`, 531 tests, Maestro daily-log, persistence, restore-onboarding green). Handbook page v7
+- [ ] Next: PR 5 Card + SettingsRow + You, PR 6 Today, PR 7 Calendar, PR 8 shell with the native tab bar
 - [ ] Build in this order, one PR each, through the handbook: 1 tokens and contrast, 2 button family, 3 icon set, 4 daily log (stepper stays), 5 Card + SettingsRow + You, 6 Today, 7 Calendar, 8 shell (tabs, Sheet, back link), 9 ground and token adoption, 10 dark mode (own spec)
 - [ ] Fix the code mismatches from `flows.md`: ring label says "Open today's log" but opens the Calendar; a Calendar row ignores the tapped date; "update" wipes the day's earlier answers
 
