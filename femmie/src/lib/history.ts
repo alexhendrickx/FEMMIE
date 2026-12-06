@@ -1,4 +1,5 @@
 import type { DailyLog, EntryValue } from '../types/logging';
+import type { IconName } from '../types/icons';
 import { CATEGORY_MAP } from '../data/categories';
 import { symptomLabel } from './correlation';
 
@@ -63,7 +64,7 @@ export function loggedDaysDescending(logs: Record<string, DailyLog>): DailyLog[]
 
 export interface DaySummaryItem {
   categoryId: string;
-  icon: string;
+  icon: IconName;
   label: string;
   /** A short value label (e.g. 'medium', '3/5'), or null for a plain present/boolean entry. */
   valueLabel: string | null;
@@ -82,7 +83,7 @@ export function summarizeDay(log: DailyLog): DaySummaryItem[] {
     const cat = CATEGORY_MAP.get(entry.categoryId);
     return {
       categoryId: entry.categoryId,
-      icon: cat?.icon ?? '•',
+      icon: cat?.icon ?? 'dot',
       label: symptomLabel(entry.categoryId),
       valueLabel: formatEntryValue(entry.value),
     };

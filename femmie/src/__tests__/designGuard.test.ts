@@ -7,6 +7,11 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
+import { ICON_NAMES } from '../types/icons';
+import { SF_SYMBOLS, SVG_PATHS } from '../theme/iconGlyphs';
+import { CATEGORIES } from '../data/categories';
+import { HEALTH_DATA_TYPES } from '../health/dataTypes';
+import { privacyCopy } from '../lib/privacyCopy';
 
 const SRC = path.resolve(__dirname, '..');
 const APP = path.resolve(SRC, '..', 'App.tsx');
@@ -118,7 +123,6 @@ describe('SettingsLinkRow', () => {
   // A hand-rolled chevron text node outside common/ is a hand-rolled navigation row.
   const HAND_ROLLED = />\s*›\s*</g;
   const ALLOWED: Record<string, number> = {
-    'components/You/YouSheet.tsx': 1, // the You list rows (icon rows, a different list style)
     'components/Onboarding/Step3CycleDate.tsx': 1, // inline step arrow
   };
   it('is the only place that renders a settings chevron in JSX', () => {
@@ -141,6 +145,39 @@ describe('LockScreen', () => {
   });
   it('is the only place that renders the lock title', () => {
     expect(offenders(/Femmie is locked/g)).toEqual({});
+  });
+});
+
+describe('Icon', () => {
+  // Emoji are not icons (D-037): they differ per OS version, ignore the icon colour and do not scale.
+  // A true emoji is Extended_Pictographic (the plain digits and ✓ ✕ are not).
+  const EMOJI = /[\p{Extended_Pictographic}\uFE0F]/gu;
+  const ALLOWED: Record<string, number> = {
+    'components/DailyFlow/DailyFlow.tsx': 17, // mood, energy, sleep faces and the moon: PR 4 moves them to Icon
+  };
+  it('is the only way a component draws a symbol: no emoji in component source', () => {
+    expectRatchet(offenders(EMOJI), ALLOWED);
+  });
+  it('would catch an emoji, and not a plain character', () => {
+    expect('label 🌙'.match(EMOJI)).toHaveLength(1);
+    expect('Step 2 of 5 \u2713 \u203A'.match(EMOJI)).toBeNull();
+  });
+  it('draws every name on iOS (SF Symbol or none) and on Android (a path)', () => {
+    expect(Object.keys(SF_SYMBOLS).sort()).toEqual([...ICON_NAMES].sort());
+    expect(Object.keys(SVG_PATHS).sort()).toEqual([...ICON_NAMES].sort());
+    expect(ICON_NAMES.filter((n) => !SVG_PATHS[n].startsWith('M'))).toEqual([]);
+  });
+  it('keeps the data that feeds icons on the closed list', () => {
+    const known = new Set<string>(ICON_NAMES);
+    const used = [
+      ...CATEGORIES.map((c) => c.icon),
+      ...HEALTH_DATA_TYPES.map((t) => t.icon),
+      ...(['none', 'on', 'paused'] as const).flatMap((st) => {
+        const c = privacyCopy(st);
+        return [...c.stores, ...c.where].map((r) => r.icon);
+      }),
+    ];
+    expect(used.filter((n) => !known.has(n))).toEqual([]);
   });
 });
 

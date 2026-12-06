@@ -56,8 +56,8 @@ describe('privacyCopy', () => {
   });
 
   it('labels the encryption pill from real readiness', () => {
-    expect(encryptionPillLabel(true)).toBe('🔒 Encryption active');
-    expect(encryptionPillLabel(false)).toBe('⚠️ Encryption key not loaded');
+    expect(encryptionPillLabel(true)).toBe('Encryption active');
+    expect(encryptionPillLabel(false)).toBe('Encryption key not loaded');
   });
 });
 

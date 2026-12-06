@@ -2,6 +2,7 @@ import React, { memo } from 'react';
 import { View, Text, Switch, StyleSheet } from 'react-native';
 import { colors } from '../../theme/colors';
 import type { HealthDataType } from '../../types/health';
+import { Icon } from '../common/Icon';
 
 interface DataTypeRowProps {
   dataType: HealthDataType;
@@ -33,7 +34,7 @@ export const DataTypeRow = memo(function DataTypeRow({
     <View style={styles.row}>
       {/* Icon + label */}
       <View style={styles.left}>
-        <Text style={styles.icon}>{dataType.icon}</Text>
+        <Icon name={dataType.icon} size={22} color={colors.textSecondary} />
         <View>
           <View style={styles.labelRow}>
             <Text style={styles.label}>{dataType.label}</Text>
@@ -76,9 +77,6 @@ const styles = StyleSheet.create({
     gap: 12,
     flex: 1,
     marginRight: 12,
-  },
-  icon: {
-    fontSize: 22,
   },
   labelRow: {
     flexDirection: 'row',

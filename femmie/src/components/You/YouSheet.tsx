@@ -14,6 +14,8 @@ import { BackupFlow } from '../Backup';
 import { SettingsScreen } from './SettingsScreen';
 import type { BackupStep } from '../../lib/backupFlow';
 import { colors } from '../../theme/colors';
+import { Icon } from '../common/Icon';
+import type { IconName } from '../../types/icons';
 
 type YouView = 'list' | 'health' | 'privacy' | 'settings' | 'backup';
 
@@ -22,10 +24,10 @@ interface YouSheetProps {
   onClose: () => void;
 }
 
-const ROW_DEFS: { id: Exclude<YouView, 'list'>; icon: string; label: string }[] = [
-  { id: 'health', icon: '❤️', label: 'Health' },
-  { id: 'privacy', icon: '🔒', label: 'Privacy' },
-  { id: 'settings', icon: '⚙️', label: 'Settings' },
+const ROW_DEFS: { id: Exclude<YouView, 'list'>; icon: IconName; label: string }[] = [
+  { id: 'health', icon: 'heart', label: 'Health' },
+  { id: 'privacy', icon: 'lock', label: 'Privacy' },
+  { id: 'settings', icon: 'gear', label: 'Settings' },
 ];
 
 const TITLES: Record<YouView, string> = {
@@ -119,9 +121,9 @@ export function YouSheet({ visible, onClose }: YouSheetProps) {
                 accessibilityRole="button"
                 accessibilityLabel={row.label}
               >
-                <Text style={styles.rowIcon}>{row.icon}</Text>
+                <Icon name={row.icon} size={22} color={colors.textSecondary} />
                 <Text style={styles.rowLabel}>{row.label}</Text>
-                <Text style={styles.rowChevron}>›</Text>
+                <Icon name="chevron" size={18} color={colors.textMuted} />
               </TouchableOpacity>
             ))}
           </ScrollView>
@@ -163,7 +165,5 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  rowIcon: { fontSize: 20 },
   rowLabel: { flex: 1, fontSize: 16, color: colors.text },
-  rowChevron: { fontSize: 20, color: colors.textMuted },
 });

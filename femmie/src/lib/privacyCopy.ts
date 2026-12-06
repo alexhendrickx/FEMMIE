@@ -2,10 +2,12 @@
  * Privacy-screen and wipe-sheet text, rendered from the real backup state so
  * every sentence stays true with backup on, paused and off. Pure.
  */
+import type { IconName } from '../types/icons';
+
 export type PrivacyState = 'none' | 'on' | 'paused';
 
 export interface PrivacyRow {
-  icon: string;
+  icon: IconName;
   label: string;
   desc: string;
 }
@@ -32,48 +34,48 @@ export function privacyState(input: {
 }
 
 export function encryptionPillLabel(ready: boolean): string {
-  return ready ? '🔒 Encryption active' : '⚠️ Encryption key not loaded';
+  return ready ? 'Encryption active' : 'Encryption key not loaded';
 }
 
 const STORES: PrivacyRow[] = [
-  { icon: '🩸', label: 'Cycle logs', desc: 'Period dates, flow, symptoms, mood: everything you log.' },
+  { icon: 'drop', label: 'Cycle logs', desc: 'Period dates, flow, symptoms, mood: everything you log.' },
   {
-    icon: '❤️',
+    icon: 'heart',
     label: 'Health signals',
     desc: 'Sleep, HRV, and heart rate from Apple Health or Health Connect, only if you allow it.',
   },
-  { icon: '⚙️', label: 'App settings', desc: 'Notification and display preferences.' },
+  { icon: 'gear', label: 'App settings', desc: 'Notification and display preferences.' },
   {
-    icon: '🔑',
+    icon: 'key',
     label: 'Encryption key',
     desc: 'Your personal data key, kept in the iOS Keychain on this phone. We never receive it.',
   },
   {
-    icon: '🗝️',
+    icon: 'key',
     label: 'Backup key',
     desc: "Only if you turn on backup. A second key that locks your backup. It leaves this phone only after it is locked with your password and with your recovery code, so we can't use it.",
   },
 ];
 
 const ON_PHONE: PrivacyRow = {
-  icon: '📱',
+  icon: 'phone',
   label: 'On this phone, encrypted',
   desc: 'Everything you log is stored on this phone, encrypted with your key.',
 };
 
 const BACKUP_ROW: Record<PrivacyState, PrivacyRow> = {
   none: {
-    icon: '☁️',
+    icon: 'cloud',
     label: 'Backup: off',
     desc: 'Nothing is uploaded. If you turn on backup in Settings, your logs are encrypted on this phone first and only the encrypted copy is sent.',
   },
   on: {
-    icon: '☁️',
+    icon: 'cloud',
     label: 'Backup: on',
     desc: "An encrypted copy of your daily logs is stored on our server. We can't read it. Apple Health data and app settings are not backed up.",
   },
   paused: {
-    icon: '☁️',
+    icon: 'cloud',
     label: 'Backup: not active on this phone',
     desc: 'This phone is not backing up. An encrypted copy from earlier may still be on our server until you sign in and delete it.',
   },

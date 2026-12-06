@@ -22,6 +22,7 @@ import { CalendarModal } from './src/components/Calendar';
 import { useLogStore, isLogStoreHydrationSettled, onLogStoreHydrationSettled } from './src/store/logStore';
 import { colors } from './src/theme/colors';
 import { Button } from './src/components/common/Button';
+import { Icon } from './src/components/common/Icon';
 import {
   extractPeriodStarts,
   currentCycleDay,
@@ -94,7 +95,7 @@ function MainApp() {
               accessibilityRole="button"
               accessibilityLabel="Open profile"
             >
-              <Text style={styles.avatarText}>🌙</Text>
+              <Icon name="person" size={20} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>
 
@@ -227,7 +228,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: { fontSize: 18 },
   bottomBar: {
     position: 'absolute',
     bottom: 16,

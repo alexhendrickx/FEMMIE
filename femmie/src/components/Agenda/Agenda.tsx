@@ -4,6 +4,7 @@ import { buildAgenda, type AgendaDay } from '../../lib/agenda';
 import { colors } from '../../theme/colors';
 import type { DailyLog } from '../../types/logging';
 import type { DayState } from '../../types/calendar';
+import { Icon } from '../common/Icon';
 
 /**
  * Shared cycle Agenda — a chronological, Google-Calendar-style list of days, used by
@@ -89,7 +90,7 @@ function AgendaRow({ day, onPress }: { day: AgendaDay; onPress?: (date: string) 
         <View style={styles.chips}>
           {day.summary.map((item, i) => (
             <View key={`${item.categoryId}-${i}`} style={styles.chip}>
-              <Text style={styles.chipIcon}>{item.icon}</Text>
+              <Icon name={item.icon} size={14} color={colors.textSecondary} />
               <Text style={styles.chipLabel}>
                 {item.label}
                 {item.valueLabel ? ` · ${item.valueLabel}` : ''}
@@ -167,7 +168,6 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: 9,
   },
-  chipIcon: { fontSize: 12 },
   chipLabel: { fontSize: 13, color: colors.textSecondary },
   stateLabel: { fontSize: 15, fontWeight: '600', color: colors.text },
   stateLabelFuture: { color: colors.textSecondary, fontWeight: '500' },

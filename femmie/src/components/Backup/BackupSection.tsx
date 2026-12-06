@@ -1,6 +1,5 @@
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 import { useAuth } from '../../context/AuthContext';
 import { useBackupStore } from '../../store/backupStore';
 import { useLogStore } from '../../store/logStore';
@@ -14,7 +13,6 @@ import {
   stepForAction,
   type BackupStep,
   type CardAction,
-  type CardIcon,
 } from '../../lib/backupFlow';
 import {
   BACKUP_DIALOGS,
@@ -25,20 +23,11 @@ import {
 } from '../../lib/backupStatus';
 import { colors } from '../../theme/colors';
 import { Button } from '../common/Button';
+import { Icon } from '../common/Icon';
 
 interface Props {
   /** Opens a Backup step in the sheet. */
   onOpen: (step: BackupStep) => void;
-}
-
-function CloudIcon({ kind }: { kind: Exclude<CardIcon, null | 'busy'> }) {
-  const tone = kind === 'check' ? colors.success : colors.textSecondary;
-  return (
-    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={tone} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-      <Path d="M17.5 19a4.5 4.5 0 0 0 0-9h-1.3A7 7 0 1 0 4 15.3" />
-      <Path d={kind === 'check' ? 'M9 15l2 2 4-4' : 'M3 3l18 18'} />
-    </Svg>
-  );
 }
 
 /** S1: the Backup section of Settings. Every state comes from `backupCardCopy`. */
@@ -107,7 +96,13 @@ export function BackupSection({ onOpen }: Props) {
       <View style={styles.card}>
         <View style={styles.head}>
           {icon === 'busy' ? <ActivityIndicator color={colors.textSecondary} /> : null}
-          {icon && icon !== 'busy' ? <CloudIcon kind={icon} /> : null}
+          {icon && icon !== 'busy' ? (
+            <Icon
+              name={icon === 'check' ? 'cloudCheck' : 'cloudOff'}
+              size={22}
+              color={icon === 'check' ? colors.success : colors.textSecondary}
+            />
+          ) : null}
           <View style={styles.headText}>
             <Text style={styles.title}>{copy.title}</Text>
             <Text style={styles.body}>{copy.body}</Text>
