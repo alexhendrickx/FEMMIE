@@ -27,7 +27,7 @@ export type BackupStep =
   | { kind: 'restored'; days: number };
 
 /**
- * Where a finished flow goes: a new code to save, a code to type, or the success view.
+ * Where a finished flow goes: a code to type (or S8 when no code exists), or the success view.
  * `null` leaves the flow. That happens when the first sync did not finish (`status` is not
  * idle) or backup is off again: "0 days restored" would then be a guess, so the Settings
  * card, which reads the same store, tells what happened.
@@ -36,8 +36,9 @@ export function stepAfterFlow(
   result: BackupFlowResult,
   after: { status: BackupStatus; enabled: boolean },
 ): BackupStep | null {
-  if (result.kind === 'needsRecoveryCode') return { kind: 'recoveryEntry' };
-  if (result.recoveryCode) return { kind: 'recoveryCode', code: result.recoveryCode };
+  if (result.kind === 'needsRecoveryCode') {
+    return result.hasRecoveryCode ? { kind: 'recoveryEntry' } : { kind: 'cantUnlock' };
+  }
   if (after.status !== 'idle' || !after.enabled) return null;
   return { kind: 'restored', days: result.restored ?? 0 };
 }

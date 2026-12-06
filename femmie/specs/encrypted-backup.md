@@ -430,16 +430,19 @@ Gate
 6. Check Project Settings → API → "Max rows" is 500 or more.
 7. Approve mockups of S1 to S8 before the screens are built.
 
-## Open questions
-1. **Separate backup key.** The decision said the KEK wraps the DEK. This spec wraps a dedicated backup key and leaves the device key alone, for the reason under "Keys and derivation". The alternative keeps one key and needs a two-slot Keychain swap that re-encrypts local blobs and must survive a kill halfway. Confirm, or ask for the one-key version.
-2. **Confirm email on or off?** Off: no email needed to start, but a mistyped address makes password reset impossible, and sign-up reveals whether an address has an account. On: both fixed, but SMTP must work first. The code handles both.
-3. **Row ids and dates.** The spec hides the day from the server (opaque id, date inside the ciphertext, `date` column left null). The server still sees upload times. Simpler alternative: keep the plaintext `date` column and say so on the Privacy screen.
-4. **Delete-day UI.** Tombstones exist in the data layer only. Should this slice add a "Delete this day" action, and where?
-5. **Phone-only wipe during an outage.** Today a signed-in user cannot erase her phone while the server is unreachable. Add "Delete from this phone only" to that dialog?
-6. **Other app's rows.** May account deletion also delete the user's rows in `activities` and `sessions`? This spec says no and keeps the login.
-7. **Restore link in onboarding.** A "Restore from backup" link on the first onboarding screen would let a returning user skip the two questions. Onboarding would still need no account.
-8. **Resend needs a domain.** Is there one to verify?
-9. **Sign in with Apple code.** Remove `signInWithApple`, `loginWithApple` and `expo-apple-authentication`, or keep them for later?
+## Open questions (resolved 2026-12-04)
+All nine were answered in one decision round. Details and reasons are in `docs/DECISIONS.md`.
+1. **Separate backup key:** confirmed as built (D-001).
+2. **Confirm email:** off. Email features wait until before public launch (D-005).
+3. **Row ids and dates:** the server keeps not seeing the day (D-002).
+4. **Delete-day UI:** later, as its own small task (D-010).
+5. **Phone-only wipe during an outage:** build it (D-008).
+6. **Other app's rows:** keep them and the shared login (D-003).
+7. **Restore link in onboarding:** build it (D-007).
+8. **Resend domain:** none for now, part of the launch gate (D-005).
+9. **Sign in with Apple code:** remove it (D-009).
+
+Also decided in that round: S4 is no longer a forced step in the turn-on flow (D-006), and the screens are approved through the build 10 device test (D-011).
 
 ## Implementation plan
 Complexity: hard (key handling, auth, sync, schema, about 40 files). Risk: standard. Three phases; each ends with `tsc` and jest green. Phase A alone reaches the device gate.

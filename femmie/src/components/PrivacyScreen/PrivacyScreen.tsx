@@ -8,7 +8,7 @@ import {
   View,
 } from 'react-native';
 import { WipeConfirmSheet } from './WipeConfirmSheet';
-import { AccountDeletionError, deleteAccountAndData } from '../../services/accountDeletion';
+import { AccountDeletionError, deleteAccountAndData, deleteFromPhoneOnly } from '../../services/accountDeletion';
 import { isEncryptionReady } from '../../services/encryption';
 import { useBackupStore } from '../../store/backupStore';
 import { useAuth } from '../../context/AuthContext';
@@ -37,6 +37,25 @@ export function PrivacyScreen() {
   const [wipeSheetOpen, setWipeSheetOpen] = useState(false);
   const [wiping, setWiping] = useState(false);
 
+  // A device step failed after the data was meant to go: say what is left and how to remove it.
+  const alertPartialWipe = (accountGone: boolean) =>
+    Alert.alert(
+      accountGone ? BACKUP_DIALOGS.partialWipeAccountTitle : BACKUP_DIALOGS.partialWipeTitle,
+      accountGone ? BACKUP_DIALOGS.partialWipeAccountBody : BACKUP_DIALOGS.partialWipeBody,
+    );
+
+  // D-008: the server can't be reached, but erasing this phone must always be possible.
+  const wipePhoneOnly = useCallback(async () => {
+    setWiping(true);
+    try {
+      await deleteFromPhoneOnly();
+    } catch {
+      alertPartialWipe(false);
+    } finally {
+      setWiping(false);
+    }
+  }, []);
+
   const handleWipeConfirm = useCallback(async () => {
     setWipeSheetOpen(false);
     setWiping(true);
@@ -48,17 +67,18 @@ export function PrivacyScreen() {
       }
     } catch (e) {
       if (e instanceof AccountDeletionError) {
-        Alert.alert(BACKUP_DIALOGS.deleteUnreachableTitle, BACKUP_DIALOGS.deleteUnreachableBody);
+        Alert.alert(BACKUP_DIALOGS.deleteUnreachableTitle, BACKUP_DIALOGS.deleteUnreachableBody, [
+          { text: BACKUP_DIALOGS.tryAgain, onPress: () => void handleWipeConfirm() },
+          { text: BACKUP_DIALOGS.deletePhoneOnly, style: 'destructive', onPress: () => void wipePhoneOnly() },
+          { text: BACKUP_DIALOGS.cancel, style: 'cancel' },
+        ]);
       } else {
-        Alert.alert(
-          signedIn ? 'Account deleted' : 'Not everything was deleted',
-          `${signedIn ? 'Your account is gone, but some' : 'Some'} data on this phone couldn't be removed. Delete the Femmie app to remove it.`,
-        );
+        alertPartialWipe(signedIn);
       }
     } finally {
       setWiping(false);
     }
-  }, [session]);
+  }, [session, wipePhoneOnly]);
 
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>

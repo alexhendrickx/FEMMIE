@@ -4,6 +4,8 @@ import { colors } from '../../theme/colors';
 
 interface Props {
   onNext: () => void;
+  /** D-007: a reinstall or a new phone brings its logs back instead of answering questions. */
+  onRestore: () => void;
 }
 
 const PROMISES = [
@@ -12,7 +14,7 @@ const PROMISES = [
   { icon: '🗑️', text: 'You can delete your data, on your phone and in your backup.' },
 ];
 
-export function Step1Privacy({ onNext }: Props) {
+export function Step1Privacy({ onNext, onRestore }: Props) {
   return (
     <View style={styles.container}>
       <View style={styles.top}>
@@ -30,14 +32,24 @@ export function Step1Privacy({ onNext }: Props) {
         ))}
       </View>
 
-      <TouchableOpacity
-        style={styles.btn}
-        onPress={onNext}
-        accessibilityRole="button"
-        accessibilityLabel="Continue"
-      >
-        <Text style={styles.btnText}>Sounds good →</Text>
-      </TouchableOpacity>
+      <View>
+        <TouchableOpacity
+          style={styles.btn}
+          onPress={onNext}
+          accessibilityRole="button"
+          accessibilityLabel="Continue"
+        >
+          <Text style={styles.btnText}>Sounds good →</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.restore}
+          onPress={onRestore}
+          accessibilityRole="button"
+          accessibilityLabel="Restore from backup"
+        >
+          <Text style={styles.restoreText}>Restore from backup</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
@@ -100,5 +112,15 @@ const styles = StyleSheet.create({
     color: colors.textLight,
     fontSize: 16,
     fontWeight: '700',
+  },
+  restore: {
+    alignItems: 'center',
+    paddingVertical: 14,
+    marginTop: 4,
+  },
+  restoreText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: colors.textSecondary,
   },
 });

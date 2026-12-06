@@ -163,7 +163,22 @@ describe('copy claims', () => {
     expect(status.ENABLE_COPY.notice).toContain('unlocks the backup on a phone that is still signed in');
     expect(status.ENABLE_COPY.notice).toContain("can't be opened without your password");
     expect(status.ENABLE_COPY.notice).toContain("start a new backup from that phone's logs");
+    // D-006: the code is optional and made from Settings, not on the next screen.
+    expect(status.ENABLE_COPY.notice).toContain('create one in Settings');
+    expect(status.ENABLE_COPY.notice).not.toContain('next screen');
+    expect(status.RECOVERY_ENTRY_COPY.body).not.toContain('when you turned on backup');
     expect(status.RECOVERY_CODE_COPY.body).toContain('on a phone that is still signed in');
     expect(status.CANNOT_UNLOCK_COPY.body).toContain('your old password');
+  });
+});
+
+describe('D-005 / D-008 copy', () => {
+  it('has no copy for email features that are not built', () => {
+    expect(status.BACKUP_ROWS).not.toHaveProperty('changePassword');
+    expect(status.SIGN_IN_COPY).not.toHaveProperty('forgot');
+  });
+  it('the unreachable-delete dialog offers a phone-only wipe and says the backup stays', () => {
+    expect(status.BACKUP_DIALOGS.deletePhoneOnly).toBe('Delete from this phone only');
+    expect(status.BACKUP_DIALOGS.deleteUnreachableBody).toContain('stays on our server');
   });
 });

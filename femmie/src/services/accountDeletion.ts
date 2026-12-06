@@ -3,7 +3,8 @@
  *
  * Order matters. The server goes first, and nothing local is touched unless the
  * server confirms, so a failed request never leaves ciphertext behind while the
- * app claims it is gone. The user can simply try again.
+ * app claims it is gone. The user can simply try again, or wipe only this phone
+ * (`deleteFromPhoneOnly`, D-008).
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
@@ -33,10 +34,19 @@ export class LocalWipeError extends Error {
 
 /**
  * `deleted`: the backup and the login are gone. `login_kept`: the backup is gone, but the
- * sign-in is shared with another app, so that login still exists. `local_only`: no server
- * account was involved; only this phone was wiped.
+ * sign-in is shared with another app, so that login still exists. `local_only`: only this
+ * phone was wiped (no account, or the user chose to keep the server backup).
  */
 export type DeletionResult = 'deleted' | 'login_kept' | 'local_only';
+
+/** A backup run in flight could merge server rows back in after the wipe, or push rows
+ * after the account is gone. Switch it off and wait until it has really stopped. */
+async function stopBackup(): Promise<boolean> {
+  const wasEnabled = useBackupStore.getState().enabled;
+  useBackupStore.getState().patch({ enabled: false });
+  await whenSyncIdle();
+  return wasEnabled;
+}
 
 /**
  * @param signedIn whether there is a server account to delete. Without one,
@@ -48,12 +58,7 @@ export type DeletionResult = 'deleted' | 'login_kept' | 'local_only';
  */
 export async function deleteAccountAndData(signedIn: boolean): Promise<DeletionResult> {
   let result: DeletionResult = 'local_only';
-
-  // A backup run in flight could merge server rows back in after the wipe, or push rows
-  // after the account is gone. Switch it off and wait until it has really stopped.
-  const wasEnabled = useBackupStore.getState().enabled;
-  useBackupStore.getState().patch({ enabled: false });
-  await whenSyncIdle();
+  const wasEnabled = await stopBackup();
 
   if (signedIn) {
     // Deletes the caller's logs and key_material, then the login unless another app
@@ -75,8 +80,26 @@ export async function deleteAccountAndData(signedIn: boolean): Promise<DeletionR
     result = data === 'login_kept' ? 'login_kept' : 'deleted';
   }
 
-  // Past this point the account no longer exists, so every step runs even if
-  // an earlier one fails.
+  await wipeDevice(signedIn, result);
+  return result;
+}
+
+/**
+ * D-008: the server is unreachable, but the user wants this phone clean now. Wipes every
+ * log, setting and key here and drops the local session. The encrypted backup stays on
+ * the server until the user signs in again and deletes it. Never calls the server.
+ * @throws LocalWipeError when a device step failed (every other step still ran).
+ */
+export async function deleteFromPhoneOnly(): Promise<void> {
+  await stopBackup();
+  await wipeDevice(true, 'local_only');
+}
+
+/**
+ * Past this point the data must go, so every step runs even if an earlier one fails.
+ * @param signOut drop the local session tokens too.
+ */
+async function wipeDevice(signOut: boolean, result: DeletionResult): Promise<void> {
   let failed = false;
   const step = async (run: () => Promise<unknown>): Promise<void> => {
     try {
@@ -108,8 +131,8 @@ export async function deleteAccountAndData(signedIn: boolean): Promise<DeletionR
   // Also removes the backup key from the Keychain (see encryption.wipeLocal).
   await step(wipeLocal);
 
-  if (signedIn) {
-    // The server session died with the account; this drops the local tokens.
+  if (signOut) {
+    // Local only: drops this phone's tokens without a network call.
     await step(async () => {
       const { error } = await supabase.auth.signOut({ scope: 'local' });
       if (error) throw error;
@@ -117,5 +140,4 @@ export async function deleteAccountAndData(signedIn: boolean): Promise<DeletionR
   }
 
   if (failed) throw new LocalWipeError(result);
-  return result;
 }
