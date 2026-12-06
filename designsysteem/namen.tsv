@@ -42,9 +42,9 @@ SettingsScreen	components/You/SettingsScreen.tsx	1
 YouSheet	components/You/YouSheet.tsx	2
 Button	components/common/Button.tsx	15
 LinkButton	components/common/Button.tsx	6
-Icon	components/common/Icon.tsx	12
+Card	components/common/Card.tsx	5
+Icon	components/common/Icon.tsx	13
 OptionCard	components/common/OptionCard.tsx	1
 SectionLabel	components/common/SectionLabel.tsx	3
-SettingsLinkRow	components/common/SettingsLinkRow.tsx	1
-SettingsToggleRow	components/common/SettingsToggleRow.tsx	1
+SettingsRow	components/common/SettingsRow.tsx	3
 Stepper	components/common/Stepper.tsx	2

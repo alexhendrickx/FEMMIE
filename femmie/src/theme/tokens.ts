@@ -49,6 +49,12 @@ export const fontSize = {
   question: 30,
 } as const;
 
+/** Icon tile in a list row, in points. */
+export const TILE_SIZE = 29;
+
+/** Left inset of a hairline between grouped rows: after the row padding, the tile and its gap. */
+export const GROUPED_ROW_INSET = spacing.lg + TILE_SIZE + spacing.md;
+
 /** Smallest comfortable tap target, in points (Apple HIG, Material uses 48dp). */
 export const MIN_TAP_TARGET = 44;
 

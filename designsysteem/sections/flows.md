@@ -85,7 +85,7 @@ The range spec (`feat/range-prediction`, D-031) rewrites this component and `Cyc
 
 **TodayOutlookCard states:** hidden (muted); placeholder "Once you have logged a few cycles, this shows what your own history tends to look like around this point." or "No clear pattern for this point in your cycle yet."; ready (observations and suggestion).
 
-**Blocks:** `Button`, `Icon`. Hand-built: avatar, ring, prediction text, outlook card (a cousin of `sectionCard`, plan step 2), the floating bar.
+**Blocks:** `Button`, `Icon`. Hand-built: avatar, ring, prediction text, outlook card (a cousin of `Card`, moves onto it in PR 6), the floating bar.
 
 **Entry:** after onboarding or app start. **Exit:** avatar (You sheet), ring (Calendar), button or reminder tap (DailyFlow).
 
@@ -174,17 +174,17 @@ On a likely period day insert "Period flow today?" before step 2 (tap `Medium`).
 
 `components/You/YouSheet.tsx`, a `pageSheet` modal with an internal view state: `list`, `health`, `privacy`, `settings`, `backup`. Header: "‹ Back" (not on the list), the view title, "×" (label "Close"). Back and Close are disabled while a Backup call runs. Back from `backup` goes to `settings`, from the rest to the list.
 
-**You list:** three white rows, each an `Icon` (heart, lock, gear), label and a chevron `Icon`: Health, Privacy, Settings (labels "Health", "Privacy", "Settings"). Hand-built; the handbook notes these are a different list style from `SettingsLinkRow`.
+**You list:** one inset grouped `Card` of three `SettingsRow` links, each a coloured icon tile (heart on `tileRed`, lock on `tileBlue`, gear on `tileGrey`), the label and a chevron: Health, Privacy, Settings (labels "Health", "Privacy", "Settings"). The sheet ground stays `background`; the rows are white with hairlines inset after the tile.
 
 ### 6.1 Settings (`components/You/SettingsScreen.tsx`)
-Scrolling page of sections, each a `SectionLabel` (regular) over one or more cards:
+Scrolling page of sections, each a `SectionLabel` (regular) over a grouped `Card`:
 | Section | Content | Block |
 |---|---|---|
 | Backup | `BackupSection` card (section 8, S1) | hand-built card with `Button` |
-| Privacy | "App lock", hint "Ask for Face ID when you open Femmie" (method varies), switch | `SettingsToggleRow` |
-| Notifications | "Daily reminder", "A gentle nudge at 21:30 each evening", switch | `SettingsToggleRow` |
-| Home | "Mute phase content", "Hides the Today's outlook card and its cycle-phase notes", switch | `SettingsToggleRow` |
-| Your data | "Export my data", "Save a copy of your logs" | `SettingsLinkRow` |
+| Privacy | "App lock", hint "Ask for Face ID when you open Femmie" (method varies), switch, lock icon on `tileBlue` | `SettingsRow` |
+| Notifications | "Daily reminder", "A gentle nudge at 21:30 each evening", switch, moon icon on `tileIndigo` | `SettingsRow` |
+| Home | "Mute phase content", "Hides the Today's outlook card and its cycle-phase notes", switch, no-entry icon on `tileOrange` | `SettingsRow` |
+| Your data | "Export my data", "Save a copy of your logs", chart icon on `tileGreen`, chevron | `SettingsRow` |
 
 - **App lock:** both on and off first run the OS prompt (Face ID, Touch ID or passcode); cancel leaves the switch where it was. The switch is disabled until the lock info loads, and when the device has no passcode and the lock is off (the hint then says why).
 - **Daily reminder:** on asks for notification permission and schedules a daily 21:30 notification "How was your day?" / "Take a moment to log how you felt today."; off cancels it. A denied permission leaves the switch on without a schedule.
@@ -198,7 +198,7 @@ Scrolling page of sections, each a `SectionLabel` (regular) over one or more car
 ### 6.3 Privacy (`components/PrivacyScreen/PrivacyScreen.tsx`)
 Scrolling page: title "Your privacy" and an intro; sections "What Femmie stores" (info rows with an `Icon`), "Where it lives" (info rows and a pill with a lock `Icon` and "Encryption active", or a warning `Icon` and "Encryption key not loaded"), "What our server sees" (lines depend on backup state), "Legal access to your data", "Delete your data". All text comes from `lib/privacyCopy.ts`, per backup state (`none`, `on`, `paused`).
 - **Delete:** `Button` variant danger "Delete all my data" (shows "Deleting…" while running) opens `WipeConfirmSheet`: a bottom sheet "Delete everything?", body from `wipeSheetBody` (three variants: signed in, signed out with a known backup, none), a red "Delete everything" and "Cancel". Failure paths are native alerts: "Nothing was deleted" (Try again, "Delete from this phone only" destructive, Cancel), "Not everything was deleted", "Account deleted", "Your data is deleted" (login kept, shared with another app).
-- **Blocks:** `SectionLabel`, `sectionCard` (a local copy), `WipeConfirmSheet`. `Button` (delete). Hand-built: info rows, pill.
+- **Blocks:** `SectionLabel`, `Card`, `WipeConfirmSheet`. `Button` (delete). Hand-built: info rows, pill.
 
 ### 6.4 Health (`components/HealthIntegration/HealthIntegrationScreen.tsx`)
 Title "Health & Fitness" with a platform badge ("Apple Health" or "Health Connect") and, once access is granted, a "Sync now" `Button` (compact, spinner while syncing). Under it a banner by permission state:
@@ -209,7 +209,7 @@ Title "Health & Fitness" with a platform badge ("Apple Health" or "Health Connec
 | unavailable | "<platform> not available" and the reason, no button |
 | granted | no banner |
 Then sections "Reading from <platform>" and "Writing to <platform>", each a list of `DataTypeRow` (`Icon`, label, read or write tag, last sync, OS switch to pause), and "Sync activity" (audit log, "Clear" action). The audit log stores status only, never values.
-**Blocks:** `SectionLabel`, `sectionCard`, `Button`. Hand-built: header, banner, `DataTypeRow`.
+**Blocks:** `SectionLabel`, `Card` (rows), `Button`. Hand-built: header, banner, `DataTypeRow`.
 
 ### Flow table: You and Settings
 
@@ -326,14 +326,13 @@ Backup calls hit the real Supabase project. Run these against the test backend (
 | `OptionCard` | DailyFlow (cards and chips) |
 | `Icon` | Onboarding 1, Today avatar, Agenda chips, You list, Privacy, Health, Backup S1, DailyFlow (every answer icon) |
 | `SectionLabel` | Settings, Privacy, Health |
-| `SettingsToggleRow` | Settings (App lock, Daily reminder, Mute phase content) |
-| `SettingsLinkRow` | Settings (Export my data) |
+| `SettingsRow` | Settings (App lock, Daily reminder, Mute phase content, Export my data), the You list |
 | `LockScreen` | AppLockGate (lock and shield) |
 | `Button` (secondary, danger, busy), `LinkButton` | Backup S2 to S8, Export (CSV, Cancel), Onboarding 1 and 2 (Restore from backup, Skip for now), Health (Sync now, Grant access), Privacy (Delete all my data) |
 | `Field`, `ReadOnlyField`, `ConsentRow`, `Notice`, `ErrorLine`, `InfoCard`, `BackLink` | Backup S2 to S8, Export |
-| `sectionCard` | Privacy, Health |
+| `Card` | Privacy (plain), Health (rows), Settings and the You list (grouped) |
 | `WipeConfirmSheet` | Privacy |
-| none yet (hand-built) | Today ring and outlook card, Agenda, You list, Health rows, Backup S1 card |
+| none yet (hand-built) | Today ring and outlook card, Agenda, Health rows, Backup S1 card |
 
 ## Mismatches found while reading the code
 

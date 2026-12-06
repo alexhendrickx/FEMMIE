@@ -14,6 +14,7 @@ import { requestPermissions, syncReadType, platformLabel } from '../../health/he
 import { useHealthStore } from '../../store/healthStore';
 import { colors } from '../../theme/colors';
 import { Button } from '../common/Button';
+import { Card } from '../common/Card';
 import { SectionLabel } from '../common/SectionLabel';
 
 export function HealthIntegrationScreen() {
@@ -190,7 +191,7 @@ function Section({ title, children, action }: SectionProps) {
           </TouchableOpacity>
         )}
       </View>
-      <View style={styles.sectionCard}>{children}</View>
+      <Card rows>{children}</Card>
     </View>
   );
 }
@@ -269,15 +270,5 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
     color: colors.fertile,
-  },
-  sectionCard: {
-    backgroundColor: colors.surface,
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    shadowColor: colors.shadow,
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
   },
 });

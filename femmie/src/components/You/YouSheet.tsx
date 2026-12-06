@@ -14,7 +14,8 @@ import { BackupFlow } from '../Backup';
 import { SettingsScreen } from './SettingsScreen';
 import type { BackupStep } from '../../lib/backupFlow';
 import { colors } from '../../theme/colors';
-import { Icon } from '../common/Icon';
+import { Card } from '../common/Card';
+import { SettingsRow, type TileColor } from '../common/SettingsRow';
 import type { IconName } from '../../types/icons';
 
 type YouView = 'list' | 'health' | 'privacy' | 'settings' | 'backup';
@@ -24,10 +25,10 @@ interface YouSheetProps {
   onClose: () => void;
 }
 
-const ROW_DEFS: { id: Exclude<YouView, 'list'>; icon: IconName; label: string }[] = [
-  { id: 'health', icon: 'heart', label: 'Health' },
-  { id: 'privacy', icon: 'lock', label: 'Privacy' },
-  { id: 'settings', icon: 'gear', label: 'Settings' },
+const ROW_DEFS: { id: Exclude<YouView, 'list'>; icon: IconName; tile: TileColor; label: string }[] = [
+  { id: 'health', icon: 'heart', tile: 'tileRed', label: 'Health' },
+  { id: 'privacy', icon: 'lock', tile: 'tileBlue', label: 'Privacy' },
+  { id: 'settings', icon: 'gear', tile: 'tileGrey', label: 'Settings' },
 ];
 
 const TITLES: Record<YouView, string> = {
@@ -112,20 +113,18 @@ export function YouSheet({ visible, onClose }: YouSheetProps) {
         </View>
 
         {view === 'list' && (
-          <ScrollView style={styles.list}>
-            {ROW_DEFS.map((row) => (
-              <TouchableOpacity
-                key={row.id}
-                style={styles.row}
-                onPress={() => setView(row.id)}
-                accessibilityRole="button"
-                accessibilityLabel={row.label}
-              >
-                <Icon name={row.icon} size={22} color={colors.textSecondary} />
-                <Text style={styles.rowLabel}>{row.label}</Text>
-                <Icon name="chevron" size={18} color={colors.textMuted} />
-              </TouchableOpacity>
-            ))}
+          <ScrollView style={styles.list} contentContainerStyle={styles.listContent}>
+            <Card variant="grouped">
+              {ROW_DEFS.map((row) => (
+                <SettingsRow
+                  key={row.id}
+                  icon={row.icon}
+                  tile={row.tile}
+                  label={row.label}
+                  onPress={() => setView(row.id)}
+                />
+              ))}
+            </Card>
           </ScrollView>
         )}
 
@@ -156,14 +155,5 @@ const styles = StyleSheet.create({
   headerAction: { fontSize: 16, fontWeight: '600', color: colors.periodConfirmed },
   headerTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
   list: { flex: 1 },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  rowLabel: { flex: 1, fontSize: 16, color: colors.text },
+  listContent: { padding: 20 },
 });

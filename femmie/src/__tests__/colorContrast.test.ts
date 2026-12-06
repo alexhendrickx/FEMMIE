@@ -39,3 +39,10 @@ describe('call-to-action contrast', () => {
     expect(contrast(colors.textLight, colors.periodConfirmed)).toBeLessThan(4.5);
   });
 });
+
+describe('icon tile contrast', () => {
+  const tiles = ['tileRed', 'tileBlue', 'tileGrey', 'tileIndigo', 'tileGreen', 'tileOrange'] as const;
+  it.each(tiles)('white glyph on %s passes 3:1 (graphics)', (name) => {
+    expect(contrast(colors.textLight, colors[name])).toBeGreaterThanOrEqual(3);
+  });
+});

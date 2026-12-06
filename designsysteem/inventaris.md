@@ -9,7 +9,7 @@ What the screens use today. Counted on 2026-12-06. File counts are from `origin/
 - **Spacing:** about 180 literal values; 4, 6, 8, 10, 12, 14, 16, 20, 24 and 28 all occur.
 - **Duplicates, worst first:**
   1. Buttons: `PrimaryButton` and the Backup `Button` did one job (merged into `Button` in `common/`, redesign PR 2); the hand-built `*Btn` styles (the "hand-built buttons" ratchet) went from 12 to 5.
-  2. Cards: `sectionCard` twice, plus `InfoCard`, the consent card and `insightCard`.
+  2. Cards: `sectionCard` twice (merged into `Card` in `common/`, redesign PR 5), plus `InfoCard`, the consent card and `insightCard` (still open).
   3. Sheets and modals: 4 `Modal` users, each with its own overlay and handle.
   4. Back links: three, with three styles.
 - **Dead components:** none found. Every exported component is used by at least one other file.

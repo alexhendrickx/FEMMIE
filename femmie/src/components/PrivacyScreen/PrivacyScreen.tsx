@@ -20,6 +20,7 @@ import {
 } from '../../lib/privacyCopy';
 import { colors } from '../../theme/colors';
 import { Button } from '../common/Button';
+import { Card } from '../common/Card';
 import { SectionLabel } from '../common/SectionLabel';
 import { Icon } from '../common/Icon';
 import type { IconName } from '../../types/icons';
@@ -153,7 +154,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   return (
     <View style={styles.section}>
       <SectionLabel style={styles.sectionTitle}>{title}</SectionLabel>
-      <View style={styles.sectionCard}>{children}</View>
+      <Card>{children}</Card>
     </View>
   );
 }
@@ -200,17 +201,6 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     marginBottom: 8,
-  },
-  sectionCard: {
-    backgroundColor: colors.surface,
-    borderRadius: 14,
-    padding: 16,
-    shadowColor: colors.shadow,
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
-    gap: 14,
   },
   infoRow: {
     flexDirection: 'row',
