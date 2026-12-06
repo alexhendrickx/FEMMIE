@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors } from '../../theme/colors';
-import { fontSize, MIN_TAP_TARGET, radius } from '../../theme/tokens';
+import { fontSize, MIN_TAP_TARGET, radius, spacing } from '../../theme/tokens';
 
 interface Props {
   label: string;
@@ -39,12 +39,12 @@ const styles = StyleSheet.create({
     minHeight: MIN_TAP_TARGET,
     backgroundColor: colors.surface,
     borderRadius: radius.button,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
     borderWidth: 1,
     borderColor: colors.border,
   },
-  textWrap: { flex: 1, paddingRight: 12, gap: 2 },
+  textWrap: { flex: 1, paddingRight: spacing.md, gap: 2 },
   label: { fontSize: fontSize.body, color: colors.text },
   hint: { fontSize: fontSize.small, color: colors.textSecondary },
   chevron: { fontSize: fontSize.title, color: colors.textMuted },

@@ -97,7 +97,8 @@ describe('localTodayISO', () => {
       expect(localTodayISO(new Date('2026-12-05T23:30:00Z'))).toBe('2026-12-06');
       expect(localTodayISO(new Date('2026-12-06T22:59:00Z'))).toBe('2026-12-06');
     } finally {
-      process.env.TZ = realTZ;
+      if (realTZ === undefined) delete process.env.TZ;
+    else process.env.TZ = realTZ;
     }
   });
 });

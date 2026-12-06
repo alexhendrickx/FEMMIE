@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Modal, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors } from '../../theme/colors';
-import { fontSize, spacing } from '../../theme/tokens';
+import { fontSize, MIN_TAP_TARGET, spacing } from '../../theme/tokens';
 import { hasExportableData, type ExportKind } from '../../lib/exportData';
 import { useLogStore } from '../../store/logStore';
 import { exportData } from '../../services/dataExport';
@@ -96,12 +96,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.xl,
-    paddingVertical: 14,
+    paddingVertical: spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
     backgroundColor: colors.surface,
   },
-  headerSpacer: { width: 44, alignItems: 'flex-end' },
+  headerSpacer: { width: MIN_TAP_TARGET, alignItems: 'flex-end' },
   headerAction: { fontSize: fontSize.button, fontWeight: '600', color: colors.periodConfirmed },
   headerTitle: { fontSize: fontSize.button, fontWeight: '700', color: colors.text },
   content: { padding: spacing.xl, gap: spacing.lg },

@@ -204,7 +204,8 @@ describe('hasLoggedToday uses the local calendar day', () => {
     useLogStore.getState().clearAll();
   });
   afterEach(() => {
-    process.env.TZ = realTZ;
+    if (realTZ === undefined) delete process.env.TZ;
+    else process.env.TZ = realTZ;
     jest.useRealTimers();
   });
 

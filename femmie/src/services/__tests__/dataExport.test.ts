@@ -52,7 +52,9 @@ jest.mock('../secureStorage', () => ({
 
 import * as fs from 'fs';
 import * as path from 'path';
+import { Platform } from 'react-native';
 import { exportData } from '../dataExport';
+import { deleteExportLeftovers } from '../exportCleanup';
 import { useLogStore } from '../../store/logStore';
 import { useAppLockStore } from '../../store/appLockStore';
 
@@ -118,4 +120,26 @@ it('does not ask for the prompt when the lock is off', async () => {
 it('makes no network call and does not log', () => {
   const src = fs.readFileSync(path.resolve(__dirname, '../dataExport.ts'), 'utf8');
   expect(src).not.toMatch(/fetch\(|supabase|XMLHttpRequest|console\./);
+});
+
+describe('Android share sheet', () => {
+  const realOS = Platform.OS;
+  afterEach(() => {
+    Object.defineProperty(Platform, 'OS', { value: realOS });
+  });
+
+  it('keeps the file after sharing (the receiving app may still be reading it)', async () => {
+    Object.defineProperty(Platform, 'OS', { value: 'android' });
+    await exportData('json');
+    expect(mockFiles.size).toBe(1);
+  });
+
+  it('the next cleanup removes it', async () => {
+    Object.defineProperty(Platform, 'OS', { value: 'android' });
+    await exportData('json');
+    const { File } = require('expo-file-system');
+    mockCacheList = [...mockFiles.keys()].map((uri) => new File(uri.split('/').pop()));
+    deleteExportLeftovers();
+    expect(mockFiles.size).toBe(0);
+  });
 });
