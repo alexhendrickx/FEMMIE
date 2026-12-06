@@ -5,7 +5,7 @@ In order. The road to the first paying customer: `docs/ROAD-TO-REVENUE.md`. Deci
 ## 1. Now: test and merge what is built
 - [ ] Owner: install build 13 from TestFlight. Log something, close the app, reopen, the log is still there. Then the backup test (backup on, delete the app, reinstall, sign in, history is back) and the four checks in `femmie/specs/backup-finish.md` ("Owner test"). Don't test 10 or 11: they had the Hermes `Buffer` bug and saved nothing in Release. Note every screen that looks wrong (D-011)
 - [ ] Owner: merge PR #35 (`feat/backup-finish`) once build 13 passes
-- [ ] Owner: merge in this order (after each merge, the next PR's base must point at `main`; an agent moves it if GitHub does not): #35 backup finish, #39 Buffer fix, #40 local day, #36 gate 1 specs, #37 privacy claims, #38 range prediction, #41 handbook, #42 lock and export, #46 lock and export specs, #43 road to revenue, #44 legal check, #45 billing research, #47 doctor report spec, #48 Apple Health spec
+- [ ] Owner: merge in this order (after each merge, the next PR's base must point at `main`; an agent moves it if GitHub does not): #35 backup finish, #39 Buffer fix, #40 local day, #36 gate 1 specs, #37 privacy claims, #38 range prediction, #41 handbook, #42 lock and export, #46 lock and export specs, #43 road to revenue, #44 legal check, #45 billing research, #47 doctor report spec, #48 Apple Health spec, then the redesign: #49 screens and flows doc, #50 tokens and Button, #51 icons, #52 daily log
 - [ ] Build 14 from `main` after those merges: lock, export and range prediction included. Owner test: lock on, close, reopen, Face ID, Today; export JSON to Files; the range on Today
 
 ## 2. Gate 1: backup safe for strangers
