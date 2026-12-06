@@ -1,6 +1,6 @@
 # iOS redesign: the to-be
 
-Direction from the owner (2026-12-06): more iOS look, more intriguing and beautiful, industry standard, not more features. The step-by-step daily log (the DailyFlow stepper) stays. This spec restyles what exists. It builds nothing until the owner answers "Owner questions" at the end, and it logs no decision numbers yet.
+Direction from the owner (2026-12-06): more iOS look, more intriguing and beautiful, industry standard, not more features. The step-by-step daily log (the DailyFlow stepper) stays. This spec restyles what exists. The owner answered the questions at the end on 2026-12-06 (D-036 to D-039).
 
 The as-is of every screen and its flow table is `designsysteem/sections/flows.md` (published as the `flows.md` page of the Design System). Section numbers below ("flows 5") point there. Mockups: four artboards, Today (`Main.dc.html`), logging (`Log.dc.html`), Calendar and You, approved for discussion only. Mockup copy is a draft; the copy in the code and in `lib/*Copy.ts` wins unless this spec says otherwise.
 
@@ -186,7 +186,10 @@ One file per screen in `femmie/.maestro/`, using the flow tables in flows.md as 
 
 Screenshots in each flow are named by PR for the visual check. Dark mode and the large-text sizes are manual checks with `simctl ui` until PR 10.
 
-## Owner questions
+## Owner questions (answered 2026-12-06)
+
+Answers, logged as D-036 to D-039 in `docs/DECISIONS.md`: 1 a native iOS tab bar through `react-native-bottom-tabs` (Today, Calendar, You), a compatibility spike first (D-036); 2 A, `link` #B8475F fills buttons (D-038); 3 SF Symbols on iOS via `expo-symbols`, line SVG on Android (D-037); 4 A, only the look plus a light haptic via `expo-haptics` (D-039). The options below are kept for the record.
+
 
 1. **How is the tab bar built?**
    - A (recommended): Hand-built `TabBar` plus view state in `App.tsx`. No dependency, smallest change, you can see it working in one PR; no swipe-back and no collapsing large titles.
