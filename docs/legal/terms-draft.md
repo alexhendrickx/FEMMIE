@@ -1,7 +1,7 @@
 # Femmie Terms of Use (DRAFT, needs owner and ideally lawyer review)
 
 Status: draft for discussion. Not published. Not legal advice. Bracketed items need a decision or a fact.
-Prices come from decision D-018 (`docs/DECISIONS.md` on branch `docs/road-to-revenue`). Re-check the amounts in each App Store storefront before launch.
+Prices come from decisions D-027 and D-028 (`docs/DECISIONS.md` on branch `docs/road-to-revenue`). Re-check the amounts in each App Store storefront before launch.
 
 Effective date: [date]
 
@@ -29,16 +29,15 @@ You can delete your backup and account in the app at any time. See the privacy p
 
 Femmie is free to use. Femmie Plus is a paid plan. At launch it includes encrypted backup and restore. Free features stay free. We may add features to Plus later. We will not remove a feature you already pay for without notice.
 
-### Prices (D-018)
+### Prices (D-027, D-028)
 
 | Plan | Price | Notes |
 |------|-------|-------|
-| Monthly | US$1.99 per month | Renews every month |
-| Yearly | US$14.99 per year | 14-day free trial, then renews every year |
-| Lifetime | US$34.99, once | One payment, no renewal |
-| Founding Member lifetime | US$24.99, once | First 500 buyers only |
+| Monthly | EUR 3.99 per month | Renews every month |
+| Yearly | EUR 24.99 per year | 14-day free trial, then renews every year |
+| Lifetime (founding offer) | EUR 59.99, once | One payment, no renewal. First 200 buyers only, then no longer on sale |
 
-Prices in other currencies and taxes are set by Apple or Google for your country and shown at checkout. [Confirm the Founding Member cap wording and that "lifetime" means the life of the product, see 5.4.]
+Prices in other currencies and taxes are set by Apple or Google for your country and shown at checkout. If we raise prices later, you keep the price you subscribed at for as long as your subscription runs without a break.
 
 ### 5.1 Subscription terms (Apple guideline 3.1.2)
 
@@ -48,13 +47,13 @@ These terms apply to the monthly and yearly plans. They must also appear in the 
 - The subscription renews automatically. It renews for the same length and price unless you cancel at least 24 hours before the end of the current period.
 - Your account is charged for renewal within 24 hours before the end of the current period.
 - Manage or cancel in your device settings after purchase. On iPhone: Settings, your name, Subscriptions. On Android: Google Play, Payments and subscriptions, Subscriptions. Deleting the app does not cancel the subscription.
-- Free trial: the yearly plan starts with a 14-day free trial. If you do not cancel at least 24 hours before the trial ends, you are charged US$14.99 for the first year. A trial can be used once per Apple ID.
+- Free trial: the yearly plan starts with a 14-day free trial. If you do not cancel at least 24 hours before the trial ends, you are charged EUR 24.99 for the first year. A trial can be used once per Apple ID.
 - If you cancel, you keep Plus until the end of the paid period.
 - We cannot give refunds ourselves. Apple or Google handles refund requests under their own rules.
 
 ### 5.2 Lifetime plans
 
-A lifetime purchase is one payment. It does not renew. It lasts as long as we offer Femmie. [Decide the wording: lifetime of the product, or a stated minimum.]
+A lifetime purchase is one payment. It does not renew. It lasts as long as we offer Femmie. If we stop Femmie, we tell you at least 180 days before, and exporting your data stays free until the end. [Lawyer to confirm this wording under Belgian consumer law.]
 
 ### 5.3 Restore purchases
 
@@ -78,7 +77,7 @@ Femmie, its design and code belong to us or our licensors. You keep all rights t
 
 ## 8. Changes and ending
 
-We can change the app and these terms. For a material change we will tell you in the app before it applies. If you disagree, stop using Femmie and delete your account. We can end the service. If we do, we will give [90] days notice and tell you how to export or keep your data. [Export feature: not built yet, check before promising.]
+We can change the app and these terms. For a material change we will tell you in the app before it applies. If you disagree, stop using Femmie and delete your account. We can end the service. If we do, we will give at least 180 days' notice and tell you how to export your data. Export is free and stays free. [Export is built on `feat/lock-export`; confirm it is live before these terms go live.]
 
 ## 9. Liability
 
@@ -95,7 +94,7 @@ Belgian law applies, without removing the consumer protection of the country whe
 ## Open points for the owner
 
 1. Legal entity and address (the holding BV is planned; sign under the right name).
-2. "Lifetime" definition and what happens after the end of Plus (5.2, 5.4).
+2. Lawyer check of the lifetime wording (lifetime of the product, 180 days' notice, D-028) and of the price-lock line for existing subscribers (D-027).
 3. EU 14-day withdrawal right for digital purchases: Apple handles it in the store, but check the wording with a lawyer.
 4. Whether to add a consent line on the paywall for waiving the withdrawal right when you unlock digital content right away.
-5. Prices on the site still differ from D-018. Update the site before the terms go live.
+5. Prices on the site still differ from D-027/D-028. Update the site before the terms go live.
