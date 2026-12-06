@@ -18,8 +18,40 @@
 
 <!-- newest first -->
 
-D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015 from the follow-up round for `femmie/specs/backup-finish.md`; D-016 to D-031 from the road-to-revenue rounds on 2026-12-05; D-032 to D-035 from the spec round on 2026-12-06. It resolved the open
+D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015 from the follow-up round for `femmie/specs/backup-finish.md`; D-016 to D-031 from the road-to-revenue rounds on 2026-12-05; D-032 to D-035 from the spec round on 2026-12-06; D-036 to D-039 from the iOS redesign round (`femmie/specs/ios-redesign.md`, branch `docs/screen-flows`). It resolved the open
 questions in `femmie/specs/encrypted-backup.md` after PR #31 had already put the backup on `main`.
+
+### D-039 · Redesign scope: the look plus haptics, no new features · 2026-12-06
+- **Decision:** The redesign changes how the screens look, not what they do. A light haptic on tapping an answer comes with it (`expo-haptics`, approved). The daily log stays the step-by-step flow. Streak, extra symptoms, step skip, past-day edit and a cycle-length row stay out.
+- **Why:** The owner wants it beautiful, not more features; the stepper is liked.
+- **Options considered:** look plus haptics (chosen); plus the broken-promise fixes; everything from the mockup.
+- **Applies to:** every redesign PR
+- **Decided by:** owner
+- **Status:** Active
+
+### D-038 · Filled buttons use the darker pink `link` #B8475F · 2026-12-06
+- **Decision:** Call-to-action fills move from `periodConfirmed` #D95F78 to the existing `link` colour #B8475F, so white text passes 4.5:1. The period pink stays for the ring and calendar.
+- **Why:** White on #D95F78 is 3.6:1. #B8475F passes on white and on the grey ground; #C2415E fails as text on grey.
+- **Options considered:** #B8475F (chosen); #C2415E from the mockup; keep #D95F78.
+- **Applies to:** `theme/colors.ts`, button family, handbook colour rule
+- **Decided by:** owner
+- **Status:** Active
+
+### D-037 · Icons: SF Symbols on iOS, line icons on Android, no emoji · 2026-12-06
+- **Decision:** One icon block that draws SF Symbols on iOS (`expo-symbols`, approved) and a matching line SVG on Android. Emoji leave the UI.
+- **Why:** The most native iOS look; the handbook already says no emoji as icons.
+- **Options considered:** SF Symbols plus SVG (chosen); own SVG set everywhere; keep emoji.
+- **Applies to:** every screen that shows an emoji today (see `designsysteem/sections/flows.md`, Mismatches 3)
+- **Decided by:** owner
+- **Status:** Active
+
+### D-036 · A native iOS tab bar: Today, Calendar, You · 2026-12-06
+- **Decision:** The shell gets the system tab bar through `react-native-bottom-tabs` (approved; a compatibility spike on Expo 57 / RN 0.86 comes first). Tabs: Today, Calendar, You. Replaces the round avatar button and the Calendar and You sheets.
+- **Why:** The owner wants the iOS look; the real tab bar brings the system behaviour and the iOS 26 glass for free.
+- **Options considered:** native tab bar (chosen); hand-built tab bar; no tabs.
+- **Applies to:** `App.tsx` shell, handbook "Shell" rule (was "two tabs, Today and You", which the code never had)
+- **Decided by:** owner
+- **Status:** Active
 
 ### D-035 · Apple Health write: the details · 2026-12-06
 - **Decision:** On first opt-in Femmie writes the whole history. When the toggle goes off, the app asks "Remove them / Keep them" for the days it wrote. Spotting days are not written. Spec: `femmie/specs/health-write.md` (branch `docs/health-write-spec`).

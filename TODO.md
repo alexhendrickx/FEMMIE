@@ -24,7 +24,7 @@ In order. The road to the first paying customer: `docs/ROAD-TO-REVENUE.md`. Deci
 - [ ] Dutch and French copy (D-029): one strings file, then translations, owner reads them
 
 ## 3b. iOS redesign (owner, 2026-12-06: more iOS look, beautiful, no extra features)
-- [ ] Owner: answer the 4 questions in `femmie/specs/ios-redesign.md` (branch `docs/screen-flows`): tabs, button pink, icons, extras. Mockups: https://claude.ai/artifact/Xrbw2FMYKBjKAj3nzsMtGB; every screen as-is: `designsysteem/sections/flows.md`
+- [x] Owner answered the redesign questions (D-036 to D-039). Mockups: https://claude.ai/artifact/Xrbw2FMYKBjKAj3nzsMtGB; every screen as-is: `designsysteem/sections/flows.md`
 - [ ] Build in this order, one PR each, through the handbook: 1 tokens and contrast, 2 button family, 3 icon set, 4 daily log (stepper stays), 5 Card + SettingsRow + You, 6 Today, 7 Calendar, 8 shell (tabs, Sheet, back link), 9 ground and token adoption, 10 dark mode (own spec)
 - [ ] Fix the code mismatches from `flows.md`: ring label says "Open today's log" but opens the Calendar; a Calendar row ignores the tapped date; "update" wipes the day's earlier answers
 
