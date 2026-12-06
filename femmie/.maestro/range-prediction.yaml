@@ -1,0 +1,26 @@
+appId: com.femmie.app
+---
+# specs/range-prediction.md (D-031): with only an onboarding start date, Today shows a
+# window from the stated length (± 4) and never "Low confidence — keep logging".
+# No network call. The irregular note needs several logged cycles, which the UI can't
+# enter for past days; cycle.test.ts covers that path.
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 60000
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "When did your last period start?"
+    timeout: 10000
+# First day of the current month: always a valid, non-future start.
+- tapOn: "${new Date().toISOString().slice(0, 8) + '01'}"
+- tapOn: "Next →"
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "Based on the 28-day cycle you set"
+    timeout: 15000
+- assertVisible: "Next period ~ .*"
+- assertNotVisible: "Low confidence.*"
+- takeScreenshot: range-estimate
