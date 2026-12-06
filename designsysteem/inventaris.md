@@ -1,6 +1,6 @@
 # Inventaris
 
-What the screens use today. Counted on 2026-12-06 on `origin/main`, before the first building blocks (`PrimaryButton`, `SectionLabel`, `SettingsToggleRow`, `theme/tokens.ts`) were extracted; the component table below is from the current branch.
+What the screens use today. Counted on 2026-12-06. File counts are from `origin/main`, before the first building blocks (`PrimaryButton`, `SectionLabel`, `SettingsToggleRow`, `theme/tokens.ts`) were extracted; radii, font sizes, ratchets and the component table are from this branch.
 
 - 86 source files outside tests and theme; 25 define a `StyleSheet`; 23 import `theme/colors`.
 - **Colours:** all in `colors.ts`. Outside it: three status hexes in `AuditLog.tsx` and one badge tint in `PrivacyScreen.tsx`, held by the "hardcoded colours" ratchet. Shadows use `colors.shadow`.

@@ -114,6 +114,17 @@ describe('SettingsToggleRow', () => {
   });
 });
 
+describe('guard self-check', () => {
+  it('finds the component files', () => {
+    expect(FILES.length).toBeGreaterThan(20);
+    expect(FILES.some((f) => rel(f.rel) === 'components/common/PrimaryButton.tsx')).toBe(true);
+  });
+  it('would catch a hand-rolled button', () => {
+    const sample = "btn: { backgroundColor: colors.periodConfirmed, borderRadius: 16,\n    paddingVertical: 18 }";
+    expect(sample.match(/borderRadius:\s*16,\s*paddingVertical:\s*1[78]/g)).toHaveLength(1);
+  });
+});
+
 describe('one handbook', () => {
   // The handbook is designsysteem/ (cards, tokens, plan) plus the guide docs/BUILDING-BLOCKS.md.
   const repo = path.resolve(SRC, '..', '..');
@@ -135,16 +146,5 @@ describe('one handbook', () => {
   it('keeps no second copy of the tokens, cards or rules', () => {
     const copies = ['docs/design-system.json', 'designsysteem/sections/regels.md', 'femmie/src/__tests__/handBuiltButtons.test.ts'];
     expect(copies.filter((f) => fs.existsSync(path.join(repo, f)))).toEqual([]);
-  });
-});
-
-describe('guard self-check', () => {
-  it('finds the component files', () => {
-    expect(FILES.length).toBeGreaterThan(20);
-    expect(FILES.some((f) => rel(f.rel) === 'components/common/PrimaryButton.tsx')).toBe(true);
-  });
-  it('would catch a hand-rolled button', () => {
-    const sample = "btn: { backgroundColor: colors.periodConfirmed, borderRadius: 16,\n    paddingVertical: 18 }";
-    expect(sample.match(/borderRadius:\s*16,\s*paddingVertical:\s*1[78]/g)).toHaveLength(1);
   });
 });
