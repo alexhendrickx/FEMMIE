@@ -10,7 +10,7 @@ paths:
 - Never hardcode colours. Use `colors` from `femmie/src/theme/colors.ts`. Add a named colour if one is missing.
 - Spacing, radius and font sizes come from `femmie/src/theme/tokens.ts` in new code.
 - Buttons: `Button` from `components/common/Button.tsx` (variants primary, secondary, danger, link; `LinkButton` for text links). One primary per screen; pass `disabled` instead of hiding it. The primary fill is `actionFill` (D-038). Add no new `*Btn` style.
-- Section headings: `SectionLabel`. Boolean settings: `SettingsToggleRow`.
+- Section headings: `SectionLabel`. Settings rows (switch or link, with an icon tile): `SettingsRow` inside a grouped `Card`.
 - Confirmations use native `Alert.alert`. Use `style: 'destructive'` for deletes and sign-outs.
 - Prefer OS sheets (share, Face ID, date pickers) over custom ones. Where a custom sheet stays, `WipeConfirmSheet` is the reference (top radius 22, handle 36 x 4).
 - Every tap target is at least 44 pt. Icon-only buttons need an `accessibilityLabel`.
