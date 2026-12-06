@@ -20,8 +20,12 @@ appId: com.femmie.app
 - takeScreenshot: 01-today-after-onboarding
 - tapOn: "Start today"
 - tapOn: "Good"
+# A picked answer shows for 250 ms before the step moves on: wait for the next question.
+- assertVisible: "How's your energy?"
 - tapOn: "Good"
+- assertVisible: "How did you sleep?"
 - tapOn: "Good"
+- assertVisible: "Anything else?"
 - tapOn: "Cramps"
 - tapOn: "Next"
 - assertVisible: "Logged for today"

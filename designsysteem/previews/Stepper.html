@@ -1,4 +1,4 @@
-<!-- @dsCard group="Navigation" height=150 subtitle="with back, first step" -->
+<!-- @dsCard group="Navigation" height=300 subtitle="onboarding, daily log" -->
 <style>
 html,body{margin:0;background:var(--background);font-family:var(--font-sans,-apple-system,system-ui,sans-serif);color:var(--text);-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
@@ -15,8 +15,13 @@ button{font-family:inherit;cursor:pointer}
 .lbl{font-size:13px;font-weight:600;color:var(--textMuted)}
 .seg{display:flex;gap:6px}.seg span{flex:1;height:4px;border-radius:2px;background:var(--border)}.seg span.f{background:var(--periodConfirmed)}
 .state{width:340px}
+.logrow{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--background)}
+.logrow .back,.logrow .x{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border:0;background:transparent;color:var(--text)}
+.logrow .x{color:var(--textSecondary)}
+.logrow .seg{flex:1}.logrow .seg span{height:6px;border-radius:3px}.logrow .seg span.f{background:var(--actionFill)}
 </style>
 <div class="stage">
 <div class="state"><div class="cap">Step 3 of 4, with back</div><div class="stp"><div class="top"><button class="back" aria-label="Go back">‹</button><span class="lbl">Step 3 of 4</span><span class="back"></span></div><div class="seg"><span class="f"></span><span class="f"></span><span></span><span></span></div></div></div>
 <div class="state"><div class="cap">First step: no back chevron</div><div class="stp"><div class="top"><span class="back"></span><span class="lbl">Step 1 of 4</span><span class="back"></span></div><div class="seg"><span></span><span></span><span></span><span></span></div></div></div>
+<div class="state"><div class="cap">Daily log (variant log): back on every step, close, no label, the bar fills through this step. Step 2 of 5</div><div class="logrow"><button class="back" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="seg" role="progressbar" aria-label="Progress"><span class="f"></span><span class="f"></span><span></span><span></span><span></span></div><button class="x" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
 </div>

@@ -25,6 +25,7 @@ CycleRing	components/CycleRing/CycleRing.tsx	2
 CycleSummary	components/CycleRing/CycleSummary.tsx	1
 PredictionLine	components/CycleRing/PredictionLine.tsx	1
 DailyFlow	components/DailyFlow/DailyFlow.tsx	2
+LoggedCheck	components/DailyFlow/LoggedCheck.tsx	1
 AuditLog	components/HealthIntegration/AuditLog.tsx	1
 DataTypeRow	components/HealthIntegration/DataTypeRow.tsx	1
 HealthIntegrationScreen	components/HealthIntegration/HealthIntegrationScreen.tsx	1
@@ -41,8 +42,9 @@ SettingsScreen	components/You/SettingsScreen.tsx	1
 YouSheet	components/You/YouSheet.tsx	2
 Button	components/common/Button.tsx	15
 LinkButton	components/common/Button.tsx	6
-Icon	components/common/Icon.tsx	11
+Icon	components/common/Icon.tsx	12
+OptionCard	components/common/OptionCard.tsx	1
 SectionLabel	components/common/SectionLabel.tsx	3
 SettingsLinkRow	components/common/SettingsLinkRow.tsx	1
 SettingsToggleRow	components/common/SettingsToggleRow.tsx	1
-Stepper	components/common/Stepper.tsx	1
+Stepper	components/common/Stepper.tsx	2

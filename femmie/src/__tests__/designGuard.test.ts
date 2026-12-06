@@ -134,6 +134,35 @@ describe('SettingsLinkRow', () => {
   });
 });
 
+describe('Stepper', () => {
+  // A hand-built segmented progress bar: a style key such as `progressTrack` or `progressSeg`.
+  const HAND_ROLLED = /^\s+progress(?:Seg|Track|Bar)\w*: *\{/gm;
+  const ALLOWED: Record<string, number> = {};
+  it('is the only place that draws segmented progress', () => {
+    expectRatchet(offenders(HAND_ROLLED), ALLOWED);
+  });
+  it('is used by the daily log header and the onboarding header', () => {
+    const flow = FILES.find((f) => rel(f.rel) === 'components/DailyFlow/DailyFlow.tsx')!.source;
+    const onboarding = FILES.find((f) => rel(f.rel) === 'components/Onboarding/OnboardingScreen.tsx')!.source;
+    expect(flow).toMatch(/<Stepper\b[^>]*variant="log"/);
+    expect(onboarding).toMatch(/<Stepper\b/);
+  });
+});
+
+describe('OptionCard', () => {
+  // Hand-built answer cards and chips from before the daily log restyle.
+  const HAND_ROLLED = /^\s+(?:moodItem|bigPill|symptomChip)\w*: *\{/gm;
+  const ALLOWED: Record<string, number> = {};
+  it('is the only place that styles a daily-log answer', () => {
+    expectRatchet(offenders(HAND_ROLLED), ALLOWED);
+  });
+  it('is used for every answer of the daily log, cards and chips', () => {
+    const flow = FILES.find((f) => rel(f.rel) === 'components/DailyFlow/DailyFlow.tsx')!.source;
+    expect(flow).toMatch(/<OptionCard\b/);
+    expect(flow).toMatch(/variant="chip"/);
+  });
+});
+
 describe('LockScreen', () => {
   const lock = FILES.find((f) => rel(f.rel) === 'components/AppLock/LockScreen.tsx')!.source;
   it('reads no store, service or health data (it shows on a locked phone)', () => {
@@ -152,9 +181,7 @@ describe('Icon', () => {
   // Emoji are not icons (D-037): they differ per OS version, ignore the icon colour and do not scale.
   // A true emoji is Extended_Pictographic (the plain digits and ✓ ✕ are not).
   const EMOJI = /[\p{Extended_Pictographic}\uFE0F]/gu;
-  const ALLOWED: Record<string, number> = {
-    'components/DailyFlow/DailyFlow.tsx': 17, // mood, energy, sleep faces and the moon: PR 4 moves them to Icon
-  };
+  const ALLOWED: Record<string, number> = {};
   it('is the only way a component draws a symbol: no emoji in component source', () => {
     expectRatchet(offenders(EMOJI), ALLOWED);
   });

@@ -44,6 +44,6 @@ export const RADIUS_USAGE = {
   tile: 'Icon tiles in list rows.',
 }
 // Weights are not tokens in the code; these are the weights the screens use at each size.
-export const TYPE_WEIGHT = { caption: 700, small: 400, body: 400, button: 700, title: 700, heading: 700, row: 400, option: 600, largeTitle: 700 }
+export const TYPE_WEIGHT = { caption: 700, small: 400, body: 400, button: 700, title: 700, heading: 700, row: 400, option: 600, largeTitle: 700, question: 800 }
 export const TAP_TARGET_USAGE = 'Smallest tap target, in points.'
 export const FONT_STACK = '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif'
