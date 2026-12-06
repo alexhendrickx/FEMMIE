@@ -20,6 +20,7 @@ import {
   wipeSheetBody,
 } from '../../lib/privacyCopy';
 import { colors } from '../../theme/colors';
+import { SectionLabel } from '../common/SectionLabel';
 
 export function PrivacyScreen() {
   const { session } = useAuth();
@@ -150,7 +151,7 @@ export function PrivacyScreen() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View style={styles.section}>
-      <Text style={styles.sectionTitle}>{title}</Text>
+      <SectionLabel style={styles.sectionTitle}>{title}</SectionLabel>
       <View style={styles.sectionCard}>{children}</View>
     </View>
   );
@@ -195,18 +196,13 @@ const styles = StyleSheet.create({
     marginBottom: 28,
   },
   sectionTitle: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
     marginBottom: 8,
   },
   sectionCard: {
     backgroundColor: colors.surface,
     borderRadius: 14,
     padding: 16,
-    shadowColor: '#000',
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 4,

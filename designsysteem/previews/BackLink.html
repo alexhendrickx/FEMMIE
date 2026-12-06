@@ -1,0 +1,18 @@
+<!-- @dsCard group="Navigation" height=150 subtitle="default" -->
+<style>
+html,body{margin:0;background:var(--background);font-family:var(--font-sans,-apple-system,system-ui,sans-serif);color:var(--text);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+.stage{display:flex;flex-wrap:wrap;gap:24px;padding:20px;align-items:flex-start}
+.state{display:flex;flex-direction:column;gap:8px;width:300px}
+.cap{font-size:12px;line-height:16px;color:var(--textSecondary)}
+button{font-family:inherit;cursor:pointer}
+.sw{position:relative;flex:none;width:51px;height:31px;border-radius:16px;background:var(--switchTrackOff)}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16)}
+.sw.on::after{left:22px}
+.bl{display:flex;align-items:center;min-height:var(--tap-target-min);padding:0;border:0;background:transparent;font-size:15px;font-weight:600;color:var(--link)}
+.guide{align-self:flex-start;outline:1px dashed var(--fertileAccent);outline-offset:0}
+</style>
+<div class="stage">
+<div class="state"><div class="cap">Default</div><button class="bl">‹ Back</button></div>
+<div class="state"><div class="cap">Tap area: at least 44 pt tall (outline for this page only)</div><button class="bl guide">‹ Back</button></div>
+</div>
