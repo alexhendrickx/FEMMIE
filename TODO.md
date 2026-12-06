@@ -17,8 +17,8 @@ In order. The road to the first paying customer: `docs/ROAD-TO-REVENUE.md`. Deci
 - [ ] Before the first sale: Hourbolt moves out of `xftklvzkkbwwlbzbfysi` (`femmie/specs/own-supabase-project.md`, D-020; the Hourbolt side belongs to the Hourbolt session), then Femmie drops `activities`/`sessions` and the `login_kept` path
 
 ## 3. Product build order (D-029) and Gate 2: free-tier promises
-- [ ] Doctor report PDF made on the phone (D-029 step 3): spec (in progress, `docs/doctor-report-spec`) (rewrite F4-23, which assumed a server reading plaintext), mockup, handbook check, build. Describe, never diagnose
-- [ ] Write period days to Apple Health and Health Connect, as the permission text promises (D-026): spec (in progress, `docs/health-write-spec`) (opt-in, privacy copy), mockup, build, device test
+- [ ] Doctor report PDF made on the phone (D-029 step 3): spec and mockup approved (`docs/doctor-report-spec`, D-032, D-034); next: handbook check, build. Describe, never diagnose
+- [ ] Write period days to Apple Health and Health Connect, as the permission text promises (D-026): spec done (`docs/health-write-spec`, D-033, D-035); next: device spike with the new library, mockup, build, device test
 - [ ] Replace `react-native-health` with `@kingstinct/react-native-healthkit` 5.x (D-033); part of the Apple Health write build
 - [ ] Owner: test HealthKit and Health Connect on a real device (F2-09, F5-27)
 - [ ] Rating prompt with `expo-store-review` after a value moment (D-016): spec, build
