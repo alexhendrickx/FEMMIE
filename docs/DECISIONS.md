@@ -18,8 +18,40 @@
 
 <!-- newest first -->
 
-D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015 from the follow-up round for `femmie/specs/backup-finish.md`; D-016 to D-031 from the road-to-revenue rounds on 2026-12-05. It resolved the open
+D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015 from the follow-up round for `femmie/specs/backup-finish.md`; D-016 to D-031 from the road-to-revenue rounds on 2026-12-05; D-032 to D-035 from the spec round on 2026-12-06. It resolved the open
 questions in `femmie/specs/encrypted-backup.md` after PR #31 had already put the backup on `main`.
+
+### D-035 · Apple Health write: the details · 2026-12-06
+- **Decision:** On first opt-in Femmie writes the whole history. When the toggle goes off, the app asks "Remove them / Keep them" for the days it wrote. Spotting days are not written. Spec: `femmie/specs/health-write.md` (branch `docs/health-write-spec`).
+- **Why:** The recommended answers from the spec; the owner accepted all of them.
+- **Options considered:** all history (chosen), last 12 months, new days only. Ask on off (chosen), always remove, always keep. Skip spotting (chosen), light flow, Apple's spotting type.
+- **Applies to:** `src/health/`, `src/lib/` mapping, Settings
+- **Decided by:** owner (recommended answers accepted)
+- **Status:** Active
+
+### D-034 · Doctor report: the details · 2026-12-06
+- **Decision:** Default range 6 months (3, 12 and all time selectable). Symptoms appear as a summary per category, no day-by-day table. The report ships free and moves behind Plus once billing exists. Spec: `femmie/specs/doctor-report.md` (branch `docs/doctor-report-spec`).
+- **Why:** The recommended answers from the spec; the owner accepted all of them.
+- **Options considered:** 6 months (chosen), 3, 12, ask every time. Per-category summary (chosen), summary plus table, periods only, user picks. Free now and gate later (chosen), stub gate now, free for good, first PDF free.
+- **Applies to:** doctor report screen, `src/lib/` report builder, paywall later
+- **Decided by:** owner (recommended answers accepted)
+- **Status:** Active
+
+### D-033 · iOS health moves to @kingstinct/react-native-healthkit · 2026-12-06
+- **Decision:** Replace the unmaintained, patched `react-native-health` on iOS with `@kingstinct/react-native-healthkit` 5.x (6.x needs RN 0.89). Android keeps `react-native-health-connect`. A device spike comes first.
+- **Why:** It is maintained, has an Expo plugin, and can set sync identifiers and delete by filter, so a reinstall does not write duplicates into Apple Health.
+- **Options considered:** switch (chosen); keep the patched library (duplicates); drop the write and change the copy.
+- **Applies to:** `femmie/src/health/healthKit.ts`, package.json, app.json plugins
+- **Decided by:** owner
+- **Status:** Active
+
+### D-032 · Doctor report mockup approved; expo-print allowed · 2026-12-06
+- **Decision:** The mockup (Settings row under Export, confirm sheet with the unencrypted-file warning, PDF page 1) is approved. The PDF is made on the phone with `expo-print` (`printToFileAsync`), shared through the share sheet and wiped after, like export.
+- **Why:** `expo-print` is Expo's own offline HTML-to-PDF route; nothing leaves the phone.
+- **Options considered:** expo-print (chosen); pdf-lib by hand; share HTML or text instead; wait.
+- **Applies to:** doctor report, package.json, `services/exportCleanup.ts`
+- **Decided by:** owner (mockup https://claude.ai/artifact/EXFg8SBD34WF8kUZbbDvP1)
+- **Status:** Active
 
 ### D-031 · How the predicted range is computed and shown · 2026-12-06
 - **Decision:** (1) The range runs from the shortest to the longest of the last 12 cycles. (2) It is always shown, even when wide, with an honest note; the ring no longer hides it when cycles vary a lot. (3) Cycles longer than 1.8 times the median are left out of the prediction (likely a missed log) but stay in the history. (4) With 0 or 1 logged cycles, the estimate from the stated length gets plus or minus 4 days. Spec: `femmie/specs/range-prediction.md` (branch `feat/range-prediction`).

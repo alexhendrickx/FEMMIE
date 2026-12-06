@@ -19,7 +19,7 @@ In order. The road to the first paying customer: `docs/ROAD-TO-REVENUE.md`. Deci
 ## 3. Product build order (D-029) and Gate 2: free-tier promises
 - [ ] Doctor report PDF made on the phone (D-029 step 3): spec (in progress, `docs/doctor-report-spec`) (rewrite F4-23, which assumed a server reading plaintext), mockup, handbook check, build. Describe, never diagnose
 - [ ] Write period days to Apple Health and Health Connect, as the permission text promises (D-026): spec (in progress, `docs/health-write-spec`) (opt-in, privacy copy), mockup, build, device test
-- [ ] Replace `react-native-health` (unmaintained, patched for RN 0.86) with a maintained HealthKit library, or the owner accepts the patched one for launch
+- [ ] Replace `react-native-health` with `@kingstinct/react-native-healthkit` 5.x (D-033); part of the Apple Health write build
 - [ ] Owner: test HealthKit and Health Connect on a real device (F2-09, F5-27)
 - [ ] Rating prompt with `expo-store-review` after a value moment (D-016): spec, build
 - [ ] Dutch and French copy (D-029): one strings file, then translations, owner reads them
