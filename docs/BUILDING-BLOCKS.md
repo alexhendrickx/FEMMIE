@@ -10,7 +10,7 @@ Paths are under `femmie/src/`. Run the guard with `cd femmie && npx jest src/__t
 
 | Job | Component | File | Flags | Use when | Guard test |
 |-----|-----------|------|-------|----------|------------|
-| Main action at the foot of a screen | `PrimaryButton` | `components/common/PrimaryButton.tsx` | `label`, `onPress`, `disabled`, `shadow`, `accessibilityLabel`, `style` (layout only) | One per screen: welcome, onboarding, daily flow, Today | `PrimaryButton` |
+| Any button: the main action, a secondary or destructive action, a text link | `Button` (and `LinkButton`) | `components/common/Button.tsx` | `label`, `onPress`, `variant` (`primary`, `secondary`, `danger`, `link`), `disabled`, `busy`, `compact`, `shadow`, `accessibilityLabel`, `style` (layout only) | `primary` is the main action, one per screen (its fill is `actionFill`, the only call-to-action fill); pass `disabled` instead of hiding it. `LinkButton` is a compact text link | `Button` |
 | Heading above a card or group of rows | `SectionLabel` | `components/common/SectionLabel.tsx` | `size`: `small` (11 pt) or `regular` (13 pt), `style` (margins) | Any grouped list or card | `SectionLabel` |
 | Settings card with an on/off switch | `SettingsToggleRow` | `components/common/SettingsToggleRow.tsx` | `label`, `hint`, `value`, `onValueChange`, `disabled` | A boolean setting (reminders, app lock). `disabled` when the device cannot do it (the hint says why) | `SettingsToggleRow` |
 | Settings card that opens a screen or sheet | `SettingsLinkRow` | `components/common/SettingsLinkRow.tsx` | `label`, `hint`, `onPress` | A navigation row in Settings (Export my data). New because `SettingsToggleRow` has a switch and the You list rows are a different list style | `SettingsLinkRow` |
@@ -18,7 +18,7 @@ Paths are under `femmie/src/`. Run the guard with `cd femmie && npx jest src/__t
 | Onboarding step bar with back | `Stepper` | `components/common/Stepper.tsx` | `total`, `current`, `onBack` | Multi-step onboarding | none yet |
 | White card in a screen | `sectionCard` (a style, not yet a component) | `components/PrivacyScreen/PrivacyScreen.tsx`, `components/HealthIntegration/HealthIntegrationScreen.tsx` | none | Do not copy it a third time; it becomes a shared `Card` (plan step 2) | none yet |
 | Confirm deleting all data | `WipeConfirmSheet` | `components/PrivacyScreen/WipeConfirmSheet.tsx` | `visible`, `body`, `onConfirm`, `onCancel` | Only the wipe. New confirmations use `Alert.alert` | `hand-built buttons` |
-| Backup flow page parts | `Screen`, `Title`, `Lead`, `InfoCard`, `Notice`, `ErrorLine`, `Field`, `ReadOnlyField`, `Button`, `LinkButton`, `BackLink`, `ConsentRow`, `ConsentHint` | `components/Backup/ui.tsx` | see the file | Backup screens today. Lock and export screens: reuse these for forms, notices and buttons until they move to `common/` | none yet |
+| Backup flow page parts | `Screen`, `Title`, `Lead`, `InfoCard`, `Notice`, `ErrorLine`, `Field`, `ReadOnlyField`, `BackLink`, `ConsentRow`, `ConsentHint` | `components/Backup/ui.tsx` | see the file | Backup screens today. Lock and export screens: reuse these for forms and notices until they move to `common/` (buttons already live in `Button`) | none yet |
 
 ## Token rules
 

@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Linking,
   Platform,
@@ -103,58 +102,6 @@ export function ReadOnlyField({ label, value }: { label: string; value: string }
       </View>
     </View>
   );
-}
-
-interface ButtonProps {
-  label: string;
-  onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'link' | 'danger';
-  disabled?: boolean;
-  /** Shows a spinner next to the label and blocks presses. */
-  busy?: boolean;
-  compact?: boolean;
-}
-
-export function Button({ label, onPress, variant = 'primary', disabled, busy, compact }: ButtonProps) {
-  const off = disabled || busy;
-  const filled = variant === 'primary';
-  return (
-    <TouchableOpacity
-      style={[
-        styles.button,
-        compact && styles.buttonCompact,
-        variant === 'primary' && styles.primary,
-        variant === 'secondary' && styles.secondary,
-        variant === 'danger' && styles.dangerButton,
-        variant === 'link' && styles.linkButton,
-        disabled && !busy && styles.disabled,
-      ]}
-      onPress={onPress}
-      disabled={off}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled: !!off, busy: !!busy }}
-    >
-      {busy ? (
-        <ActivityIndicator color={filled ? colors.textLight : colors.textSecondary} style={styles.spinner} />
-      ) : null}
-      <Text
-        style={[
-          styles.buttonText,
-          filled && styles.primaryText,
-          variant === 'link' && styles.linkText,
-          variant === 'danger' && styles.dangerText,
-        ]}
-      >
-        {label}
-      </Text>
-    </TouchableOpacity>
-  );
-}
-
-/** Text link, at least 44 pt tall. */
-export function LinkButton({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
-  return <Button label={label} onPress={onPress} variant="link" disabled={disabled} compact />;
 }
 
 export function BackLink({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
@@ -260,25 +207,7 @@ const styles = StyleSheet.create({
   },
   readOnly: { justifyContent: 'center', backgroundColor: colors.background },
   readOnlyText: { fontSize: 16, color: colors.textSecondary },
-  button: {
-    minHeight: 50,
-    borderRadius: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-  },
-  buttonCompact: { minHeight: 44 },
-  primary: { backgroundColor: colors.periodConfirmed },
-  secondary: { borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.surface },
-  dangerButton: { borderWidth: 1.5, borderColor: colors.danger, backgroundColor: colors.surface },
-  linkButton: { backgroundColor: 'transparent' },
-  disabled: { opacity: 0.45 },
-  spinner: { marginRight: 8 },
-  buttonText: { fontSize: 15, fontWeight: '600', color: colors.text, textAlign: 'center' },
-  primaryText: { fontSize: 16, color: colors.textLight },
   linkText: { fontSize: 15, fontWeight: '600', color: colors.link },
-  dangerText: { color: colors.danger },
   consent: { backgroundColor: colors.surface, borderRadius: 14, paddingTop: 12, paddingHorizontal: 14, gap: 2 },
   consentRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, minHeight: 44 },
   consentText: { flex: 1, gap: 4 },

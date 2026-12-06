@@ -3,7 +3,8 @@ import { Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { confirmRecoveryCode } from '../../services/backupAccount';
 import { RECOVERY_CODE_COPY } from '../../lib/backupStatus';
 import { colors } from '../../theme/colors';
-import { Button, Lead, Screen, Title, monoFont } from './ui';
+import { Lead, Screen, Title, monoFont } from './ui';
+import { Button } from '../common/Button';
 
 interface Props {
   code: string;

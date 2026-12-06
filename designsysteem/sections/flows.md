@@ -25,23 +25,23 @@ Host: `components/Onboarding/OnboardingScreen.tsx`. Three steps (`ONBOARDING_STE
 
 ### 2.1 Step 1, welcome (`Step1Privacy.tsx`)
 - **Purpose:** state the privacy promise, then start.
-- **Layout:** eyebrow "Welcome to", title "Femmie" (40/800), subtitle "Private by design."; three promise rows (emoji icon 24 pt + text); at the foot `PrimaryButton` "Sounds good →" (shadow) and a hand-built text link "Restore from backup".
+- **Layout:** eyebrow "Welcome to", title "Femmie" (40/800), subtitle "Private by design."; three promise rows (emoji icon 24 pt + text); at the foot `Button` "Sounds good →" (shadow) and a `LinkButton` "Restore from backup".
 - **Copy:** "Encrypted on your device. Only you can read it." / "No ads and no trackers. We never sell your data." / "You can delete your data, on your phone and in your backup."
-- **Blocks:** `Stepper`, `PrimaryButton`. Hand-built: promise rows (emoji), restore link.
+- **Blocks:** `Stepper`, `Button`, `LinkButton`. Hand-built: promise rows (emoji).
 - **Exit:** "Sounds good →" goes to 2.2. "Restore from backup" opens the Backup flow at sign-in (section 8, S5) inside onboarding with a hand-built "‹ Back" header (disabled while a call runs).
 - **After restore (D-012):** backup on and at least one day restored: onboarding is done and the app opens on Today. Anything else (empty backup, S8 "start over", Back): step 2.2. S8 "Not now" returns to step 2.1 (D-013).
 - **States:** none (static).
 
 ### 2.2 Step 2, last period (`Step3CycleDate.tsx`)
 - **Purpose:** seed the first cycle so Today is alive on day one.
-- **Layout:** title "When did your last period start?", body "Helps Femmie predict your next cycle. Skip if you're not sure."; a white month grid card (month label, ‹ › month buttons, weekday row, day cells); foot: `PrimaryButton` "Next →" and a hand-built link "Skip for now".
+- **Layout:** title "When did your last period start?", body "Helps Femmie predict your next cycle. Skip if you're not sure."; a white month grid card (month label, ‹ › month buttons, weekday row, day cells); foot: `Button` "Next →" and a `LinkButton` "Skip for now".
 - **Behaviour:** future days and days of other months are disabled; the › button is disabled on the current month; tapping a day selects one (single select); "Next →" is disabled until a day is chosen.
 - **Day cell accessibility label:** the ISO date (`2026-12-01`). Maestro uses the regex `\d{4}-\d{2}-01`.
 - **Exit:** "Next →" passes the date; "Skip for now" passes `null`; both go to 2.3. Back chevron goes to 2.1.
-- **Blocks:** `PrimaryButton`. Hand-built: the month grid, nav buttons, skip link.
+- **Blocks:** `Button`, `LinkButton`. Hand-built: the month grid, nav buttons.
 
 ### 2.3 Step 3, cycle length (`Step4CycleLength.tsx`)
-- **Layout:** title "How long is your cycle?", body "The number of days from one period to the next. Most are 24 to 32. You can change this later."; card with a big number (64/800 pink), "days", a decorative track, scale ends 21 and 35, and two round buttons "–" (label "Shorter cycle") and "+" ("Longer cycle"); foot `PrimaryButton` "Done".
+- **Layout:** title "How long is your cycle?", body "The number of days from one period to the next. Most are 24 to 32. You can change this later."; card with a big number (64/800 pink), "days", a decorative track, scale ends 21 and 35, and two round buttons "–" (label "Shorter cycle") and "+" ("Longer cycle"); foot `Button` "Done".
 - **Behaviour:** starts at 28, range 21 to 35, buttons disable at the ends.
 - **Exit:** "Done" completes onboarding (`finishOnboarding`) and the app shows Today.
 - **Note:** "You can change this later" has no matching setting today (see Mismatches).
@@ -67,7 +67,7 @@ Host: `App.tsx` `MainApp`. Purpose: one calm look at where she is in her cycle, 
 1. Top bar: right-aligned round avatar button (40 pt, white, border), emoji moon, `accessibilityLabel` "Open profile". Opens the You sheet.
 2. `CycleSummary` (`components/CycleRing/CycleSummary.tsx`): `CycleRing` 180 pt (stroke 14, arc coloured by phase: period pink, follicular `today` navy, fertile blue, luteal grey; track `border`) with a big number and a small label, then `PredictionLine`. Tapping the ring opens the Calendar (section 4); its `accessibilityLabel` is "Open today's log", which is wrong.
 3. `TodayOutlookCard` (`components/TodayOutlook/`): white 12 pt card, upper-case title "Today's outlook", headline "Day N · Phase", dotted observations, suggestion, footer with the data basis. Hidden when "Mute phase content" is on.
-4. Floating `PrimaryButton` (absolute, 16 pt above the bottom, shadow): "＋  Start today", or "✓  Logged — update" when today has a log (`accessibilityLabel` "Start today" or "Update today").
+4. Floating `Button` (absolute, 16 pt above the bottom, shadow): "＋  Start today", or "✓  Logged — update" when today has a log (`accessibilityLabel` "Start today" or "Update today").
 
 **Ring text**
 - Predictable: big number is days to the next period; label "days to period", "day to period" or "period due" (0 or less).
@@ -85,7 +85,7 @@ The range spec (`feat/range-prediction`, D-031) rewrites this component and `Cyc
 
 **TodayOutlookCard states:** hidden (muted); placeholder "Once you have logged a few cycles, this shows what your own history tends to look like around this point." or "No clear pattern for this point in your cycle yet."; ready (observations and suggestion).
 
-**Blocks:** `PrimaryButton`. Hand-built: avatar, ring, prediction text, outlook card (a cousin of `sectionCard`, plan step 2), the floating bar. Emoji: the moon.
+**Blocks:** `Button`. Hand-built: avatar, ring, prediction text, outlook card (a cousin of `sectionCard`, plan step 2), the floating bar. Emoji: the moon.
 
 **Entry:** after onboarding or app start. **Exit:** avatar (You sheet), ring (Calendar), button or reminder tap (DailyFlow).
 
@@ -145,11 +145,11 @@ The range spec (`feat/range-prediction`, D-031) rewrites this component and `Cyc
 | energy | "How's your energy?" | Empty 🪫, Low 😮‍💨, Okay 😌, Good 🙂, High ⚡ | same cards as mood | `energy` 1 to 5 |
 | sleep | "How did you sleep?" | Poor 😣, Meh 😕, Okay 😐, Good 😴, Great 😌 | same cards as mood | `sleep_quality` 1 to 5 |
 | symptoms | "Anything else?" | Cramps, Headache, Bloating, Fatigue, Spotting, Clots (emoji icon each) | wrapping chips; picked = pink fill, "✓" replaces the icon | each picked id saved (scales as 3, booleans as true) |
-| insight | none | none | pink round check, "Logged for today", card "Insight of the day" with the insight or "Keep logging and your personal patterns will start to appear here.", "See you tomorrow 🌙", `PrimaryButton` "Done" | triggers the save |
+| insight | none | none | pink round check, "Logged for today", card "Insight of the day" with the insight or "Keep logging and your personal patterns will start to appear here.", "See you tomorrow 🌙", `Button` "Done" | triggers the save |
 
-The symptoms step has a `PrimaryButton`: "All good" when nothing is picked, "Next" otherwise. It is the only way to skip a question, and it only skips this one.
+The symptoms step has a `Button`: "All good" when nothing is picked, "Next" otherwise. It is the only way to skip a question, and it only skips this one.
 
-**Blocks:** `PrimaryButton` (symptoms, done). Hand-built: header, progress bar, option cards, pills, chips, insight card, check. Emoji everywhere (handbook says no emoji as icons; see Mismatches).
+**Blocks:** `Button` (symptoms, done). Hand-built: header, progress bar, option cards, pills, chips, insight card, check. Emoji everywhere (handbook says no emoji as icons; see Mismatches).
 
 **Accessibility:** each option is a button with its label; chips have `selected` state. Option text is fixed at 11 to 17 pt; the question is 26/700.
 
@@ -191,25 +191,25 @@ Scrolling page of sections, each a `SectionLabel` (regular) over one or more car
 - **Switch accessibility:** the OS switch reports "0" or "1" as its value, which Maestro uses (`text: "0", rightOf: "App lock"`).
 
 ### 6.2 Export (`components/You/ExportSheet.tsx`)
-`pageSheet` over Settings. Header "Export your data" and ×. Body: `Notice` "The file is not encrypted. Anyone who gets it can read your cycle data. Share it only with people and places you trust."; "It is created on this phone and never sent to Femmie."; "Included: your daily logs and your cycle length. Not included: your backup, your account and your keys."; `PrimaryButton` "Export as JSON", `Button` secondary "Export as CSV", `LinkButton` "Cancel".
+`pageSheet` over Settings. Header "Export your data" and ×. Body: `Notice` "The file is not encrypted. Anyone who gets it can read your cycle data. Share it only with people and places you trust."; "It is created on this phone and never sent to Femmie."; "Included: your daily logs and your cycle length. Not included: your backup, your account and your keys."; `Button` "Export as JSON", `Button` secondary "Export as CSV", `LinkButton` "Cancel".
 - **States:** empty ("Nothing to export yet.", both buttons disabled); busy (buttons disabled, CSV shows a spinner, Close disabled); error `ErrorLine` "Couldn't create the file. Try again."
 - **Result:** the OS share sheet with `femmie-export-YYYY-MM-DD`; the file is deleted afterwards and on cold start.
 
 ### 6.3 Privacy (`components/PrivacyScreen/PrivacyScreen.tsx`)
 Scrolling page: title "Your privacy" and an intro; sections "What Femmie stores" (info rows with emoji), "Where it lives" (info rows and a pill "🔒 Encryption active" or "⚠️ Encryption key not loaded"), "What our server sees" (lines depend on backup state), "Legal access to your data", "Delete your data". All text comes from `lib/privacyCopy.ts`, per backup state (`none`, `on`, `paused`).
-- **Delete:** hand-built red button "Delete all my data" (shows "Deleting…" while running) opens `WipeConfirmSheet`: a bottom sheet "Delete everything?", body from `wipeSheetBody` (three variants: signed in, signed out with a known backup, none), a red "Delete everything" and "Cancel". Failure paths are native alerts: "Nothing was deleted" (Try again, "Delete from this phone only" destructive, Cancel), "Not everything was deleted", "Account deleted", "Your data is deleted" (login kept, shared with another app).
-- **Blocks:** `SectionLabel`, `sectionCard` (a local copy), `WipeConfirmSheet`. Hand-built: info rows, pill, delete button (in the hand-built buttons ratchet).
+- **Delete:** `Button` variant danger "Delete all my data" (shows "Deleting…" while running) opens `WipeConfirmSheet`: a bottom sheet "Delete everything?", body from `wipeSheetBody` (three variants: signed in, signed out with a known backup, none), a red "Delete everything" and "Cancel". Failure paths are native alerts: "Nothing was deleted" (Try again, "Delete from this phone only" destructive, Cancel), "Not everything was deleted", "Account deleted", "Your data is deleted" (login kept, shared with another app).
+- **Blocks:** `SectionLabel`, `sectionCard` (a local copy), `WipeConfirmSheet`. `Button` (delete). Hand-built: info rows, pill.
 
 ### 6.4 Health (`components/HealthIntegration/HealthIntegrationScreen.tsx`)
-Title "Health & Fitness" with a platform badge ("Apple Health" or "Health Connect") and, once access is granted, a "Sync now" button (spinner while syncing). Under it a banner by permission state:
+Title "Health & Fitness" with a platform badge ("Apple Health" or "Health Connect") and, once access is granted, a "Sync now" `Button` (compact, spinner while syncing). Under it a banner by permission state:
 | State | Banner |
 |---|---|
-| not asked | "Connect Apple Health", "Allow Femmie to read health data and write cycle events to Apple Health.", button "Grant access" |
-| denied | "Permission denied", the Settings path, button "Open Settings" |
+| not asked | "Connect Apple Health", "Allow Femmie to read health data and write cycle events to Apple Health.", `Button` (secondary) "Grant access" |
+| denied | "Permission denied", the Settings path, `Button` (secondary) "Open Settings" |
 | unavailable | "<platform> not available" and the reason, no button |
 | granted | no banner |
 Then sections "Reading from <platform>" and "Writing to <platform>", each a list of `DataTypeRow` (emoji, label, read or write tag, last sync, OS switch to pause), and "Sync activity" (audit log, "Clear" action). The audit log stores status only, never values.
-**Blocks:** `SectionLabel`, `sectionCard`. Hand-built: header, banner, buttons (`syncBtn`, `grantBtn`), `DataTypeRow`.
+**Blocks:** `SectionLabel`, `sectionCard`, `Button`. Hand-built: header, banner, `DataTypeRow`.
 
 ### Flow table: You and Settings
 
@@ -235,7 +235,7 @@ Logs enter from DailyFlow (today only), from onboarding (one seeded placeholder)
 
 ## 8. Backup flow
 
-`components/Backup/`. Started from the Settings card (S1) or from onboarding (S5). Host `BackupFlow.tsx` keeps a stack of steps; Back pops, a finished flow replaces the stack. The page parts are the `ui.tsx` blocks: `Screen`, `Title`, `Lead`, `InfoCard`, `Notice`, `ErrorLine`, `Field`, `ReadOnlyField`, `Button`, `LinkButton`, `BackLink`, `ConsentRow`. All strings are in `lib/backupStatus.ts`; the spec is `femmie/specs/encrypted-backup.md`.
+`components/Backup/`. Started from the Settings card (S1) or from onboarding (S5). Host `BackupFlow.tsx` keeps a stack of steps; Back pops, a finished flow replaces the stack. The page parts are the `ui.tsx` blocks: `Screen`, `Title`, `Lead`, `InfoCard`, `Notice`, `ErrorLine`, `Field`, `ReadOnlyField`, `BackLink`, `ConsentRow`, plus `Button` and `LinkButton` from `components/common/`. All strings are in `lib/backupStatus.ts`; the spec is `femmie/specs/encrypted-backup.md`.
 
 | Spec | Step kind | File | Purpose |
 |---|---|---|---|
@@ -301,7 +301,7 @@ Backup calls hit the real Supabase project. Run these against the test backend (
 
 `components/AppLock/LockScreen.tsx`, gated by `AppLockGate.tsx`; rules in `lib/appLock.ts`. The block reads no store, so it can never show a date, a cycle day or a count.
 
-**Layout:** background colour, the wordmark "Femmie" (header role). With `onUnlock` (the lock): title "Femmie is locked", `PrimaryButton` ("Unlock with Face ID", "Unlock with Touch ID", "Unlock with passcode" or plain "Unlock" when the device has no usable secret), and an alert line "Couldn't unlock. Try again." after a failed attempt. Without `onUnlock` (the shield): wordmark only.
+**Layout:** background colour, the wordmark "Femmie" (header role). With `onUnlock` (the lock): title "Femmie is locked", `Button` ("Unlock with Face ID", "Unlock with Touch ID", "Unlock with passcode" or plain "Unlock" when the device has no usable secret), and an alert line "Couldn't unlock. Try again." after a failed attempt. Without `onUnlock` (the shield): wordmark only.
 
 **Behaviour:**
 - Cold start with the lock on: locked before any screen renders, and the OS prompt "Unlock Femmie" opens by itself.
@@ -321,13 +321,14 @@ Backup calls hit the real Supabase project. Run these against the test backend (
 
 | Block (card) | Used by |
 |---|---|
-| `PrimaryButton` | Onboarding 1 to 3, Today, DailyFlow (symptoms, done), Export, LockScreen |
+| `Button` (primary) | Onboarding 1 to 3, Today, DailyFlow (symptoms, done), Export, LockScreen |
 | `Stepper` | Onboarding |
 | `SectionLabel` | Settings, Privacy, Health |
 | `SettingsToggleRow` | Settings (App lock, Daily reminder, Mute phase content) |
 | `SettingsLinkRow` | Settings (Export my data) |
 | `LockScreen` | AppLockGate (lock and shield) |
-| `Button`, `LinkButton`, `Field`, `ReadOnlyField`, `ConsentRow`, `Notice`, `ErrorLine`, `InfoCard`, `BackLink` | Backup S2 to S8, Export |
+| `Button` (secondary, danger, busy), `LinkButton` | Backup S2 to S8, Export (CSV, Cancel), Onboarding 1 and 2 (Restore from backup, Skip for now), Health (Sync now, Grant access), Privacy (Delete all my data) |
+| `Field`, `ReadOnlyField`, `ConsentRow`, `Notice`, `ErrorLine`, `InfoCard`, `BackLink` | Backup S2 to S8, Export |
 | `sectionCard` | Privacy, Health |
 | `WipeConfirmSheet` | Privacy |
 | none yet (hand-built) | Today ring and outlook card, Agenda, DailyFlow cards, You list, Health rows, Backup S1 card |

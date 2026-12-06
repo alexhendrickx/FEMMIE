@@ -8,7 +8,8 @@ import {
   type BackupStep,
 } from '../../lib/backupFlow';
 import { RECOVERY_ENTRY_COPY } from '../../lib/backupStatus';
-import { BackLink, Button, ErrorLine, Field, Lead, LinkButton, Screen, Title, monoFont } from './ui';
+import { BackLink, ErrorLine, Field, Lead, Screen, Title, monoFont } from './ui';
+import { Button, LinkButton } from '../common/Button';
 import { nextStep } from './nextStep';
 import { useBackupAction } from './useBackupAction';
 

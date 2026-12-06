@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../theme/colors';
 import { fontSize, spacing } from '../../theme/tokens';
 import { LOCK_COPY } from '../../lib/appLock';
-import { PrimaryButton } from '../common/PrimaryButton';
+import { Button } from '../common/Button';
 
 interface Props {
   /** Shows the title, the unlock button and the error line. Without it this is the shield. */
@@ -27,7 +27,7 @@ export function LockScreen({ onUnlock, buttonLabel = 'Unlock', error }: Props) {
       {onUnlock ? (
         <View style={styles.body}>
           <Text style={styles.title}>{LOCK_COPY.title}</Text>
-          <PrimaryButton label={buttonLabel} onPress={onUnlock} style={styles.button} />
+          <Button label={buttonLabel} onPress={onUnlock} style={styles.button} />
           {error ? (
             <Text style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="polite">
               {error}

@@ -1,4 +1,4 @@
-<!-- @dsCard group="Actions" height=260 subtitle="primary, secondary, danger, link, compact, busy, disabled" -->
+<!-- @dsCard group="Actions" height=300 subtitle="primary, secondary, danger, link, compact, busy, disabled, shadow" -->
 <style>
 html,body{margin:0;background:var(--background);font-family:var(--font-sans,-apple-system,system-ui,sans-serif);color:var(--text);-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
@@ -9,8 +9,9 @@ button{font-family:inherit;cursor:pointer}
 .sw{position:relative;flex:none;width:51px;height:31px;border-radius:16px;background:var(--switchTrackOff)}
 .sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16)}
 .sw.on::after{left:22px}
-.b{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border-radius:var(--radius-button);padding:0 16px;border:0;background:transparent;font-size:15px;font-weight:600;color:var(--text)}
-.b.primary{background:var(--periodConfirmed);color:var(--textLight);font-size:16px}
+.b{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border-radius:var(--radius-control);padding:0 16px;border:0;background:transparent;font-size:15px;font-weight:600;color:var(--text)}
+.b.primary{background:var(--actionFill);color:var(--textLight);font-size:16px;font-weight:700}
+.b.primary.shadow{box-shadow:0 4px 8px rgba(184,71,95,.3)}
 .b.secondary{border:1.5px solid var(--border);background:var(--surface)}
 .b.danger{border:1.5px solid var(--danger);background:var(--surface);color:var(--danger)}
 .b.link{color:var(--link)}
@@ -24,7 +25,8 @@ button{font-family:inherit;cursor:pointer}
 <div class="state"><div class="cap">Primary</div><button class="b primary">Turn on backup</button></div>
 <div class="state"><div class="cap">Secondary</div><button class="b secondary">Share or save…</button></div>
 <div class="state"><div class="cap">Danger</div><button class="b danger">Delete old backup and start over</button></div>
-<div class="state"><div class="cap">Link, compact (LinkButton)</div><button class="b link compact">I already have a backup</button></div>
+<div class="state"><div class="cap">Link, compact (LinkButton)</div><button class="b link compact">Skip for now</button></div>
 <div class="state"><div class="cap">Busy: spinner, presses blocked, no dimming</div><button class="b primary" aria-busy="true" disabled><span class="spin" aria-hidden="true"></span>Securing your backup…</button></div>
-<div class="state"><div class="cap">Disabled</div><button class="b primary off" disabled>Done</button></div>
+<div class="state"><div class="cap">Primary with shadow (welcome screen, Today)</div><button class="b primary shadow" aria-label="Continue">Sounds good →</button></div>
+<div class="state"><div class="cap">Disabled (nothing picked yet)</div><button class="b primary off" disabled aria-disabled="true">Next →</button></div>
 </div>
