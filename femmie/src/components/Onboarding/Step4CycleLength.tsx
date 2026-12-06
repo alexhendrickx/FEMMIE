@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors } from '../../theme/colors';
+import { PrimaryButton } from '../common/PrimaryButton';
 
 const MIN_LENGTH = 21;
 const MAX_LENGTH = 35;
@@ -63,13 +64,7 @@ export function Step4CycleLength({ initial = 28, onDone }: Props) {
         </View>
       </View>
 
-      <TouchableOpacity
-        style={styles.btn}
-        onPress={() => onDone(length)}
-        accessibilityRole="button"
-      >
-        <Text style={styles.btnText}>Done</Text>
-      </TouchableOpacity>
+      <PrimaryButton label="Done" onPress={() => onDone(length)} style={styles.cta} />
     </View>
   );
 }
@@ -115,12 +110,5 @@ const styles = StyleSheet.create({
   stepBtnDisabled: { borderColor: colors.border },
   stepBtnText: { fontSize: 28, color: colors.periodConfirmed, fontWeight: '600', lineHeight: 30 },
 
-  btn: {
-    marginTop: 'auto',
-    backgroundColor: colors.periodConfirmed,
-    borderRadius: 16,
-    paddingVertical: 18,
-    alignItems: 'center',
-  },
-  btnText: { color: colors.textLight, fontSize: 16, fontWeight: '700' },
+  cta: { marginTop: 'auto' },
 });

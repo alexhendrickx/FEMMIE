@@ -14,6 +14,7 @@ import { READ_TYPES, WRITE_TYPES } from '../../health/dataTypes';
 import { requestPermissions, syncReadType, platformLabel } from '../../health/healthBridge';
 import { useHealthStore } from '../../store/healthStore';
 import { colors } from '../../theme/colors';
+import { SectionLabel } from '../common/SectionLabel';
 
 export function HealthIntegrationScreen() {
   const {
@@ -196,7 +197,7 @@ function Section({ title, children, action }: SectionProps) {
   return (
     <View style={styles.section}>
       <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>{title}</Text>
+        <SectionLabel>{title}</SectionLabel>
         {action && (
           <TouchableOpacity onPress={action.onPress}>
             <Text style={styles.sectionAction}>{action.label}</Text>
@@ -306,13 +307,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 8,
   },
-  sectionTitle: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-  },
   sectionAction: {
     fontSize: 13,
     fontWeight: '600',
@@ -322,7 +316,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 14,
     paddingHorizontal: 16,
-    shadowColor: '#000',
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 4,

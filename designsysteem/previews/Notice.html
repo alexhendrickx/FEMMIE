@@ -1,0 +1,17 @@
+<!-- @dsCard group="Feedback" height=170 subtitle="default" -->
+<style>
+html,body{margin:0;background:var(--background);font-family:var(--font-sans,-apple-system,system-ui,sans-serif);color:var(--text);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+.stage{display:flex;flex-wrap:wrap;gap:24px;padding:20px;align-items:flex-start}
+.state{display:flex;flex-direction:column;gap:8px;width:300px}
+.cap{font-size:12px;line-height:16px;color:var(--textSecondary)}
+button{font-family:inherit;cursor:pointer}
+.sw{position:relative;flex:none;width:51px;height:31px;border-radius:16px;background:var(--switchTrackOff)}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16)}
+.sw.on::after{left:22px}
+.nt{margin:0;font-size:13px;line-height:18px;color:var(--text);background:var(--noticeBackground);border-radius:var(--radius-md);padding:10px 12px}
+.state{width:340px}
+</style>
+<div class="stage">
+<div class="state"><div class="cap">Default</div><p class="nt">If you forget your password, a recovery code unlocks the backup on a phone that is still signed in. You can create one in Settings once backup is on.</p></div>
+</div>
