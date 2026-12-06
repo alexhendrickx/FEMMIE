@@ -1,0 +1,27 @@
+/* Femmie component renditions for the design-system previews. Sizes copied from the StyleSheets
+   named in components.mjs; colours come from tokens.css. Not used by the app. */
+.f-root { font-family: var(--font-sans); color: var(--text); background: var(--background); padding: 16px; display: flex; flex-direction: column; gap: 12px; font-size: 14px; }
+.f-col { display: flex; flex-direction: column; gap: 10px; }
+.f-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.f-cap { font-size: 11px; color: var(--textSecondary); font-weight: 500; }
+.f-btn { box-sizing: border-box; min-height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; padding: 0 16px; font: 600 15px system-ui; text-align: center; color: var(--text); }
+.f-btn.compact { min-height: 44px; }
+.f-btn.primary { background: var(--periodConfirmed); color: var(--textLight); font-size: 16px; }
+.f-btn.secondary { border: 1.5px solid var(--border); background: var(--surface); }
+.f-btn.danger { border: 1.5px solid var(--danger); background: var(--surface); color: var(--danger); }
+.f-btn.link { background: transparent; color: var(--link); }
+.f-btn.off { opacity: .45; }
+.f-field { display: flex; flex-direction: column; gap: 4px; }
+.f-label { font-size: 13px; font-weight: 600; }
+.f-input { box-sizing: border-box; min-height: 46px; border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; display: flex; align-items: center; font-size: 16px; background: var(--surface); }
+.f-input.ro { background: var(--background); color: var(--textSecondary); }
+.f-notice { font-size: 13px; line-height: 18px; background: var(--noticeBackground); border-radius: 10px; padding: 10px 12px; }
+.f-card { background: var(--surface); border-radius: 14px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.05); display: flex; flex-direction: column; gap: 14px; }
+.f-sheetwrap { position: relative; height: 300px; background: var(--overlay); border-radius: 12px; overflow: hidden; }
+.f-sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-radius: 22px 22px 0 0; padding: 12px 20px 24px; box-shadow: 0 -4px 16px rgba(0,0,0,.12); }
+.f-handle { width: 36px; height: 4px; border-radius: 2px; background: var(--sheetHandle); margin: 0 auto 20px; }
+.f-title { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.f-body { font-size: 14px; line-height: 20px; color: var(--textSecondary); margin-bottom: 20px; }
+.f-sheet .f-btn { min-height: 0; border-radius: 14px; padding: 16px 0; font-size: 15px; font-weight: 700; margin-top: 10px; }
+.f-sheet .f-btn.confirm { background: var(--danger); color: var(--textLight); }
+.f-sheet .f-btn.cancel { background: var(--border); color: var(--textSecondary); font-weight: 600; padding: 14px 0; }

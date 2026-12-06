@@ -1,0 +1,1 @@
+Every design change follows the design-handboek skill; handbook = `designsysteem/` (cards, rules, plan). Use `Button` from `components/Backup/ui.tsx`; do not add a new `*Btn` style (`handBuiltButtons.test.ts`).
