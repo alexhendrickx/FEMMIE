@@ -31,7 +31,8 @@ appId: com.femmie.app
     timeout: 15000
 - assertVisible: "Save to Files"
 - takeScreenshot: 21-share-sheet
+# The share sheet's X (top right of the sheet). iOS 26 no longer exposes `header.closeButton`.
 - tapOn:
-    id: "header.closeButton"
+    point: "93%,50%"
 - assertVisible: "Export your data"
 - assertNotVisible: "Couldn't create the file. Try again."
