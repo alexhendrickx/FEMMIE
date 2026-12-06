@@ -71,6 +71,25 @@ describe('PrimaryButton', () => {
   });
 });
 
+describe('hand-built buttons', () => {
+  // A StyleSheet key that ends in Btn or Button and opens an object: `syncBtn: {`, `wipeBtn: {`.
+  // Lower a number when a copy moves onto a shared button (plan step 1 in designsysteem/sections/plan.md).
+  const BUTTON_STYLE = /^\s+\w*(?:Btn|Button): *\{/gm;
+  const ALLOWED: Record<string, number> = {
+    '../App.tsx': 1, // avatarButton
+    'components/Backup/ui.tsx': 2, // dangerButton, linkButton: variants of the shared Backup Button
+    'components/DailyFlow/DailyFlow.tsx': 1, // primaryBtn: layout passed to PrimaryButton
+    'components/HealthIntegration/HealthIntegrationScreen.tsx': 2, // syncBtn, grantBtn
+    'components/Onboarding/Step3CycleDate.tsx': 2, // navBtn, skipBtn
+    'components/Onboarding/Step4CycleLength.tsx': 1, // stepBtn
+    'components/PrivacyScreen/PrivacyScreen.tsx': 1, // wipeBtn
+    'components/PrivacyScreen/WipeConfirmSheet.tsx': 2, // confirmBtn, cancelBtn
+  };
+  it('adds no new button style outside common/', () => {
+    expectRatchet(offenders(BUTTON_STYLE), ALLOWED);
+  });
+});
+
 describe('SectionLabel', () => {
   // A hand-rolled section label: bold, muted, upper-case.
   const HAND_ROLLED = /fontWeight:\s*'700',\s*color:\s*colors\.textMuted,\s*textTransform:\s*'uppercase'/g;
@@ -92,6 +111,30 @@ describe('SettingsToggleRow', () => {
   };
   it('is the only place that renders a settings switch', () => {
     expectRatchet(offenders(HAND_ROLLED), ALLOWED);
+  });
+});
+
+describe('one handbook', () => {
+  // The handbook is designsysteem/ (cards, tokens, plan) plus the guide docs/BUILDING-BLOCKS.md.
+  const repo = path.resolve(SRC, '..', '..');
+  const cards = fs.readFileSync(path.join(repo, 'designsysteem', 'components.mjs'), 'utf8');
+  const guide = fs.readFileSync(path.join(repo, 'docs', 'BUILDING-BLOCKS.md'), 'utf8');
+  const cardFiles = [...cards.matchAll(/file: '([^']+)'/g)].map((m) => m[1]);
+  const cardNames = [...cards.matchAll(/name: '([^']+)'/g)].map((m) => m[1]);
+
+  it('has a card for every shared component in common/', () => {
+    const common = FILES.map((f) => rel(f.rel)).filter((f) => f.startsWith('components/common/'));
+    expect(common.filter((f) => !cardFiles.includes(f))).toEqual([]);
+  });
+  it('points every card at a file that exists', () => {
+    expect(cardFiles.filter((f) => !fs.existsSync(path.join(SRC, f)))).toEqual([]);
+  });
+  it('names every card in the building-block guide', () => {
+    expect(cardNames.filter((n) => !guide.includes(`\`${n}\``))).toEqual([]);
+  });
+  it('keeps no second copy of the tokens, cards or rules', () => {
+    const copies = ['docs/design-system.json', 'designsysteem/sections/regels.md', 'femmie/src/__tests__/handBuiltButtons.test.ts'];
+    expect(copies.filter((f) => fs.existsSync(path.join(repo, f)))).toEqual([]);
   });
 });
 

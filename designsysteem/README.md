@@ -1,14 +1,21 @@
 # Designsysteem
 
-Handbook of the Femmie app (published as the "Femmie Design System" artifact). One source per value:
+The one design handbook of the Femmie app (decision D-024), published as the "Femmie Design System" artifact. Follow the `design-handboek` skill for every design change.
 
-- `tokens.mjs`: colours copied from `femmie/src/theme/colors.ts`. Other token groups are empty on purpose: the app has none yet.
-- `components.mjs`: one card per component whose StyleSheet was read (state Live, Samenvoegen, Te bouwen or Weg).
-- `bundle.css`: draws the previews. The app does not use it.
-- `sections/`: brand (`README.md`), rules, plan. `inventaris.md` is the template for the generated inventory; `namen.tsv` comes from `namen.mjs`.
+Each fact has one home:
 
-Build: `node designsysteem/gen.mjs <outDir>` writes `<outDir>/project/...` and `<outDir>/contact.html` (all previews on one page).
+| What | Where |
+|---|---|
+| Colour, spacing, radius and type values | the app code: `femmie/src/theme/colors.ts`, `femmie/src/theme/tokens.ts` |
+| What each token is for | `tokens.mjs` |
+| Component cards (state, variants, notes) | `components.mjs`, preview in `previews/<dir>.html` |
+| Brand, voice, foundations | `sections/README.md` |
+| What merges next, in order | `sections/plan.md` |
+| UI rules | `.claude/rules/ui.md` |
+| Which block for which job, with flags | `docs/BUILDING-BLOCKS.md` |
+| Counts of what the screens use today | `inventaris.md`, `namen.tsv` (from `namen.mjs`) |
+| Guard | `femmie/src/__tests__/designGuard.test.ts` |
 
-Guard: `femmie/src/__tests__/handBuiltButtons.test.ts` (ratchet on hand-built buttons).
+Build: `node designsysteem/gen.mjs <outDir>` writes `<outDir>/project/...`. It reads the values from the code and stops when a token has no usage line or a card has no preview.
 
-When a building block lands, set its card to Live, lower the ratchet, rebuild and republish.
+When a building block lands or changes: update its card and preview, its row in `docs/BUILDING-BLOCKS.md` and its guard, rebuild and republish the artifact, and update the Femmie row in `~/.claude/design-handboeken.md`.

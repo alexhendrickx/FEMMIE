@@ -1,6 +1,8 @@
 # Building blocks
 
-The one place that says which UI piece to reuse (decision D-024). Check this page before you build any screen. Reuse first, adjust second, build new last, and add a row here when you build new.
+Which UI piece to reuse for which job (decision D-024). Check this page before you build any screen. Reuse first, adjust second, build new last, and add a row here when you build new.
+
+This guide is part of the one design handbook in `designsysteem/` (see its README): the cards with previews and status live in `designsysteem/components.mjs`, the merge plan in `designsysteem/sections/plan.md`, the rules in `.claude/rules/ui.md`. Every component named in a card has a row here; the guard checks it.
 
 Paths are under `femmie/src/`. Run the guard with `cd femmie && npx jest src/__tests__/designGuard`.
 
@@ -12,6 +14,8 @@ Paths are under `femmie/src/`. Run the guard with `cd femmie && npx jest src/__t
 | Heading above a card or group of rows | `SectionLabel` | `components/common/SectionLabel.tsx` | `size`: `small` (11 pt) or `regular` (13 pt), `style` (margins) | Any grouped list or card | `SectionLabel` |
 | Settings card with an on/off switch | `SettingsToggleRow` | `components/common/SettingsToggleRow.tsx` | `label`, `hint`, `value`, `onValueChange` | A boolean setting (reminders, app lock) | `SettingsToggleRow` |
 | Onboarding step bar with back | `Stepper` | `components/common/Stepper.tsx` | `total`, `current`, `onBack` | Multi-step onboarding | none yet |
+| White card in a screen | `sectionCard` (a style, not yet a component) | `components/PrivacyScreen/PrivacyScreen.tsx`, `components/HealthIntegration/HealthIntegrationScreen.tsx` | none | Do not copy it a third time; it becomes a shared `Card` (plan step 2) | none yet |
+| Confirm deleting all data | `WipeConfirmSheet` | `components/PrivacyScreen/WipeConfirmSheet.tsx` | `visible`, `body`, `onConfirm`, `onCancel` | Only the wipe. New confirmations use `Alert.alert` | `hand-built buttons` |
 | Backup flow page parts | `Screen`, `Title`, `Lead`, `InfoCard`, `Notice`, `ErrorLine`, `Field`, `ReadOnlyField`, `Button`, `LinkButton`, `BackLink`, `ConsentRow`, `ConsentHint` | `components/Backup/ui.tsx` | see the file | Backup screens today. Lock and export screens: reuse these for forms, notices and buttons until they move to `common/` | none yet |
 
 ## Token rules
@@ -31,18 +35,6 @@ Paths are under `femmie/src/`. Run the guard with `cd femmie && npx jest src/__t
 - All UI copy is English, short and plain.
 - Health data never appears in an alert, label or log.
 
-## Later candidates
+## What merges next
 
-Not done yet. Each needs its own change.
-
-| Candidate | Where | Note |
-|-----------|-------|------|
-| Merge `Backup/ui.tsx` `Button` with `PrimaryButton` | `components/Backup/ui.tsx`, `common/PrimaryButton.tsx` | Same job, two looks (50 pt, radius 12 vs 18 pad, radius 16). Pick one family, move `Backup/ui.tsx` to `common/`. |
-| Merge `BackLink`, onboarding back, YouSheet header actions | `Backup/ui.tsx`, `OnboardingScreen.tsx:45`, `YouSheet.tsx:88` | Three back links with three styles. |
-| Card (`sectionCard`) | `PrivacyScreen.tsx`, `HealthIntegrationScreen.tsx` | Same shadow and radius, different padding. Also `infoCard` in `Backup/ui.tsx`. |
-| `SectionLabel` letter-spacing 0.5 variant | `Agenda.tsx:130`, `TodayOutlookCard.tsx:62` | Allowlisted in the guard. |
-| Delete confirmation | `WipeConfirmSheet.tsx` | A custom sheet where the convention is `Alert.alert` with `destructive`. Decide with the owner. |
-| `DataTypeRow`, `ConsentRow` on `SettingsToggleRow` | `HealthIntegration/DataTypeRow.tsx`, `Backup/ui.tsx` | Allowlisted in the guard. |
-| Secondary and text buttons | `Step1Privacy.tsx` restore, `Step3CycleDate.tsx` skip, `WipeConfirmSheet.tsx` cancel | One `SecondaryButton`. |
-| Audit status colours | `HealthIntegration/AuditLog.tsx:12`, `PrivacyScreen.tsx:246` | Four hex values. Add named colours. |
-| Token adoption | all screens | 14 radius values, 17 font sizes, about 180 spacing values are still literal. |
+The ordered list is `designsysteem/sections/plan.md`. Each step needs the owner's yes.

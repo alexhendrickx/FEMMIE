@@ -1,5 +1,5 @@
 Agenda	components/Agenda/Agenda.tsx	2
-BackupFlow	components/Backup/BackupFlow.tsx	1
+BackupFlow	components/Backup/BackupFlow.tsx	2
 BackupSection	components/Backup/BackupSection.tsx	1
 CantUnlockStep	components/Backup/CantUnlockStep.tsx	1
 EnableBackupStep	components/Backup/EnableBackupStep.tsx	1
@@ -7,7 +7,7 @@ RecoveryCodeEntryStep	components/Backup/RecoveryCodeEntryStep.tsx	1
 RecoveryCodeStep	components/Backup/RecoveryCodeStep.tsx	1
 SignInStep	components/Backup/SignInStep.tsx	1
 RestoredStep	components/Backup/SignInStep.tsx	1
-Screen	components/Backup/ui.tsx	5
+Screen	components/Backup/ui.tsx	6
 Title	components/Backup/ui.tsx	5
 Lead	components/Backup/ui.tsx	5
 InfoCard	components/Backup/ui.tsx	2
@@ -37,4 +37,7 @@ WipeConfirmSheet	components/PrivacyScreen/WipeConfirmSheet.tsx	1
 TodayOutlookCard	components/TodayOutlook/TodayOutlookCard.tsx	2
 SettingsScreen	components/You/SettingsScreen.tsx	1
 YouSheet	components/You/YouSheet.tsx	1
+PrimaryButton	components/common/PrimaryButton.tsx	5
+SectionLabel	components/common/SectionLabel.tsx	3
+SettingsToggleRow	components/common/SettingsToggleRow.tsx	1
 Stepper	components/common/Stepper.tsx	1
