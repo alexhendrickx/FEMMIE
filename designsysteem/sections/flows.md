@@ -61,43 +61,49 @@ Host: `components/Onboarding/OnboardingScreen.tsx`. Three steps (`ONBOARDING_STE
 
 ## 3. Today
 
-Host: `App.tsx` `MainApp`. Purpose: one calm look at where she is in her cycle, and one action: log today.
+Host: `App.tsx` `MainApp`. Purpose: one calm look at where she is in her cycle, and one action: log today. Restyled in redesign PR 6 (look only, no new feature).
 
-**Layout, top to bottom**
-1. Top bar: right-aligned round avatar button (40 pt, white, border), `Icon` person, `accessibilityLabel` "Open profile". Opens the You sheet.
-2. `CycleSummary` (`components/CycleRing/CycleSummary.tsx`): `CycleRing` 180 pt (stroke 14, arc coloured by phase: period pink, follicular `today` navy, fertile blue, luteal grey; track `border`) with a big number and a small label, then `PredictionLine`. Tapping the ring opens the Calendar (section 4); its `accessibilityLabel` is "Open today's log", which is wrong.
-3. `TodayOutlookCard` (`components/TodayOutlook/`): white 12 pt card, upper-case title "Today's outlook", headline "Day N · Phase", dotted observations, suggestion, footer with the data basis. Hidden when "Mute phase content" is on.
-4. Floating `Button` (absolute, 16 pt above the bottom, shadow): "＋  Start today", or "✓  Logged — update" when today has a log (`accessibilityLabel` "Start today" or "Update today").
+**Layout, top to bottom** (one scrolling page)
+1. Header: the date as an eyebrow ("Sunday 6 December", 13/600 secondary, `lib/weekStrip.longDate`) over the large title "Today" (34/800). Right: round 44 pt person button on `surface`, `Icon` `person` in `link`, `accessibilityLabel` "Open profile". Opens the You sheet. (`ScreenHeader` as a shared block arrives with the tabs, PR 8.)
+2. `CycleSummary` (`components/CycleRing/CycleSummary.tsx`): `CycleRing` 260 pt (stroke 16, track `border`), then `PredictionLine`.
+   - Segment arcs come from `lib/ringSegments.buildRing`: period (`periodConfirmed`, solid), fertile window (`fertile`, solid), expected next period (the prediction window, `periodPredicted` at 35% opacity, dashed). They follow the same phase model and the same prediction as the line under the ring. The circle stands for one cycle; it stretches when the expected window or today lies beyond the cycle length, so the arcs never overlap at 12 o'clock.
+   - A white marker with a navy border sits on today.
+   - Centre: a caption "Cycle day N" (15/600 secondary), the big number (64/800, `ui-rounded` on iOS, follows Dynamic Type up to 1.2 times), a label, and a chip with the phase name (a dot in the phase colour).
+   - The ring is one element: `accessibilityLabel` "Open calendar", its `accessibilityValue` reads "Cycle day 14 of about 29, fertile window". Tapping it opens the Calendar (section 4).
+   - `PredictionLine`: first line 17/600, range and notes 15 secondary, basis 13 secondary. Copy unchanged (D-031).
+3. `WeekStrip` (`components/common/WeekStrip.tsx`): a `Card` with this week, Monday first. Weekday letter, day number in a 34 pt circle (today filled with `actionFill`), a pink dot under every day that has a log. Display only: taps arrive with the Calendar tab (PR 8).
+4. `TodayOutlookCard` (`components/TodayOutlook/`) on `Card`: `chart` icon and the title "Today's outlook" (15/600), headline "Day N · Phase", dotted observations, suggestion, footer with the data basis. Hidden when "Mute phase content" is on.
+5. `Button` primary at the foot of the content (not floating, scrolls with the page): "Start today", or "Update today" when today has a log (the label and the `accessibilityLabel` are the same).
 
 **Ring text**
-- Predictable: big number is days to the next period; label "days to period", "day to period" or "period due" (0 or less).
-- Not predictable: big number is the cycle day and the label is the phase; with no data "—" and "No data yet".
+- Predictable: big number is days to the next period; label "days to period", "day to period" or "period due" (0 or less); caption "Cycle day N".
+- Not predictable: big number is the cycle day, caption "Cycle day", the phase in the chip; with no data "—" and "No data yet", no chip, no arcs, no marker.
+- Open decision: the redesign spec (conflict 9) wants "Cycle day N" as the big number with the countdown on the range line. Not decided by the owner, so the earlier decision (UX #15, #18) stands.
 
-**PredictionLine states** (`components/CycleRing/PredictionLine.tsx`)
+**PredictionLine states** (`components/CycleRing/PredictionLine.tsx`, range spec D-031)
 | State | When | Text |
 |---|---|---|
 | empty | no cycle day | "Log your period to see predictions" |
-| low | prediction confidence low | "Low confidence — keep logging" |
-| normal | otherwise | "Next period ~ 12 Dec", range "10 Dec–15 Dec", basis line |
+| normal | a period start exists | "Next period ~ 12 Dec", range "10 Dec–15 Dec", the irregular note when cycles vary, the basis line |
 | overdue | today is after the window end | "Period may be late" and the range |
 
-The range spec (`feat/range-prediction`, D-031) rewrites this component and `CycleSummary`; it is not in this base.
+A window is always shown once a period start exists, so there is no "low confidence" state any more.
 
 **TodayOutlookCard states:** hidden (muted); placeholder "Once you have logged a few cycles, this shows what your own history tends to look like around this point." or "No clear pattern for this point in your cycle yet."; ready (observations and suggestion).
 
-**Blocks:** `Button`, `Icon`. Hand-built: avatar, ring, prediction text, outlook card (a cousin of `Card`, moves onto it in PR 6), the floating bar.
+**Blocks:** `Button`, `Icon`, `Card`, `WeekStrip`; the ring is `CycleRing`. Hand-built: the header (until PR 8).
 
-**Entry:** after onboarding or app start. **Exit:** avatar (You sheet), ring (Calendar), button or reminder tap (DailyFlow).
+**Entry:** after onboarding or app start. **Exit:** person button (You sheet), ring (Calendar), button or reminder tap (DailyFlow).
 
 ### Flow table: Today
 
 | # | Step | Screen | User action | Result |
 |---|---|---|---|---|
-| 1 | Open the app | Today | none | `Open profile` and `Start today` visible |
-| 2 | Open the calendar | Today | tap `Open today's log` (the ring) | Calendar sheet "Calendar" |
+| 1 | Open the app | Today | none | `Open profile` visible; `Start today` below the ring, scroll to it |
+| 2 | Open the calendar | Today | tap `Open calendar` (the ring) | Calendar sheet "Calendar" |
 | 3 | Open You | Today | tap `Open profile` | You sheet, title "You" |
 | 4 | Start logging | Today | tap `Start today` | DailyFlow, first question |
-| 5 | After saving | Today | DailyFlow "Done" | Button reads "✓  Logged — update" |
+| 5 | After saving | Today | DailyFlow "Done" | Button reads "Update today"; today's week dot is filled |
 
 ## 4. Calendar sheet
 
@@ -116,7 +122,7 @@ The range spec (`feat/range-prediction`, D-031) rewrites this component and `Cyc
 
 | # | Step | Screen | User action | Result |
 |---|---|---|---|---|
-| 1 | Open | Today | tap `Open today's log` | "Calendar" visible |
+| 1 | Open | Today | tap `Open calendar` | "Calendar" visible |
 | 2 | Scroll | Calendar | swipe up | later months |
 | 3 | Pick a day | Calendar | tap any row | sheet closes, DailyFlow opens on today |
 | 4 | Close | Calendar | tap `Close` | back on Today |
@@ -133,7 +139,7 @@ The range spec (`feat/range-prediction`, D-031) rewrites this component and `Cyc
 - Single-choice steps (flow, mood, energy, sleep) save the answer to local state and advance on tap. There is no skip and no "Next" button on them; the only ways forward are an answer or leaving.
 - Back goes one step; on the first step Back closes. Answers stay when going back.
 - Nothing is saved until "Done" on the last step. Close, Back on the first step or the system back discards everything.
-- "Done" saves one `DailyLog` for today with `saveLog`, which replaces the whole day. A re-log ("Logged — update") starts with empty answers, so an update overwrites earlier entries of that day.
+- "Done" saves one `DailyLog` for today with `saveLog`, which replaces the whole day. A re-log ("Update today") starts with empty answers, so an update overwrites earlier entries of that day.
 - A light selection haptic fires on every pick and on every chip toggle; a success haptic fires when the done step shows (also under Reduce Motion). A picked card stays on screen for 250 ms and then the step advances; taps during those 250 ms are ignored, and Back or Close during them cancels the advance. No animation between steps.
 
 **Steps**
@@ -164,7 +170,7 @@ The symptoms step has a `Button`: "All good" when nothing is picked, "Next" othe
 | 3 | Energy | energy | tap `Okay` | "How did you sleep?" |
 | 4 | Sleep | sleep | tap `Great` | "Anything else?" |
 | 5 | Symptoms | symptoms | tap `Cramps`, then "Next" (or "All good" with none) | "Logged for today" |
-| 6 | Done | insight | tap "Done" | Modal closes; Today button reads "✓  Logged — update" |
+| 6 | Done | insight | tap "Done" | Modal closes; Today button reads "Update today" |
 | 7 | Back | any | tap `Back` | previous step with the answer still marked |
 | 8 | Leave | any | tap `Close` | modal closes, nothing saved |
 
@@ -339,9 +345,9 @@ Backup calls hit the real Supabase project. Run these against the test backend (
 1. The README and the project CLAUDE.md say "two tabs, Today and You". The code has no tabs: Today plus a You sheet. CLAUDE.md also names React Native 0.79 and Expo 53; `package.json` has 0.86 and Expo 57.
 2. "Light only" holds: no screen reads the colour scheme.
 3. "No icon set yet, no emoji as icons" was broken by the code. Redesign PR 3 added `Icon` (D-037) and moved onboarding, the Today avatar, Agenda chips, You list, Privacy and Health onto it, and `BackupSection`'s inline cloud into it. DailyFlow followed in redesign PR 4; the emoji ratchet in `designGuard.test.ts` is at 0.
-4. The ring's label says "Open today's log" but opens the Calendar.
+4. Fixed in redesign PR 6: the ring's label said "Open today's log" but opens the Calendar; it now reads "Open calendar".
 5. A Calendar row ignores the tapped date and opens today's log.
-6. "Logged — update" starts with empty answers and replaces the whole day.
+6. "Update today" starts with empty answers and replaces the whole day.
 7. Onboarding promises "You can change this later" for the cycle length; Settings has no such row.
 8. Single-choice steps cannot be skipped; only "Anything else?" can be passed with "All good".
 9. `Agenda`'s comment points to a You > History view that does not exist.

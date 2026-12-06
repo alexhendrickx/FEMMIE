@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import {
   SafeAreaView,
+  ScrollView,
   View,
   Text,
   TouchableOpacity,
@@ -21,8 +22,11 @@ import { YouSheet } from './src/components/You';
 import { CalendarModal } from './src/components/Calendar';
 import { useLogStore, isLogStoreHydrationSettled, onLogStoreHydrationSettled } from './src/store/logStore';
 import { colors } from './src/theme/colors';
+import { fontSize, MIN_TAP_TARGET, spacing } from './src/theme/tokens';
 import { Button } from './src/components/common/Button';
 import { Icon } from './src/components/common/Icon';
+import { WeekStrip } from './src/components/common/WeekStrip';
+import { longDate } from './src/lib/weekStrip';
 import {
   extractPeriodStarts,
   currentCycleDay,
@@ -82,35 +86,37 @@ function MainApp() {
     const isLikelyPeriod = phase === 'period';
     return { cycleDay, isLikelyPeriod };
   }, [logs, today]);
+  const loggedDates = useMemo(() => Object.keys(logs), [logs]);
 
   return (
     <>
       <SafeAreaView style={styles.safe}>
-        <View style={styles.screen}>
-          <View style={styles.topBar}>
-            <View style={styles.topBarSpacer} />
+        <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+          <View style={styles.header}>
+            <View style={styles.titleBlock}>
+              <Text style={styles.eyebrow}>{longDate(today)}</Text>
+              <Text style={styles.title} accessibilityRole="header">Today</Text>
+            </View>
             <TouchableOpacity
               style={styles.avatarButton}
               onPress={() => setYouOpen(true)}
               accessibilityRole="button"
               accessibilityLabel="Open profile"
             >
-              <Icon name="person" size={20} color={colors.textSecondary} />
+              <Icon name="person" size={20} color={colors.link} />
             </TouchableOpacity>
           </View>
 
           <CycleSummary onPressRing={() => setCalendarOpen(true)} />
+          <WeekStrip today={today} loggedDates={loggedDates} style={styles.card} />
           <TodayOutlookCard />
 
-          <View style={styles.bottomBar}>
-            <Button
-              label={alreadyLogged ? '✓  Logged — update' : '＋  Start today'}
-              onPress={() => setFlowOpen(true)}
-              accessibilityLabel={alreadyLogged ? 'Update today' : 'Start today'}
-              shadow
-            />
-          </View>
-        </View>
+          <Button
+            label={alreadyLogged ? 'Update today' : 'Start today'}
+            onPress={() => setFlowOpen(true)}
+            style={styles.cta}
+          />
+        </ScrollView>
 
         <DailyFlow
           visible={flowOpen}
@@ -211,28 +217,27 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
   },
-  topBar: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    paddingHorizontal: 20,
-    paddingTop: 8,
+  content: {
+    paddingBottom: spacing.xxl,
   },
-  topBarSpacer: { flex: 1 },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.sm,
+  },
+  titleBlock: { flex: 1, gap: 2 },
+  eyebrow: { fontSize: fontSize.small, fontWeight: '600', color: colors.textSecondary },
+  title: { fontSize: fontSize.largeTitle, fontWeight: '800', color: colors.text },
   avatarButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: MIN_TAP_TARGET,
+    height: MIN_TAP_TARGET,
+    borderRadius: MIN_TAP_TARGET / 2,
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  bottomBar: {
-    position: 'absolute',
-    bottom: 16,
-    left: 20,
-    right: 20,
-    gap: 4,
-  },
+  card: { marginHorizontal: spacing.lg, marginTop: spacing.md },
+  cta: { marginHorizontal: spacing.lg, marginTop: spacing.xl },
 });

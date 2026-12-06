@@ -9,7 +9,7 @@ RecoveryCodeEntryStep	components/Backup/RecoveryCodeEntryStep.tsx	1
 RecoveryCodeStep	components/Backup/RecoveryCodeStep.tsx	1
 SignInStep	components/Backup/SignInStep.tsx	1
 RestoredStep	components/Backup/SignInStep.tsx	1
-Screen	components/Backup/ui.tsx	6
+Screen	components/Backup/ui.tsx	7
 Title	components/Backup/ui.tsx	5
 Lead	components/Backup/ui.tsx	5
 InfoCard	components/Backup/ui.tsx	2
@@ -22,7 +22,7 @@ ConsentRow	components/Backup/ui.tsx	2
 ConsentHint	components/Backup/ui.tsx	2
 CalendarModal	components/Calendar/CalendarModal.tsx	1
 CycleRing	components/CycleRing/CycleRing.tsx	2
-CycleSummary	components/CycleRing/CycleSummary.tsx	1
+CycleSummary	components/CycleRing/CycleSummary.tsx	2
 PredictionLine	components/CycleRing/PredictionLine.tsx	1
 DailyFlow	components/DailyFlow/DailyFlow.tsx	2
 LoggedCheck	components/DailyFlow/LoggedCheck.tsx	1
@@ -42,9 +42,10 @@ SettingsScreen	components/You/SettingsScreen.tsx	1
 YouSheet	components/You/YouSheet.tsx	2
 Button	components/common/Button.tsx	15
 LinkButton	components/common/Button.tsx	6
-Card	components/common/Card.tsx	5
-Icon	components/common/Icon.tsx	13
+Card	components/common/Card.tsx	7
+Icon	components/common/Icon.tsx	14
 OptionCard	components/common/OptionCard.tsx	1
 SectionLabel	components/common/SectionLabel.tsx	3
 SettingsRow	components/common/SettingsRow.tsx	3
 Stepper	components/common/Stepper.tsx	2
+WeekStrip	components/common/WeekStrip.tsx	1

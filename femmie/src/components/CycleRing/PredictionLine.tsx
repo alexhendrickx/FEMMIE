@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../theme/colors';
+import { fontSize } from '../../theme/tokens';
 import type { Prediction } from '../../types/cycle';
 import { PREDICTION_COPY, fillCopy } from '../../lib/cycle';
 
@@ -28,7 +29,7 @@ export function PredictionLine({ state, prediction }: PredictionLineProps) {
   if (state === 'overdue') {
     return (
       <View>
-        <Text style={[styles.line, styles.muted]}>{PREDICTION_COPY.late}</Text>
+        <Text style={styles.line}>{PREDICTION_COPY.late}</Text>
         <Text style={styles.subLine}>{rangeLabel}</Text>
       </View>
     );
@@ -48,23 +49,20 @@ export function PredictionLine({ state, prediction }: PredictionLineProps) {
 
 const styles = StyleSheet.create({
   line: {
-    fontSize: 15,
+    fontSize: fontSize.row,
     fontWeight: '600',
     color: colors.text,
     textAlign: 'center',
   },
-  muted: {
-    color: colors.textMuted,
-  },
   subLine: {
-    fontSize: 13,
+    fontSize: fontSize.body,
     color: colors.textSecondary,
     textAlign: 'center',
     marginTop: 2,
   },
   basis: {
-    fontSize: 11,
-    color: colors.textMuted,
+    fontSize: fontSize.small,
+    color: colors.textSecondary,
     textAlign: 'center',
     marginTop: 4,
   },
