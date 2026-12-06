@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { encryptedStorage } from '../services/secureStorage';
 import type { DailyLog } from '../types/logging';
+import { localTodayISO } from '../lib/timezone';
 
 /**
  * v0: pre-"daily ritual" shape (shortcuts, reminderTime, quickSymptomIds,
@@ -61,10 +62,6 @@ export function isLogStoreHydrationSettled(): boolean {
 export function onLogStoreHydrationSettled(listener: () => void): () => void {
   hydrationListeners.add(listener);
   return () => hydrationListeners.delete(listener);
-}
-
-function todayISO(): string {
-  return new Date().toISOString().slice(0, 10);
 }
 
 interface LogState {
@@ -131,7 +128,7 @@ export const useLogStore = create<LogState>()(
       },
 
       hasLoggedToday() {
-        return Boolean(get().logs[todayISO()]);
+        return Boolean(get().logs[localTodayISO()]);
       },
 
       setReminder(enabled) {
