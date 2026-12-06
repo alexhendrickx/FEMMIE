@@ -156,7 +156,10 @@ Wiring (jest with the bridge mocked):
 - Sample source name is "Femmie" (set by the OS from the app).
 - Apple Health metadata keys and Health Connect client IDs behave as documented: the device spike confirms before the build continues.
 
-## Owner questions
+## Owner questions (answered)
+
+The owner chose the recommended option (A) for every question below on 2026-12-06; see D-033 and D-035 in `docs/DECISIONS.md`.
+
 
 1. **Library: switch iOS to `@kingstinct/react-native-healthkit`?**
    - A. Yes, switch (recommended): maintained, supports metadata and delete; drops the patch.
