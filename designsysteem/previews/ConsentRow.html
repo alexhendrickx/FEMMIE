@@ -1,0 +1,24 @@
+<!-- @dsCard group="Forms" height=200 subtitle="off, on" -->
+<style>
+html,body{margin:0;background:var(--background);font-family:var(--font-sans,-apple-system,system-ui,sans-serif);color:var(--text);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+.stage{display:flex;flex-wrap:wrap;gap:24px;padding:20px;align-items:flex-start}
+.state{display:flex;flex-direction:column;gap:8px;width:300px}
+.cap{font-size:12px;line-height:16px;color:var(--textSecondary)}
+button{font-family:inherit;cursor:pointer}
+.sw{position:relative;flex:none;width:51px;height:31px;border-radius:16px;background:var(--switchTrackOff)}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16)}
+.sw.on::after{left:22px}
+.cs{display:flex;flex-direction:column;gap:2px;background:var(--surface);border-radius:var(--radius-card);padding:12px 14px 0}
+.row{display:flex;align-items:flex-start;gap:12px;min-height:44px}
+.sw.on{background:var(--switchTrackOn)}
+.tx{display:flex;flex-direction:column;gap:4px;flex:1}
+.t{font-size:15px;font-weight:600;color:var(--text)}
+.h{font-size:13px;line-height:18px;color:var(--textSecondary)}
+.lk{display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;color:var(--link);text-decoration:none;align-self:flex-start}
+.state{width:340px}
+</style>
+<div class="stage">
+<div class="state"><div class="cap">Off (submit stays disabled)</div><div class="cs"><div class="row" role="switch" aria-checked="false"><span class="sw "></span><div class="tx"><span class="t">Back up my cycle logs</span><span class="h">They're health data. You can stop any time by deleting your backup.</span></div></div><a class="lk" href="#">How we handle it</a></div></div>
+<div class="state"><div class="cap">On</div><div class="cs"><div class="row" role="switch" aria-checked="true"><span class="sw on"></span><div class="tx"><span class="t">Back up my cycle logs</span><span class="h">They're health data. You can stop any time by deleting your backup.</span></div></div><a class="lk" href="#">How we handle it</a></div></div>
+</div>

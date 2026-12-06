@@ -1,0 +1,23 @@
+<!-- @dsCard group="Forms" height=170 subtitle="default, with helper, read-only" -->
+<style>
+html,body{margin:0;background:var(--background);font-family:var(--font-sans,-apple-system,system-ui,sans-serif);color:var(--text);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+.stage{display:flex;flex-wrap:wrap;gap:24px;padding:20px;align-items:flex-start}
+.state{display:flex;flex-direction:column;gap:8px;width:300px}
+.cap{font-size:12px;line-height:16px;color:var(--textSecondary)}
+button{font-family:inherit;cursor:pointer}
+.sw{position:relative;flex:none;width:51px;height:31px;border-radius:16px;background:var(--switchTrackOff)}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16)}
+.sw.on::after{left:22px}
+.fd{display:flex;flex-direction:column;gap:4px}
+.fd label{font-size:13px;font-weight:600;color:var(--text)}
+.in{min-height:46px;width:100%;border:1px solid var(--border);border-radius:var(--radius-md);padding:0 12px;font:inherit;font-size:16px;color:var(--text);background:var(--surface)}
+.in::placeholder{color:var(--textMuted)}
+.ro{display:flex;align-items:center;background:var(--background);color:var(--textSecondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hp{margin:0;font-size:13px;line-height:18px;color:var(--textSecondary)}
+</style>
+<div class="stage">
+<div class="state"><div class="cap">Default</div><div class="fd"><label for="f1">Email</label><input id="f1" class="in" type="email" value="sam@example.com"></div></div>
+<div class="state"><div class="cap">With helper</div><div class="fd"><label for="f2">Password</label><input id="f2" class="in" type="password" value="correcthorse"><p class="hp">At least 10 characters. Your password never leaves this phone.</p></div></div>
+<div class="state"><div class="cap">Read-only</div><div class="fd"><label>Signed in as</label><div class="in ro" aria-label="Signed in as: sam@example.com">sam@example.com</div></div></div>
+</div>

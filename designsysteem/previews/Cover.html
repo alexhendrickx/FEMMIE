@@ -1,0 +1,27 @@
+<!-- @dsCard height=300 -->
+<style>
+html,body{margin:0;height:100%;background:var(--background);font-family:var(--font-sans, -apple-system, system-ui, sans-serif)}
+.wrap{position:relative;width:960px;height:300px}
+svg{position:absolute;left:0;top:0}
+.pink{fill:var(--periodConfirmed)}.blue{fill:var(--fertile)}.tint{fill:var(--fertileAccent)}.blush{fill:var(--noticeBackground)}.ink{fill:var(--text)}.ground{fill:var(--surface)}
+.name{position:absolute;left:40px;bottom:64px;margin:0;font-size:120px;line-height:.92;font-weight:700;color:var(--text);max-width:440px}
+.tag{position:absolute;left:44px;bottom:36px;margin:0;font-size:14px;color:var(--textSecondary);max-width:440px}
+</style>
+<div class="wrap">
+<svg width="960" height="300" viewBox="0 0 960 300" aria-hidden="true">
+<!-- blocks: periodConfirmed 240x300 slab, fertile 160x140, fertileAccent 160x160, text ink 80x80, noticeBackground 240x120 -->
+<!-- arrangement: one tall pink slab with satellites, bleeding off the top and right edge -->
+<!-- pattern: discs and pills from radius-panel and half-sides, the cycle ring as a motif ("soft, friendly, large radii") -->
+<!-- steps: space-xxl 24 gaps, radius-panel 20, radius-cta 16 -->
+<rect class="blush" x="480" y="180" width="240" height="120" rx="20"/>
+<rect class="pink" x="720" y="0" width="240" height="300"/>
+<rect class="tint" x="560" y="0" width="160" height="160" rx="20"/>
+<rect class="blue" x="480" y="24" width="56" height="136" rx="28"/>
+<circle class="ground" cx="840" cy="150" r="72"/>
+<circle class="pink" cx="840" cy="150" r="48"/>
+<circle class="ink" cx="640" cy="240" r="24"/>
+<rect class="pink" x="680" y="216" width="16" height="48" rx="8"/>
+</svg>
+<p class="name">Femmie</p>
+<p class="tag">The period tracker that can't read your data.</p>
+</div>
