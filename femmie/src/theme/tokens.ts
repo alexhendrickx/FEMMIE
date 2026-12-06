@@ -20,6 +20,10 @@ export const radius = {
   card: 14,
   cta: 16,
   panel: 20,
+  /** Buttons (redesign). Grouped cards use `card`, also 14. */
+  control: 14,
+  /** Icon tiles in list rows. */
+  tile: 7,
 } as const;
 
 export const fontSize = {
@@ -35,6 +39,12 @@ export const fontSize = {
   title: 20,
   /** Screen titles. */
   heading: 26,
+  /** List row labels (inset grouped rows). */
+  row: 17,
+  /** Option labels in the daily log. */
+  option: 18,
+  /** Large title at the top of a tab. */
+  largeTitle: 34,
 } as const;
 
 /** Smallest comfortable tap target, in points (Apple HIG, Material uses 48dp). */

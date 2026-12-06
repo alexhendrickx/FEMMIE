@@ -14,6 +14,8 @@ export const colors = {
   danger: '#C62828',
   success: '#2E7D5B',
   link: '#B8475F',
+  /** Fill of every call-to-action button. Same value as `link`: white on it is 5.12:1 (D-038). */
+  actionFill: '#B8475F',
   noticeBackground: '#FDEEF1',
   switchTrackOn: '#34C759',
   switchTrackOff: '#E3E3EA',
