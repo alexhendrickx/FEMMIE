@@ -72,7 +72,7 @@ export function SettingsScreen({ onOpenBackup }: SettingsScreenProps) {
         <SectionLabel size="regular">Notifications</SectionLabel>
         <Card variant="grouped">
           <SettingsRow
-            icon="sleep"
+            icon="bell"
             tile="tileIndigo"
             label="Daily reminder"
             hint="A gentle nudge at 21:30 each evening"
@@ -100,7 +100,7 @@ export function SettingsScreen({ onOpenBackup }: SettingsScreenProps) {
         <SectionLabel size="regular">Your data</SectionLabel>
         <Card variant="grouped">
           <SettingsRow
-            icon="chart"
+            icon="share"
             tile="tileGreen"
             label="Export my data"
             hint="Save a copy of your logs"

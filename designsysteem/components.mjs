@@ -9,7 +9,7 @@ export const COMPONENTS = [
     summary: 'The one button of the app. Primary is the pink call to action: one per screen, disable it instead of hiding it.',
     note: 'Height 50, compact 44, radius `radius-control` (14). Primary: `actionFill` with white 16/700 text (5.12:1, D-038); `actionFill` is the only call-to-action fill. Disabled is opacity 0.45; busy shows a spinner and blocks presses. Replaced `PrimaryButton` and the Backup `Button` (plan step 1). `shadow` gives the welcome and Today buttons a soft glow.' },
   { name: 'Icon', dir: 'Icon', state: 'Live', file: 'components/common/Icon.tsx',
-    variants: '44 names, any colour, any size (default 24)',
+    variants: '46 names, any colour, any size (default 24)',
     summary: 'The one icon block: an SF Symbol on iOS, a matching line drawing (react-native-svg) on Android. No emoji as icons anywhere (D-037).',
     note: 'One `name` from the closed list `ICON_NAMES` (`types/icons.ts`), plus `size` and `color`. The glyph tables are `SF_SYMBOLS` and `SVG_PATHS` in `theme/iconGlyphs.ts`; a test checks every name has both. SF Symbols has no neutral or sad face and no drop levels, so the mood faces, flow drops and the dot are the line drawing on iOS too. Decorative: the control around it carries the accessibility label. New name: add it to the list and to both tables, then rerun the preview. Backup `CloudIcon` moved in as `cloudOff` and `cloudCheck`.' },
   { name: 'SectionLabel', dir: 'SectionLabel', state: 'Live', file: 'components/common/SectionLabel.tsx',
