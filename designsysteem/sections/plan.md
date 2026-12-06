@@ -9,5 +9,5 @@ Order, each step its own PR with the owner's yes. Lower the matching ratchet in 
 5. **Move the rest of `Backup/ui.tsx` to `common/`.** `Field`, `Notice`, `ErrorLine`, `InfoCard`, `ConsentRow`, so lock, export and later screens import from one place. Put `DataTypeRow` and `ConsentRow` on `SettingsRow` where they fit.
 6. **Token adoption.** 14 radius values, 17 font sizes and about 180 spacing values are still literal. Replace them screen by screen with `theme/tokens.ts`. Owner question: may the scale move some values by 1 to 2 px?
 7. **Colour leftovers.** Contrast of the button fill is done (redesign PR 1 and 2): `actionFill` `#B8475F`, white on it 5.12:1, covered by `colorContrast.test.ts`. Still open: Name the three `AuditLog` status colours and the Privacy badge tint in `colors.ts` (the "hardcoded colours" ratchet). `periodConfirmed` and `periodPredicted` are the same value. `textMuted` on `background` is 2.6:1, under 4.5:1: it must not carry information (open).
-8. **SectionLabel leftovers.** The letter-spacing 0.5 labels in `Agenda.tsx` and `TodayOutlookCard.tsx`.
+8. **SectionLabel leftovers.** The letter-spacing 0.5 label in `TodayOutlookCard.tsx` (the one in `Agenda.tsx` went with it in redesign PR 7).
 9. **In-app catalog** (a dev-only screen showing each block) and golden screenshots, once steps 1 to 4 are done.

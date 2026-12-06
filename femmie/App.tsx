@@ -132,7 +132,7 @@ function MainApp() {
         <CalendarModal
           visible={calendarOpen}
           onClose={() => setCalendarOpen(false)}
-          onDayLog={() => {
+          onLogToday={() => {
             setCalendarOpen(false);
             setFlowOpen(true);
           }}

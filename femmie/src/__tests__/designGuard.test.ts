@@ -86,7 +86,6 @@ describe('hand-built buttons', () => {
   const BUTTON_STYLE = /^\s+\w*(?:Btn|Button): *\{/gm;
   const ALLOWED: Record<string, number> = {
     '../App.tsx': 1, // avatarButton
-    'components/Onboarding/Step3CycleDate.tsx': 1, // navBtn: month arrows (icon button)
     'components/Onboarding/Step4CycleLength.tsx': 1, // stepBtn: round minus and plus
     'components/PrivacyScreen/WipeConfirmSheet.tsx': 2, // confirmBtn, cancelBtn
   };
@@ -98,9 +97,7 @@ describe('hand-built buttons', () => {
 describe('SectionLabel', () => {
   // A hand-rolled section label: bold, muted, upper-case.
   const HAND_ROLLED = /fontWeight:\s*'700',\s*color:\s*colors\.textMuted,\s*textTransform:\s*'uppercase'/g;
-  const ALLOWED: Record<string, number> = {
-    'components/Agenda/Agenda.tsx': 1, // monthHeader, letterSpacing 0.5
-  };
+  const ALLOWED: Record<string, number> = {};
   it('is the only place that styles a muted upper-case label', () => {
     expectRatchet(offenders(HAND_ROLLED), ALLOWED);
   });
@@ -118,9 +115,7 @@ describe('SettingsRow', () => {
   });
   // A hand-rolled chevron text node outside common/ is a hand-rolled navigation row.
   const CHEVRON = />\s*›\s*</g;
-  const ALLOWED_CHEVRON: Record<string, number> = {
-    'components/Onboarding/Step3CycleDate.tsx': 1, // inline step arrow
-  };
+  const ALLOWED_CHEVRON: Record<string, number> = {};
   it('is the only place that renders a settings chevron in JSX', () => {
     expectRatchet(offenders(CHEVRON), ALLOWED_CHEVRON);
   });
@@ -161,6 +156,26 @@ describe('WeekStrip', () => {
     expect(app).toMatch(/<WeekStrip\b/);
     const strip = FILES.find((f) => rel(f.rel) === 'components/common/WeekStrip.tsx')!.source;
     expect(strip).toMatch(/lib\/weekStrip/);
+  });
+});
+
+describe('MonthGrid', () => {
+  // A hand-built month grid: a style key for the day cells or the month header outside the block.
+  const HAND_ROLLED = /^\s+(?:cellWrap|cellSelected|cellText\w*|monthHeader|monthLabel|navChevron): *\{/gm;
+  it('is the only place that draws a month of days', () => {
+    expectRatchet(offenders(HAND_ROLLED), {});
+  });
+  it('is used by the Calendar (display) and onboarding step 2 (pick), with its days from lib/monthGrid', () => {
+    const calendar = FILES.find((f) => rel(f.rel) === 'components/Calendar/CalendarModal.tsx')!.source;
+    const step = FILES.find((f) => rel(f.rel) === 'components/Onboarding/Step3CycleDate.tsx')!.source;
+    const grid = FILES.find((f) => rel(f.rel) === 'components/common/MonthGrid.tsx')!.source;
+    expect(calendar).toMatch(/<MonthGrid\b[^>]*mode="display"/);
+    expect(step).toMatch(/<MonthGrid\b[^>]*mode="pick"/);
+    expect(grid).toMatch(/lib\/monthGrid/);
+  });
+  it('replaced Agenda: no second list of days in the Calendar', () => {
+    expect(FILES.filter((f) => /Agenda/.test(f.rel))).toEqual([]);
+    expect(offenders(/<Agenda\b/g)).toEqual({});
   });
 });
 

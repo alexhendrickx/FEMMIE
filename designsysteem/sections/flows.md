@@ -34,11 +34,11 @@ Host: `components/Onboarding/OnboardingScreen.tsx`. Three steps (`ONBOARDING_STE
 
 ### 2.2 Step 2, last period (`Step3CycleDate.tsx`)
 - **Purpose:** seed the first cycle so Today is alive on day one.
-- **Layout:** title "When did your last period start?", body "Helps Femmie predict your next cycle. Skip if you're not sure."; a white month grid card (month label, ‹ › month buttons, weekday row, day cells); foot: `Button` "Next →" and a `LinkButton` "Skip for now".
-- **Behaviour:** future days and days of other months are disabled; the › button is disabled on the current month; tapping a day selects one (single select); "Next →" is disabled until a day is chosen.
-- **Day cell accessibility label:** the ISO date (`2026-12-01`). Maestro uses the regex `\d{4}-\d{2}-01`.
+- **Layout:** title "When did your last period start?", body "Helps Femmie predict your next cycle. Skip if you're not sure."; `MonthGrid` in `pick` mode (white card: month name, previous and next as 44 pt icon buttons, weekday letters, 38 pt day circles); foot: `Button` "Next →" and a `LinkButton` "Skip for now".
+- **Behaviour:** future days are disabled and the days of other months are blank (no cell, no label); the next-month button is disabled on the current month; tapping a day selects one (single select, filled with `actionFill`); today is bold in the link colour; "Next →" is disabled until a day is chosen.
+- **Day cell accessibility label:** exactly the ISO date (`2026-12-01`), no suffix. Maestro uses the regex `\d{4}-\d{2}-01`. The nav buttons read "Previous month" and "Next month".
 - **Exit:** "Next →" passes the date; "Skip for now" passes `null`; both go to 2.3. Back chevron goes to 2.1.
-- **Blocks:** `Button`, `LinkButton`. Hand-built: the month grid, nav buttons.
+- **Blocks:** `MonthGrid` (pick), `Button`, `LinkButton`.
 
 ### 2.3 Step 3, cycle length (`Step4CycleLength.tsx`)
 - **Layout:** title "How long is your cycle?", body "The number of days from one period to the next. Most are 24 to 32. You can change this later."; card with a big number (64/800 pink), "days", a decorative track, scale ends 21 and 35, and two round buttons "–" (label "Shorter cycle") and "+" ("Longer cycle"); foot `Button` "Done".
@@ -107,25 +107,27 @@ A window is always shown once a period start exists, so there is no "low confide
 
 ## 4. Calendar sheet
 
-`components/Calendar/CalendarModal.tsx`, a `pageSheet` modal. **Purpose:** look at the whole cycle, past and predicted. **Entry:** the ring. **Exit:** the × button (label "Close"), a swipe down, or tapping a day.
+`components/Calendar/CalendarModal.tsx`, a `pageSheet` modal (the tab comes in redesign PR 8). **Purpose:** look at the cycle month by month, past and expected. **Entry:** the ring. **Exit:** the × button (label "Close") or a swipe down.
 
-**Layout:** header bar on `surface` with the title "Calendar" and ×; below it `Agenda` (`components/Agenda/Agenda.tsx`), a scrolling list grouped by month. Each month has an upper-case month label. Each row is a 52 pt date block (weekday, day number) plus the detail.
-- Date block colour by state: period solid pink with white text, fertile `fertileAccent`, predicted a pink tint with a border, today navy, otherwise white.
-- Detail: chips with an `Icon` and label for what was logged ("Mood · Good"), or the state label ("Period", "Predicted period", "Fertile window"), or "Nothing logged"; a "Cycle day N" caption.
-- A row is a button with the label "2026-12-06, Period, today" (ISO date, state, today).
+**Layout:** header with × (label "Close"), the title "Calendar" and a `LinkButton` "Today" (jumps to the current month and selects today). Below, a scroll view on `background`:
+- `MonthGrid` in `display` mode: a white card with the month name, previous and next (44 pt), weekday letters and 38 pt day circles. Today is filled `actionFill`, period days `periodConfirmed`, fertile days `fertileAccent`, expected days get a dashed `link` ring, a dot under a logged day, the selected day a `text` ring. A legend sits under the card: Period, Expected, Fertile window.
+- The selected day: a caption in `SectionLabel` ("SUNDAY 6 DECEMBER · CYCLE DAY 14", no cycle day when unknown) over an inset grouped `Card` with one row per logged entry ("Flow" "medium"), or the state ("Expected period", "Fertile window") when the day has no log of its own, or "Nothing logged". From `lib/dayDetail`.
+- When the selected day is today: a `Button` "Log today" (nothing logged yet) or "Update today".
+- A day reads "2026-12-06, Period, today, logged" (ISO date, state, today, logged).
 
-**Behaviour:** tapping any row closes the Calendar and opens DailyFlow for today. The tapped date is ignored (`onDayLog` in `App.tsx`), so a past day cannot be edited today.
+**Behaviour:** tapping a day selects it and shows its summary; the sheet stays open. "Log today" or "Update today" closes the Calendar and opens DailyFlow for today. A past day cannot be edited (a later feature). Each opening starts on today in the current month.
 
-**States:** empty (no logs: rows show "Nothing logged" with predicted blocks only when predictions exist); no loading or error state (all local).
+**States:** empty (no logs: no dots or colours, today selected, "Nothing logged"); no loading or error state (all local).
 
-**Blocks:** none shared. Hand-built: header, `Agenda`, chips. The comment in `Agenda.tsx` mentions a You > History view that no longer exists; `components/CycleCalendar/` holds only `utils.ts`.
+**Blocks:** `MonthGrid`, `Card` (grouped), `SectionLabel`, `Button`, `LinkButton`. Hand-built: the header and the detail rows.
 
 | # | Step | Screen | User action | Result |
 |---|---|---|---|---|
-| 1 | Open | Today | tap `Open calendar` | "Calendar" visible |
-| 2 | Scroll | Calendar | swipe up | later months |
-| 3 | Pick a day | Calendar | tap any row | sheet closes, DailyFlow opens on today |
-| 4 | Close | Calendar | tap `Close` | back on Today |
+| 1 | Open | Today | tap `Open calendar` | "Calendar" visible, today selected |
+| 2 | Pick a day | Calendar | tap a day | caption and rows show that day; no "Log today" unless it is today |
+| 3 | Other month | Calendar | tap `Previous month` | the month before; "Today" brings it back |
+| 4 | Log | Calendar | tap "Log today" or "Update today" | sheet closes, DailyFlow opens on today |
+| 5 | Close | Calendar | tap `Close` | back on Today |
 
 ## 5. DailyFlow, the step-by-step log
 
@@ -330,15 +332,16 @@ Backup calls hit the real Supabase project. Run these against the test backend (
 | `Button` (primary) | Onboarding 1 to 3, Today, DailyFlow (symptoms, done), Export, LockScreen |
 | `Stepper` | Onboarding (variant onboarding), DailyFlow header (variant log) |
 | `OptionCard` | DailyFlow (cards and chips) |
-| `Icon` | Onboarding 1, Today avatar, Agenda chips, You list, Privacy, Health, Backup S1, DailyFlow (every answer icon) |
+| `Icon` | Onboarding 1, Today avatar, MonthGrid nav, You list, Privacy, Health, Backup S1, DailyFlow (every answer icon) |
 | `SectionLabel` | Settings, Privacy, Health |
 | `SettingsRow` | Settings (App lock, Daily reminder, Mute phase content, Export my data), the You list |
 | `LockScreen` | AppLockGate (lock and shield) |
 | `Button` (secondary, danger, busy), `LinkButton` | Backup S2 to S8, Export (CSV, Cancel), Onboarding 1 and 2 (Restore from backup, Skip for now), Health (Sync now, Grant access), Privacy (Delete all my data) |
 | `Field`, `ReadOnlyField`, `ConsentRow`, `Notice`, `ErrorLine`, `InfoCard`, `BackLink` | Backup S2 to S8, Export |
-| `Card` | Privacy (plain), Health (rows), Settings and the You list (grouped) |
+| `Card` | Privacy (plain), Health (rows), Settings and the You list (grouped), the Calendar day rows (grouped) |
+| `MonthGrid` | Onboarding 2 (pick), Calendar (display) |
 | `WipeConfirmSheet` | Privacy |
-| none yet (hand-built) | Today ring and outlook card, Agenda, Health rows, Backup S1 card |
+| none yet (hand-built) | Today ring and outlook card, Health rows, Backup S1 card |
 
 ## Mismatches found while reading the code
 
@@ -346,9 +349,9 @@ Backup calls hit the real Supabase project. Run these against the test backend (
 2. "Light only" holds: no screen reads the colour scheme.
 3. "No icon set yet, no emoji as icons" was broken by the code. Redesign PR 3 added `Icon` (D-037) and moved onboarding, the Today avatar, Agenda chips, You list, Privacy and Health onto it, and `BackupSection`'s inline cloud into it. DailyFlow followed in redesign PR 4; the emoji ratchet in `designGuard.test.ts` is at 0.
 4. Fixed in redesign PR 6: the ring's label said "Open today's log" but opens the Calendar; it now reads "Open calendar".
-5. A Calendar row ignores the tapped date and opens today's log.
+5. Redesign PR 7: the Calendar no longer opens today's log for any tapped date. A tap selects the day and shows its summary; only today offers "Log today" or "Update today". Editing a past day is still a later feature.
 6. "Update today" starts with empty answers and replaces the whole day.
 7. Onboarding promises "You can change this later" for the cycle length; Settings has no such row.
 8. Single-choice steps cannot be skipped; only "Anything else?" can be passed with "All good".
-9. `Agenda`'s comment points to a You > History view that does not exist.
+9. Gone in redesign PR 7: `Agenda` (and its comment about a You > History view) was removed with `lib/agenda.ts`.
 10. Existing Maestro flows (`app-lock`, `data-export`, `persistence`, `restore-onboarding`) rely on the labels `Continue`, `Open profile`, `Settings`, `Done`; a redesign that renames them must update the flows in the same PR.
