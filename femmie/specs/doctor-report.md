@@ -115,7 +115,10 @@ You tab, Settings, section "Your data": row "Doctor report" directly under "Expo
 7. No per-day table in v1. The summary per category is what a doctor skims; the full daily log stays in the JSON and CSV export.
 8. The same temp-file rules as export; the report adds no new storage and no setting.
 
-## Owner questions
+## Owner questions (answered)
+
+The owner chose the recommended option (A) for every question below on 2026-12-06; see D-032 and D-034 in `docs/DECISIONS.md`.
+
 1. **New dependency `expo-print`: allowed?**
    - A (recommended): yes, `expo-print` (first-party, offline, native HTML-to-PDF). Reason: the only native route; needs an EAS rebuild you already need for export.
    - B: no, hand-build the PDF with a JS library (pdf-lib). Third-party, more code, slower on long history.
