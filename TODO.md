@@ -5,8 +5,8 @@ In order. The road to the first paying customer: `docs/ROAD-TO-REVENUE.md`. Deci
 ## 1. Now: test and merge what is built
 - [ ] Owner: install build 13 from TestFlight. Log something, close the app, reopen, the log is still there. Then the backup test (backup on, delete the app, reinstall, sign in, history is back) and the four checks in `femmie/specs/backup-finish.md` ("Owner test"). Don't test 10 or 11: they had the Hermes `Buffer` bug and saved nothing in Release. Note every screen that looks wrong (D-011)
 - [ ] Owner: merge PR #35 (`feat/backup-finish`) once build 13 passes
-- [ ] Owner: say "push all". Then: push `fix/local-today` (Buffer fix, local-day fix, build 13) with a PR; force-push the rebased `feat/range-prediction` (#38) and set its base to `fix/local-today`; push and open PRs for `feat/design-handbook`, `feat/lock-export`, `docs/road-to-revenue`, `docs/legal-check`, `docs/research-keychain-billing`, `docs/lock-export-specs`
-- [ ] Owner: merge in this order: #35, `fix/local-today`, #36 (gate 1 specs), #37 (privacy claims), #38 (range prediction), `docs/road-to-revenue`, `docs/lock-export-specs`, `feat/design-handbook`, `feat/lock-export`, `docs/legal-check`, `docs/research-keychain-billing`
+- [ ] Owner: say "push all". Already on GitHub: #39 (`fix/hermes-buffer`), #40 (`fix/local-today`), #41 (`docs/design-handboek`, the one handbook; it replaces `feat/design-handbook`). Then: force-push the rebased `feat/range-prediction` (#38) and set its base to `fix/local-today`; push and open PRs for `feat/lock-export` (handbook #41 merged in, 517 tests), `docs/road-to-revenue`, `docs/legal-check`, `docs/research-keychain-billing`, `docs/lock-export-specs`
+- [ ] Owner: merge in this order: #35, #39, #40, #36 (gate 1 specs), #37 (privacy claims), #38 (range prediction), #41 (handbook), `docs/road-to-revenue`, `docs/lock-export-specs`, `feat/lock-export`, `docs/legal-check`, `docs/research-keychain-billing`
 - [ ] Build 14 from `main` after those merges: lock, export and range prediction included. Owner test: lock on, close, reopen, Face ID, Today; export JSON to Files; the range on Today
 
 ## 2. Gate 1: backup safe for strangers
@@ -17,8 +17,8 @@ In order. The road to the first paying customer: `docs/ROAD-TO-REVENUE.md`. Deci
 - [ ] Before the first sale: Hourbolt moves out of `xftklvzkkbwwlbzbfysi` (`femmie/specs/own-supabase-project.md`, D-020; the Hourbolt side belongs to the Hourbolt session), then Femmie drops `activities`/`sessions` and the `login_kept` path
 
 ## 3. Product build order (D-029) and Gate 2: free-tier promises
-- [ ] Doctor report PDF made on the phone (D-029 step 3): spec (rewrite F4-23, which assumed a server reading plaintext), mockup, handbook check, build. Describe, never diagnose
-- [ ] Write period days to Apple Health and Health Connect, as the permission text promises (D-026): spec (opt-in, privacy copy), mockup, build, device test
+- [ ] Doctor report PDF made on the phone (D-029 step 3): spec (in progress, `docs/doctor-report-spec`) (rewrite F4-23, which assumed a server reading plaintext), mockup, handbook check, build. Describe, never diagnose
+- [ ] Write period days to Apple Health and Health Connect, as the permission text promises (D-026): spec (in progress, `docs/health-write-spec`) (opt-in, privacy copy), mockup, build, device test
 - [ ] Replace `react-native-health` (unmaintained, patched for RN 0.86) with a maintained HealthKit library, or the owner accepts the patched one for launch
 - [ ] Owner: test HealthKit and Health Connect on a real device (F2-09, F5-27)
 - [ ] Rating prompt with `expo-store-review` after a value moment (D-016): spec, build
@@ -54,7 +54,7 @@ In order. The road to the first paying customer: `docs/ROAD-TO-REVENUE.md`. Deci
 - [x] Hermes `Buffer` bug and local-day bug fixed and reviewed (`fix/local-today`, build 13)
 - [x] App lock and export built and reviewed (`feat/lock-export`, 512 tests, 4 Maestro flows)
 - [x] Range prediction built (#38, D-031)
-- [x] Design handbook (`feat/design-handbook`, D-024)
+- [x] Design handbook: one source in `designsysteem/` (#41, D-024)
 - [x] Specs: email gate and own Supabase project (#36); privacy claims fixed in the app (#37)
 - [x] Research: keychain sync and native billing; legal claims check, terms and disclaimer drafts, codemap
 
