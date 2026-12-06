@@ -139,3 +139,43 @@ export const LOCK_COPY = {
   prompt: 'Unlock Femmie',
   error: "Couldn't unlock. Try again.",
 } as const;
+
+/** Mirrors `AuthOutcome` of services/appLockAuth.ts (kept here so the rules stay framework-free). */
+export type AuthResult = 'success' | 'cancelled' | 'unavailable' | 'error';
+
+/** What the lock screen does with a prompt result. */
+export type UnlockAction = 'unlock' | 'disable' | 'error' | 'none';
+
+/**
+ * `unavailable` also covers Android's `not_available` (missing activity, hardware error), which
+ * says nothing about the passcode. The lock only switches itself off when the OS confirms that
+ * no passcode and no biometrics exist (`enrolledLevel === 0`); anything else stays locked with
+ * a retry. An unknown level (the read failed) counts as "not confirmed".
+ */
+export function unlockAction(outcome: AuthResult, enrolledLevel: EnrolledLevel | null): UnlockAction {
+  switch (outcome) {
+    case 'success':
+      return 'unlock';
+    case 'cancelled':
+      return 'none';
+    case 'error':
+      return 'error';
+    case 'unavailable':
+      return enrolledLevel === 0 ? 'disable' : 'error';
+  }
+}
+
+/**
+ * May the lock setting change to `value`? Both directions need a successful prompt, so a thief
+ * holding the unlocked phone cannot switch it off. The one exception: turning it off when the
+ * OS confirms nothing is enrolled, because then there is nothing left to ask for.
+ */
+export function mayChangeLock(input: {
+  value: boolean;
+  outcome: AuthResult;
+  enrolledLevel: EnrolledLevel | null;
+}): boolean {
+  const { value, outcome, enrolledLevel } = input;
+  if (outcome === 'success') return true;
+  return !value && outcome === 'unavailable' && enrolledLevel === 0;
+}

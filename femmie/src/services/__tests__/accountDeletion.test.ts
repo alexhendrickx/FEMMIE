@@ -50,6 +50,22 @@ jest.mock('react-native-libsodium', () => require('libsodium-wrappers-sumo'));
 jest.mock('../encryption', () => ({
   wipeLocal: jest.fn(async () => void mockCalls.push('wipeLocal')),
 }));
+const mockCache: Array<{ name: string }> = [];
+let mockDeleteFails = false;
+jest.mock('expo-file-system', () => {
+  class File {
+    name: string;
+    constructor(n: string) {
+      this.name = n;
+    }
+    delete() {
+      if (mockDeleteFails) throw new Error('busy');
+      const i = mockCache.indexOf(this as never);
+      if (i >= 0) mockCache.splice(i, 1);
+    }
+  }
+  return { File, Paths: { cache: { list: () => [...mockCache] } } };
+});
 jest.mock('../../utils/notifications', () => ({
   cancelBedtimeReminder: jest.fn(async () => void mockCalls.push('cancelReminder')),
 }));
@@ -85,6 +101,8 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
+  mockDeleteFails = false;
+  mockCache.length = 0;
   server.reset();
   mockKeychain.clear();
   mockCalls.length = 0;
@@ -329,3 +347,36 @@ describe('D-008: delete from this phone only', () => {
   });
 });
 
+
+describe('plaintext export leftovers', () => {
+  const addCache = (...names: string[]) => {
+    const { File } = require('expo-file-system');
+    for (const n of names) mockCache.push(new File(n));
+  };
+
+  it('delete everything removes leftover export files and nothing else in the cache', async () => {
+    addCache('femmie-export-2026-12-01.json', 'femmie-export-2026-12-01.csv', 'other.txt');
+    mockRpc.mockResolvedValue({ error: null });
+
+    await deleteAccountAndData(true);
+
+    expect(mockCache.map((f) => f.name)).toEqual(['other.txt']);
+  });
+
+  it('the phone-only wipe removes them too', async () => {
+    addCache('femmie-export-2026-12-01.json');
+    await deleteFromPhoneOnly();
+    expect(mockCache).toEqual([]);
+  });
+
+  it('a cleanup failure does not stop the other steps; the wipe reports LocalWipeError', async () => {
+    addCache('femmie-export-2026-12-01.json');
+    mockDeleteFails = true;
+    mockRpc.mockResolvedValue({ error: null });
+
+    await expect(deleteAccountAndData(true)).rejects.toBeInstanceOf(LocalWipeError);
+
+    expect(mockCalls).toEqual(expect.arrayContaining(['cancelReminder', 'wipeLocal', 'signOut']));
+    expect(useLogStore.getState().logs).toEqual({});
+  });
+});

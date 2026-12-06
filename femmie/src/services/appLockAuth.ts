@@ -56,6 +56,15 @@ export async function authenticate(promptMessage: string = LOCK_COPY.prompt): Pr
   }
 }
 
+/** The OS security level (0 = no passcode and no biometrics), or null when it cannot be read. */
+export async function getEnrolledLevel(): Promise<number | null> {
+  try {
+    return await LocalAuthentication.getEnrolledLevelAsync();
+  } catch {
+    return null;
+  }
+}
+
 export interface LockInfo {
   availability: LockAvailability;
   copy: LockCopy;

@@ -16,6 +16,7 @@ import { useHealthStore } from '../store/healthStore';
 import { useBackupStore } from '../store/backupStore';
 import { useAppLockStore } from '../store/appLockStore';
 import { whenSyncIdle } from './backupSync';
+import { deleteExportLeftovers } from './exportCleanup';
 
 /** The server refused or was unreachable. Nothing was deleted anywhere. */
 export class AccountDeletionError extends Error {
@@ -135,6 +136,9 @@ async function wipeDevice(signOut: boolean, result: DeletionResult): Promise<voi
   await step(() => Promise.all(LEGACY_STORE_KEYS.map((k) => AsyncStorage.removeItem(k))));
 
   // Also removes the backup key from the Keychain (see encryption.wipeLocal).
+  // A readable export file from an interrupted share must not outlive the data it came from.
+  await step(async () => deleteExportLeftovers());
+
   await step(wipeLocal);
 
   if (signOut) {

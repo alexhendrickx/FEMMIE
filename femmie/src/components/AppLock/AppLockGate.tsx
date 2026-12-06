@@ -1,14 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import { colors } from '../../theme/colors';
-import { LOCK_COPY, LOCK_READ_TIMEOUT_MS, reduceLock, type LockState } from '../../lib/appLock';
+import { LOCK_COPY, LOCK_READ_TIMEOUT_MS, reduceLock, unlockAction, type LockState } from '../../lib/appLock';
 import {
   isLockOn,
   settleAppLockReadTimeout,
   useAppLockRead,
   useAppLockStore,
 } from '../../store/appLockStore';
-import { authenticate, getLockInfo, isAuthBusy } from '../../services/appLockAuth';
+import { authenticate, getEnrolledLevel, getLockInfo, isAuthBusy } from '../../services/appLockAuth';
 import { LockScreen } from './LockScreen';
 
 /**
@@ -65,14 +65,17 @@ export function AppLockGate({ children }: { children: React.ReactNode }) {
     setError(null);
     try {
       const outcome = await authenticate(LOCK_COPY.prompt);
+      // Only `unavailable` needs the OS security level to tell "no passcode left" from a glitch.
+      const level = outcome === 'unavailable' ? await getEnrolledLevel() : null;
       // The result of a prompt that finished after the lock went away is ignored.
       if (!lockedRef.current) return;
-      if (outcome === 'success') dispatch({ type: 'unlocked' });
-      else if (outcome === 'unavailable') {
+      const action = unlockAction(outcome, level);
+      if (action === 'unlock') dispatch({ type: 'unlocked' });
+      else if (action === 'disable') {
         // No passcode left: the lock cannot protect anything, and the user must not be stranded.
         useAppLockStore.getState().setEnabled(false);
         dispatch({ type: 'disabled' });
-      } else if (outcome === 'error') setError(LOCK_COPY.error);
+      } else if (action === 'error') setError(LOCK_COPY.error);
     } finally {
       unlocking.current = false;
     }

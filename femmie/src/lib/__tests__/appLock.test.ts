@@ -5,6 +5,8 @@ import {
   lockCopy,
   lockMethod,
   lockOnFor,
+  mayChangeLock,
+  unlockAction,
   reduceLock,
   shouldLockOnResume,
   NO_SECRET_HINT,
@@ -147,5 +149,39 @@ describe('lockOnFor', () => {
   });
   it('an unreadable setting counts as on', () => {
     expect(lockOnFor({ enabled: false, readFailed: true })).toBe(true);
+  });
+});
+
+describe('unlockAction', () => {
+  it('maps each prompt outcome', () => {
+    expect(unlockAction('success', null)).toBe('unlock');
+    expect(unlockAction('cancelled', null)).toBe('none');
+    expect(unlockAction('error', 0)).toBe('error');
+  });
+  it('unavailable turns the lock off only when nothing is enrolled', () => {
+    expect(unlockAction('unavailable', 0)).toBe('disable');
+  });
+  it('unavailable with a passcode, or an unreadable level, stays locked with a retry', () => {
+    expect(unlockAction('unavailable', 1)).toBe('error');
+    expect(unlockAction('unavailable', 2)).toBe('error');
+    expect(unlockAction('unavailable', null)).toBe('error');
+  });
+});
+
+describe('mayChangeLock', () => {
+  it('turning the lock off needs a successful prompt', () => {
+    expect(mayChangeLock({ value: false, outcome: 'success', enrolledLevel: 2 })).toBe(true);
+    expect(mayChangeLock({ value: false, outcome: 'cancelled', enrolledLevel: 2 })).toBe(false);
+    expect(mayChangeLock({ value: false, outcome: 'error', enrolledLevel: 2 })).toBe(false);
+    expect(mayChangeLock({ value: false, outcome: 'unavailable', enrolledLevel: 1 })).toBe(false);
+    expect(mayChangeLock({ value: false, outcome: 'unavailable', enrolledLevel: null })).toBe(false);
+  });
+  it('turning it off is allowed when the OS confirms nothing is enrolled', () => {
+    expect(mayChangeLock({ value: false, outcome: 'unavailable', enrolledLevel: 0 })).toBe(true);
+  });
+  it('turning it on always needs a successful prompt', () => {
+    expect(mayChangeLock({ value: true, outcome: 'success', enrolledLevel: 1 })).toBe(true);
+    expect(mayChangeLock({ value: true, outcome: 'unavailable', enrolledLevel: 0 })).toBe(false);
+    expect(mayChangeLock({ value: true, outcome: 'cancelled', enrolledLevel: 1 })).toBe(false);
   });
 });

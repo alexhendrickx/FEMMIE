@@ -10,8 +10,8 @@ import { SettingsToggleRow } from '../common/SettingsToggleRow';
 import { SettingsLinkRow } from '../common/SettingsLinkRow';
 import { ExportSheet } from './ExportSheet';
 import { useAppLockStore } from '../../store/appLockStore';
-import { authenticate, getLockInfo, type LockInfo } from '../../services/appLockAuth';
-import { lockCopy } from '../../lib/appLock';
+import { authenticate, getEnrolledLevel, getLockInfo, type LockInfo } from '../../services/appLockAuth';
+import { lockCopy, mayChangeLock } from '../../lib/appLock';
 
 interface SettingsScreenProps {
   onOpenBackup: (step: BackupStep) => void;
@@ -36,7 +36,8 @@ export function SettingsScreen({ onOpenBackup }: SettingsScreenProps) {
   // Cancel leaves the switch where it was.
   const toggleLock = async (value: boolean) => {
     const outcome = await authenticate(value ? 'Turn on app lock' : 'Turn off app lock');
-    if (outcome === 'success' || (!value && outcome === 'unavailable')) setLockEnabled(value);
+    const enrolledLevel = outcome === 'unavailable' ? await getEnrolledLevel() : null;
+    if (mayChangeLock({ value, outcome, enrolledLevel })) setLockEnabled(value);
   };
 
   const toggleReminder = async (value: boolean) => {
