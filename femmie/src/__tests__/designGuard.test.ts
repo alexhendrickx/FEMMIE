@@ -283,13 +283,12 @@ describe('TabBar', () => {
   it('is not hand-built anywhere in the app', () => {
     expectRatchet(offenders(HAND_BUILT), {});
   });
-  it('is the native TabView, with Today, Calendar and You, inside the lock gate', () => {
+  it('is the native TabView, with Today, Calendar and You (the lock gate wraps it: __tests__/lockGate.test.tsx)', () => {
     const shell = FILES.find((f) => rel(f.rel) === 'components/Shell/AppShell.tsx')!.source;
     expect(shell).toMatch(/from 'react-native-bottom-tabs'/);
     expect(shell).toMatch(/<TabView\b/);
     for (const title of ['Today', 'Calendar', 'You']) expect(shell).toContain(`title: '${title}'`);
     const app = FILES.find((f) => rel(f.rel) === '../App.tsx')!.source;
-    expect(app.indexOf('<AppLockGate>')).toBeLessThan(app.indexOf('<AppGate />'));
     expect(app).toMatch(/<AppShell \/>/);
   });
   it('keeps the library pinned to one exact version and its config plugin', () => {
