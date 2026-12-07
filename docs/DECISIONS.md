@@ -21,6 +21,14 @@
 D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015 from the follow-up round for `femmie/specs/backup-finish.md`; D-016 to D-031 from the road-to-revenue rounds on 2026-12-05; D-032 to D-035 from the spec round on 2026-12-06; D-036 to D-039 from the iOS redesign round (`femmie/specs/ios-redesign.md`, branch `docs/screen-flows`). It resolved the open
 questions in `femmie/specs/encrypted-backup.md` after PR #31 had already put the backup on `main`.
 
+### D-040 · The Today ring keeps the countdown as its big number · 2026-12-07
+- **Decision:** The big number in the ring stays the days to the next period; "Cycle day N" sits small above it. The mockup's "Cycle day N" big is not taken.
+- **Why:** When the next period comes is what most people open the app for; it matches the earlier UX decisions #15 and #18.
+- **Options considered:** countdown big (chosen); cycle day big as in the mockup.
+- **Applies to:** `CycleRing`, `CycleSummary` (redesign PR 6, #54)
+- **Decided by:** owner
+- **Status:** Active
+
 ### D-039 · Redesign scope: the look plus haptics, no new features · 2026-12-06
 - **Decision:** The redesign changes how the screens look, not what they do. A light haptic on tapping an answer comes with it (`expo-haptics`, approved). The daily log stays the step-by-step flow. Streak, extra symptoms, step skip, past-day edit and a cycle-length row stay out.
 - **Why:** The owner wants it beautiful, not more features; the stepper is liked.

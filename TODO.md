@@ -5,7 +5,7 @@ In order. The road to the first paying customer: `docs/ROAD-TO-REVENUE.md`. Deci
 ## 1. Now: test and merge what is built
 - [ ] Owner: install build 13 from TestFlight. Log something, close the app, reopen, the log is still there. Then the backup test (backup on, delete the app, reinstall, sign in, history is back) and the four checks in `femmie/specs/backup-finish.md` ("Owner test"). Don't test 10 or 11: they had the Hermes `Buffer` bug and saved nothing in Release. Note every screen that looks wrong (D-011)
 - [ ] Owner: merge PR #35 (`feat/backup-finish`) once build 13 passes
-- [ ] Owner: merge in this order (after each merge, the next PR's base must point at `main`; an agent moves it if GitHub does not): #35 backup finish, #39 Buffer fix, #40 local day, #36 gate 1 specs, #37 privacy claims, #38 range prediction, #41 handbook, #42 lock and export, #46 lock and export specs, #43 road to revenue, #44 legal check, #45 billing research, #47 doctor report spec, #48 Apple Health spec, then the redesign: #49 screens and flows doc, #50 tokens and Button, #51 icons, #52 daily log
+- [ ] Owner: merge in this order (after each merge, the next PR's base must point at `main`; an agent moves it if GitHub does not): #35 backup finish, #39 Buffer fix, #40 local day, #36 gate 1 specs, #37 privacy claims, #38 range prediction, #41 handbook, #42 lock and export, #46 lock and export specs, #43 road to revenue, #44 legal check, #45 billing research, #47 doctor report spec, #48 Apple Health spec, then the redesign: #49 screens and flows doc, #50 tokens and Button, #51 icons, #52 daily log, #53 You, #54 Today
 - [ ] Build 14 from `main` after those merges: lock, export and range prediction included. Owner test: lock on, close, reopen, Face ID, Today; export JSON to Files; the range on Today
 
 ## 2. Gate 1: backup safe for strangers
@@ -28,7 +28,8 @@ In order. The road to the first paying customer: `docs/ROAD-TO-REVENUE.md`. Deci
 - [x] Native tab bar spike: `react-native-bottom-tabs` 1.5.1 works on Expo 57 / RN 0.86 with the iOS 26 glass and SF Symbols (`spike/native-tabs`, `femmie/specs/spike-native-tabs.md`). PR 8 must pin the version, set the tint to `actionFill`, move the backup and reminder effects to app level, and test the sheets, Android and small phones
 - [x] PR 1-2 tokens, contrast and one Button (`feat/redesign-foundation`, 521 tests, 3 Maestro flows)
 - [x] PR 3 Icon block, SF Symbols on iOS, emoji gone (`feat/redesign-icons`); PR 4 daily log restyle with OptionCard, haptics and a drawn check (`feat/redesign-daily-log`, 531 tests, Maestro daily-log, persistence, restore-onboarding green). Handbook page v7
-- [ ] Next: PR 5 Card + SettingsRow + You, PR 6 Today, PR 7 Calendar, PR 8 shell with the native tab bar
+- [x] PR 5 Card + SettingsRow, You and Settings (#53); PR 6 Today with ring segments, week strip, range line (#54, includes #38); PR 7 MonthGrid, Calendar and onboarding date (`feat/redesign-calendar`, 584 tests, Sunday-column bug fixed and driven)
+- [ ] Next: PR 8 shell with the native tab bar (Today, Calendar, You), large titles, Sheet and one back link; then PR 9 ground and token pass, PR 10 dark mode (own spec)
 - [ ] Build in this order, one PR each, through the handbook: 1 tokens and contrast, 2 button family, 3 icon set, 4 daily log (stepper stays), 5 Card + SettingsRow + You, 6 Today, 7 Calendar, 8 shell (tabs, Sheet, back link), 9 ground and token adoption, 10 dark mode (own spec)
 - [ ] Fix the code mismatches from `flows.md`: ring label says "Open today's log" but opens the Calendar; a Calendar row ignores the tapped date; "update" wipes the day's earlier answers
 
