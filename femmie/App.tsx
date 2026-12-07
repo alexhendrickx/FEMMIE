@@ -7,6 +7,7 @@ import { AppLockGate } from './src/components/AppLock';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { OnboardingScreen } from './src/components/Onboarding';
 import { AppShell } from './src/components/Shell';
+import { useTabStore } from './src/store/tabStore';
 import { useLogStore, isLogStoreHydrationSettled, onLogStoreHydrationSettled } from './src/store/logStore';
 import { colors } from './src/theme/colors';
 import { shouldShowOnboarding } from './src/lib/onboarding';
@@ -22,6 +23,12 @@ function AppGate() {
   const saveLog = useLogStore((s) => s.saveLog);
   const setCycleLengthPref = useLogStore((s) => s.setCycleLengthPref);
 
+  // A new life for the app (first run, restore, or after a wipe) starts on Today.
+  const startOnToday = () => {
+    useTabStore.getState().reset();
+    completeOnboarding();
+  };
+
   // Store the stated cycle length and seed the first period start, so predictions and
   // the calendar are alive from day one (UX decision #16) instead of an empty ring.
   const finishOnboarding = (firstCycleDate: string | null, cycleLength: number) => {
@@ -36,7 +43,7 @@ function AppGate() {
         seeded: true,
       });
     }
-    completeOnboarding();
+    startOnToday();
   };
 
   if (isLoading || !hydrated) {
@@ -47,7 +54,7 @@ function AppGate() {
   if (shouldShowOnboarding({ onboardingDone, hydrated })) {
     return (
       <SafeAreaView style={styles.safe}>
-        <OnboardingScreen onComplete={finishOnboarding} onRestored={completeOnboarding} />
+        <OnboardingScreen onComplete={finishOnboarding} onRestored={startOnToday} />
       </SafeAreaView>
     );
   }

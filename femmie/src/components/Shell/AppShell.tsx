@@ -14,6 +14,7 @@ import {
   cyclePhase,
 } from '../../lib/cycle';
 import { useLogStore } from '../../store/logStore';
+import { useTabStore } from '../../store/tabStore';
 import { colors } from '../../theme/colors';
 import { TAB_BAR_CLEARANCE } from '../../theme/tokens';
 
@@ -30,7 +31,9 @@ const CALENDAR_INDEX = 1;
  * effects live in `AppEffects`, mounted here once. The lock gate wraps this whole component.
  */
 export function AppShell() {
-  const [index, setIndex] = useState(0);
+  // In a store, not state: the lock gate remounts this shell and the tab must survive that.
+  const index = useTabStore((s) => s.index);
+  const setIndex = useTabStore((s) => s.setIndex);
   const [flowOpen, setFlowOpen] = useState(false);
   const logs = useLogStore((s) => s.logs);
 
