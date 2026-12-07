@@ -65,13 +65,17 @@ export function MonthGrid({ mode, month, onMonthChange, today, selected, onSelec
             <Text key={i} style={styles.letter} accessibilityElementsHidden importantForAccessibility="no">{letter}</Text>
           ))}
         </View>
-        <View style={styles.grid}>
-          {cells.map((cell, i) => (
-            <View key={cell ? cell.date : `blank-${i}`} style={styles.slot}>
-              {cell ? <Day cell={cell} pick={pick} selected={cell.date === selected} onSelect={onSelect} /> : null}
-            </View>
-          ))}
-        </View>
+        {/* One row per week with flex: 1 slots. A wrapping grid of 100/7 % slots can round past 100 %
+            in Yoga and push every seventh day onto the next line. */}
+        {weeks(cells).map((week, w) => (
+          <View key={`week-${w}`} style={styles.grid}>
+            {week.map((cell, i) => (
+              <View key={cell ? cell.date : `blank-${w}-${i}`} style={styles.slot}>
+                {cell ? <Day cell={cell} pick={pick} selected={cell.date === selected} onSelect={onSelect} /> : null}
+              </View>
+            ))}
+          </View>
+        ))}
       </Card>
       {pick ? null : <Legend />}
     </View>
@@ -91,6 +95,17 @@ function NavButton({ icon, label, disabled, onPress }: { icon: 'back' | 'chevron
       <Icon name={icon} size={20} color={disabled ? colors.border : colors.link} />
     </TouchableOpacity>
   );
+}
+
+/** Splits the cells into weeks of seven, padding the last week with blanks. */
+function weeks<T>(cells: (T | null)[]): (T | null)[][] {
+  const out: (T | null)[][] = [];
+  for (let i = 0; i < cells.length; i += 7) {
+    const week = cells.slice(i, i + 7);
+    while (week.length < 7) week.push(null);
+    out.push(week);
+  }
+  return out;
 }
 
 function Day({ cell, pick, selected, onSelect }: { cell: GridCell; pick: boolean; selected: boolean; onSelect: (date: string) => void }) {
@@ -155,8 +170,8 @@ const styles = StyleSheet.create({
   navButton: { width: MIN_TAP_TARGET, height: MIN_TAP_TARGET, alignItems: 'center', justifyContent: 'center' },
   week: { flexDirection: 'row', paddingBottom: spacing.xs },
   letter: { flex: 1, textAlign: 'center', fontSize: 12, fontWeight: '600', color: colors.textSecondary },
-  grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  slot: { width: `${100 / 7}%`, alignItems: 'center' },
+  grid: { flexDirection: 'row' },
+  slot: { flex: 1, alignItems: 'center' },
   // minHeight, not a fixed height: a day grows with large text.
   dayTouch: { minHeight: 50, alignItems: 'center', gap: 3, paddingTop: 2 },
   circle: { minWidth: 38, minHeight: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },

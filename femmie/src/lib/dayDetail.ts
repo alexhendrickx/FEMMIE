@@ -31,6 +31,12 @@ export function dayCaption(date: string, cycleDay: number | null): string {
  * The rows for one day: the cycle state first when the day has no flow entry of its own to say it
  * (expected period, fertile window), then each logged entry. A day with neither reads "Nothing logged".
  */
+/** A list-row value starts with a capital, like iOS Settings values: "good" -> "Good". */
+function sentenceCase(value: string | null | undefined): string | null {
+  if (!value) return value ?? null;
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
 export function dayRows(state: DayState, log: DailyLog | undefined): DayRow[] {
   const entries = log ? summarizeDay(log) : [];
   const rows: DayRow[] = [];
@@ -39,7 +45,7 @@ export function dayRows(state: DayState, log: DailyLog | undefined): DayRow[] {
     rows.push({ key: 'state', label: STATE_WORDS[state], value: null });
   }
   for (const e of entries) {
-    rows.push({ key: e.categoryId, label: e.label, value: e.valueLabel });
+    rows.push({ key: e.categoryId, label: e.label, value: sentenceCase(e.valueLabel) });
   }
   return rows.length > 0 ? rows : [{ key: 'none', label: 'Nothing logged', value: null }];
 }

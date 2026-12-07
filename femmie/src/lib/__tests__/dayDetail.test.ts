@@ -34,7 +34,7 @@ describe('dayRows', () => {
   });
   it('lists the logged entries with their value', () => {
     const rows = dayRows('confirmed', log('2026-12-06', [{ categoryId: 'menstrual_flow', value: 'medium' }]));
-    expect(rows).toEqual([{ key: 'menstrual_flow', label: 'Flow', value: 'medium' }]);
+    expect(rows).toEqual([{ key: 'menstrual_flow', label: 'Flow', value: 'Medium' }]);
   });
   it('keeps the state row when a confirmed day has no flow entry of its own', () => {
     const rows = dayRows('confirmed', log('2026-12-06', [{ categoryId: 'mood', value: 'good' }]));
