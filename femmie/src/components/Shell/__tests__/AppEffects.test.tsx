@@ -4,7 +4,10 @@ import renderer, { act } from 'react-test-renderer';
 const mockWatchStop = jest.fn();
 const mockAutoStop = jest.fn();
 const mockRemove = jest.fn();
-let mockListener: (() => void) | null = null;
+type Response = { notification: { date: number; request: { identifier: string } } };
+let mockListener: ((r: Response) => void) | null = null;
+let mockLast: Response | null = null;
+const response = (date: number): Response => ({ notification: { date, request: { identifier: 'femmie-bedtime-reminder' } } });
 let mockReminder = false;
 
 jest.mock('../../../services/backupAccount', () => ({ startBackupWatch: jest.fn(() => mockWatchStop) }));
@@ -12,7 +15,8 @@ jest.mock('../../../services/backupSync', () => ({ startAutoBackup: jest.fn(() =
 jest.mock('../../../services/exportCleanup', () => ({ deleteExportLeftoversQuietly: jest.fn() }));
 jest.mock('../../../utils/notifications', () => ({ scheduleBedtimeReminder: jest.fn(async () => undefined) }));
 jest.mock('expo-notifications', () => ({
-  addNotificationResponseReceivedListener: jest.fn((cb: () => void) => {
+  getLastNotificationResponse: jest.fn(() => mockLast),
+  addNotificationResponseReceivedListener: jest.fn((cb: (r: Response) => void) => {
     mockListener = cb;
     return { remove: mockRemove };
   }),
@@ -22,6 +26,7 @@ jest.mock('../../../store/logStore', () => ({
 }));
 
 import { AppEffects } from '../AppEffects';
+import { resetHandledNotifications } from '../../../lib/notificationTap';
 import { startBackupWatch } from '../../../services/backupAccount';
 import { startAutoBackup } from '../../../services/backupSync';
 import { deleteExportLeftoversQuietly } from '../../../services/exportCleanup';
@@ -39,6 +44,8 @@ describe('AppEffects', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockListener = null;
+    mockLast = null;
+    resetHandledNotifications();
     mockReminder = false;
   });
 
@@ -64,7 +71,39 @@ describe('AppEffects', () => {
   it('calls onNotificationTap when the reminder notification is tapped', () => {
     const onTap = jest.fn();
     mount(onTap);
-    mockListener?.();
+    mockListener?.(response(1));
     expect(onTap).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens once for the response that launched the app, and not again when the shell remounts', () => {
+    mockLast = response(1);
+    const onTap = jest.fn();
+    const first = mount(onTap);
+    expect(onTap).toHaveBeenCalledTimes(1);
+    act(() => first.unmount());
+    mount(onTap);
+    expect(onTap).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not reopen for a live tap the shell already handled, after a remount', () => {
+    const onTap = jest.fn();
+    const first = mount(onTap);
+    mockListener?.(response(5));
+    mockListener?.(response(5));
+    expect(onTap).toHaveBeenCalledTimes(1);
+    mockLast = response(5);
+    act(() => first.unmount());
+    mount(onTap);
+    expect(onTap).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens again for a new notification', () => {
+    mockLast = response(1);
+    const onTap = jest.fn();
+    const first = mount(onTap);
+    act(() => first.unmount());
+    mockLast = response(2);
+    mount(onTap);
+    expect(onTap).toHaveBeenCalledTimes(2);
   });
 });
