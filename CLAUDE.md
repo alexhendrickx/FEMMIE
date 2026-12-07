@@ -13,7 +13,7 @@ device**. Treat a plaintext leak as a product-ending bug, not a normal defect.
 ## Repository layout
 
 - `femmie/` is the Expo app.
-  - `App.tsx` is the shell: two tabs, Today and You.
+  - `App.tsx` is the shell: a native iOS tab bar with Today, Calendar and You (`react-native-bottom-tabs`, D-036).
   - `src/components/` holds the screens (Today, Calendar, DailyFlow, You, Onboarding, PrivacyScreen, ...).
   - `src/store/`: Zustand stores (`logStore`, `healthStore`, `encryptionStore`), persisted encrypted through `services/secureStorage.ts`.
   - `src/services/`: `encryption`, `secureStorage`, `supabase`, `authService`, `accountDeletion`.
@@ -26,7 +26,7 @@ device**. Treat a plaintext leak as a product-ending bug, not a normal defect.
 
 ## Stack
 
-- **Mobile:** React Native 0.79 + Expo SDK 53, React 19, TypeScript **strict**. Path alias `@/*` → `femmie/src/*`.
+- **Mobile:** React Native 0.86 + Expo SDK 57, React 19, TypeScript **strict**. Path alias `@/*` → `femmie/src/*`.
 - **Local store:** Zustand + AsyncStorage, encrypted blobs. The phone is the source of truth.
 - **Encryption:** libsodium (`react-native-libsodium`) via `src/services/encryption.ts`. Sensitive data is ciphertext **before** it touches storage or the network. The key lives in the iOS Keychain / Android Keystore.
 - **Backend:** Supabase project `xftklvzkkbwwlbzbfysi` (eu-central-1), shared with the Hourbolt app. Auth + Postgres with row-level security. No server of our own.
@@ -65,7 +65,7 @@ confirms the criteria. Plans land in `.claude/state/plans/` (git-ignored); specs
 4. **DRY & zero dead code** — check for an existing store/service/component before adding
    one; remove what your change makes obsolete.
 5. **Design tokens** from `src/theme/colors.ts`; no hardcoded hex. **English** UI copy. Reuse a block from `docs/BUILDING-BLOCKS.md` before building UI (rules: `.claude/rules/ui.md`).
-6. **Mobile-first**; touch targets comfortable; respect the Today / You shell.
+6. **Mobile-first**; touch targets comfortable; respect the Today / Calendar / You shell.
 7. **Definition of done:** `tsc --noEmit` clean, tests green, and the four senior questions — is it private/secure, is it
    efficient, does it break existing behaviour, are there tests?
 

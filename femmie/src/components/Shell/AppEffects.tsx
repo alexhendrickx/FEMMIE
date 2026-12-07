@@ -13,8 +13,9 @@ interface AppEffectsProps {
 
 /**
  * The effects that belong to the app, not to a tab. Tab scenes stay mounted, so they live here,
- * mounted once by `AppShell` after onboarding: backup watchers, export-file cleanup and the
- * daily reminder. Renders nothing.
+ * in `AppShell` after onboarding: backup watchers, export-file cleanup and the daily reminder.
+ * Renders nothing. With app lock on, the lock gate unmounts the shell on every shield (app
+ * switcher, Control Centre), so these effects run again on each return; that is harmless.
  */
 export function AppEffects({ onNotificationTap }: AppEffectsProps) {
   const reminderEnabled = useLogStore((s) => s.reminderEnabled);
@@ -30,7 +31,7 @@ export function AppEffects({ onNotificationTap }: AppEffectsProps) {
     };
   }, []);
 
-  // A killed app can leave a readable export file in the cache; remove it on every cold start.
+  // A killed app can leave a readable export file in the cache; remove it whenever the shell mounts.
   useEffect(() => {
     deleteExportLeftoversQuietly();
   }, []);
