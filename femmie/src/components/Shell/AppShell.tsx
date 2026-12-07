@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import TabView from 'react-native-bottom-tabs';
 import { AppEffects } from './AppEffects';
 import { TodayScreen } from './TodayScreen';
@@ -14,6 +15,7 @@ import {
 } from '../../lib/cycle';
 import { useLogStore } from '../../store/logStore';
 import { colors } from '../../theme/colors';
+import { TAB_BAR_CLEARANCE } from '../../theme/tokens';
 
 const ROUTES = [
   { key: 'today', title: 'Today', focusedIcon: { sfSymbol: 'circle.circle' as const } },
@@ -47,13 +49,17 @@ export function AppShell() {
         navigationState={{ index, routes: ROUTES }}
         onIndexChange={setIndex}
         tabBarActiveTintColor={colors.actionFill}
-        renderScene={({ route }) => {
-          if (route.key === 'today') {
-            return <TodayScreen onLog={openFlow} onOpenCalendar={() => setIndex(CALENDAR_INDEX)} />;
-          }
-          if (route.key === 'calendar') return <CalendarScreen onLogToday={openFlow} />;
-          return <YouScreen />;
-        }}
+        renderScene={({ route }) => (
+          <View style={styles.scene}>
+            {route.key === 'today' ? (
+              <TodayScreen onLog={openFlow} onOpenCalendar={() => setIndex(CALENDAR_INDEX)} />
+            ) : route.key === 'calendar' ? (
+              <CalendarScreen onLogToday={openFlow} />
+            ) : (
+              <YouScreen />
+            )}
+          </View>
+        )}
       />
       <DailyFlow
         visible={flowOpen}
@@ -67,3 +73,7 @@ export function AppShell() {
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  scene: { flex: 1, paddingBottom: TAB_BAR_CLEARANCE, backgroundColor: colors.background },
+});

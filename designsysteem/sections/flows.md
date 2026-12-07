@@ -25,6 +25,8 @@ The tab bar is the native iOS one (icons are SF Symbols: `circle.circle`, `calen
 | Calendar | `Calendar/CalendarScreen.tsx` | large title "Calendar" (section 4) |
 | You | `You/YouScreen.tsx` | large title "You", pushed views with "‹ Back" (section 6) |
 
+Each scene sits in a view with `TAB_BAR_CLEARANCE` (88 pt, `theme/tokens.ts`) of bottom padding, because the native bar floats over the scene and adds nothing to its safe area; the last rows of a long page are reached by scrolling. Maestro counts a row behind the bar as visible, so flows `scroll` before tapping the last row of Settings.
+
 Modals that stay modals: `DailyFlow` (fullscreen over the tabs), the Export sheet, the wipe confirm, and the Backup flow when started from onboarding.
 
 ### Flow table: shell
