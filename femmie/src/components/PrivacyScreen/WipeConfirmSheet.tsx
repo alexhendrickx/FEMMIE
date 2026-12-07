@@ -1,14 +1,9 @@
-import React, { useEffect, useRef } from 'react';
-import {
-  Animated,
-  Modal,
-  Pressable,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import React from 'react';
+import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { colors } from '../../theme/colors';
+import { fontSize, radius } from '../../theme/tokens';
+import { Button } from '../common/Button';
+import { Sheet } from '../common/Sheet';
 
 interface WipeConfirmSheetProps {
   visible: boolean;
@@ -19,110 +14,26 @@ interface WipeConfirmSheetProps {
 }
 
 export function WipeConfirmSheet({ visible, body, onConfirm, onCancel }: WipeConfirmSheetProps) {
-  const slideAnim = useRef(new Animated.Value(400)).current;
-
-  useEffect(() => {
-    if (visible) {
-      Animated.spring(slideAnim, {
-        toValue: 0,
-        useNativeDriver: true,
-        damping: 22,
-        stiffness: 200,
-      }).start();
-    } else {
-      slideAnim.setValue(400);
-    }
-  }, [visible, slideAnim]);
-
-  if (!visible) return null;
-
   return (
-    <Modal visible transparent animationType="none" onRequestClose={onCancel} statusBarTranslucent>
-      <Pressable style={styles.overlay} onPress={onCancel} />
-      <Animated.View style={[styles.sheet, { transform: [{ translateY: slideAnim }] }]}>
-        <View style={styles.handle} />
-
-        <Text style={styles.title}>Delete everything?</Text>
-        <Text style={styles.body}>{body}</Text>
-        <View style={styles.actions}>
-          <TouchableOpacity style={styles.confirmBtn} onPress={onConfirm} accessibilityRole="button">
-            <Text style={styles.confirmBtnText}>Delete everything</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.cancelBtn} onPress={onCancel} accessibilityRole="button">
-            <Text style={styles.cancelBtnText}>Cancel</Text>
-          </TouchableOpacity>
-        </View>
-      </Animated.View>
-    </Modal>
+    <Sheet visible={visible} onClose={onCancel} title="Delete everything?">
+      <Text style={styles.body}>{body}</Text>
+      {/* Solid red on purpose: the one destructive confirm. Button's `danger` is an outline. */}
+      <TouchableOpacity style={styles.confirmBtn} onPress={onConfirm} accessibilityRole="button">
+        <Text style={styles.confirmBtnText}>Delete everything</Text>
+      </TouchableOpacity>
+      <Button label="Cancel" variant="secondary" onPress={onCancel} />
+    </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: colors.overlay,
-  },
-  sheet: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 44,
-    shadowColor: colors.shadow,
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.12,
-    shadowRadius: 16,
-    elevation: 20,
-  },
-  handle: {
-    width: 36,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.sheetHandle,
-    alignSelf: 'center',
-    marginBottom: 20,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.text,
-    marginBottom: 8,
-  },
-  body: {
-    fontSize: 14,
-    color: colors.textSecondary,
-    lineHeight: 20,
-    marginBottom: 20,
-  },
-  actions: {
-    gap: 10,
-    marginTop: 8,
-  },
+  body: { fontSize: fontSize.body, color: colors.textSecondary, lineHeight: 21 },
   confirmBtn: {
     backgroundColor: colors.danger,
-    borderRadius: 14,
-    paddingVertical: 16,
+    borderRadius: radius.control,
+    minHeight: 50,
+    justifyContent: 'center',
     alignItems: 'center',
   },
-  confirmBtnText: {
-    color: colors.textLight,
-    fontSize: 15,
-    fontWeight: '700',
-  },
-  cancelBtn: {
-    borderRadius: 14,
-    paddingVertical: 14,
-    alignItems: 'center',
-    backgroundColor: colors.border,
-  },
-  cancelBtnText: {
-    color: colors.textSecondary,
-    fontSize: 15,
-    fontWeight: '600',
-  },
+  confirmBtnText: { color: colors.textLight, fontSize: fontSize.body, fontWeight: '700' },
 });

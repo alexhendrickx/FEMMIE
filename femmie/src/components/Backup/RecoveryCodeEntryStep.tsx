@@ -8,7 +8,8 @@ import {
   type BackupStep,
 } from '../../lib/backupFlow';
 import { RECOVERY_ENTRY_COPY } from '../../lib/backupStatus';
-import { BackLink, ErrorLine, Field, Lead, Screen, Title, monoFont } from './ui';
+import { ErrorLine, Field, Lead, Screen, Title, monoFont } from './ui';
+import { BackLink } from '../common/BackLink';
 import { Button, LinkButton } from '../common/Button';
 import { nextStep } from './nextStep';
 import { useBackupAction } from './useBackupAction';
@@ -34,7 +35,7 @@ export function RecoveryCodeEntryStep({ onNext, onBack, onNoCode, onBusyChange }
 
   return (
     <Screen>
-      <BackLink label="Back" onPress={onBack} disabled={busy} />
+      <BackLink onPress={onBack} disabled={busy} />
       <Title>{RECOVERY_ENTRY_COPY.title}</Title>
       <Lead>{RECOVERY_ENTRY_COPY.body}</Lead>
       <Field

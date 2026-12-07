@@ -4,7 +4,8 @@ import { signOutOfBackup } from '../../services/backupAccount';
 import { useLogStore } from '../../store/logStore';
 import { cantUnlockCopy } from '../../lib/backupFlow';
 import { BACKUP_DIALOGS, CANNOT_UNLOCK_COPY } from '../../lib/backupStatus';
-import { BackLink, Lead, Screen, Title } from './ui';
+import { Lead, Screen, Title } from './ui';
+import { BackLink } from '../common/BackLink';
 import { Button, LinkButton } from '../common/Button';
 
 interface Props {
@@ -35,7 +36,7 @@ export function CantUnlockStep({ onBack, onReplace, onLeave }: Props) {
 
   return (
     <Screen>
-      <BackLink label="Back" onPress={onBack} disabled={leaving} />
+      <BackLink onPress={onBack} disabled={leaving} />
       <Title>{CANNOT_UNLOCK_COPY.title}</Title>
       <Lead>{CANNOT_UNLOCK_COPY.body}</Lead>
       <Lead>{copy.body}</Lead>

@@ -201,7 +201,7 @@ On a likely period day insert "Period flow today?" before step 2 (tap `Medium`).
 
 ## 6. You tab and Settings
 
-`components/You/YouScreen.tsx`, the You tab (redesign PR 8a; it was a `pageSheet` modal), with an internal view state: `list`, `health`, `privacy`, `settings`, `backup`. The list shows the large title "You". The other views are pushed inside the tab: a header with "‹ Back" and the view title. Back is disabled while a Backup call runs. Back from `backup` goes to `settings`, from the rest to the list. The tab keeps its view while another tab is shown. (Merging the header into the shared back link and `ScreenHeader` is PR 8b.)
+`components/You/YouScreen.tsx`, the You tab (redesign PR 8a; it was a `pageSheet` modal), with an internal view state: `list`, `health`, `privacy`, `settings`, `backup`. The list shows the large title "You". The other views are pushed inside the tab: a header with `BackLink` ("‹ Back") and the view title. Back is disabled while a Backup call runs. Back from `backup` goes to `settings`, from the rest to the list. The tab keeps its view while another tab is shown. (The back is the shared `BackLink`, PR 8b; the header itself stays a plain row.)
 
 **You list:** one inset grouped `Card` of three `SettingsRow` links, each a coloured icon tile (heart on `tileRed`, lock on `tileBlue`, gear on `tileGrey`), the label and a chevron: Health, Privacy, Settings (labels "Health", "Privacy", "Settings"). The tab ground stays `background`; the rows are white with hairlines inset after the tile.
 
@@ -220,14 +220,14 @@ Scrolling page of sections, each a `SectionLabel` (regular) over a grouped `Card
 - **Switch accessibility:** the OS switch reports "0" or "1" as its value, which Maestro uses (`text: "0", rightOf: "App lock"`).
 
 ### 6.2 Export (`components/You/ExportSheet.tsx`)
-`pageSheet` over Settings. Header "Export your data" and ×. Body: `Notice` "The file is not encrypted. Anyone who gets it can read your cycle data. Share it only with people and places you trust."; "It is created on this phone and never sent to Femmie."; "Included: your daily logs and your cycle length. Not included: your backup, your account and your keys."; `Button` "Export as JSON", `Button` secondary "Export as CSV", `LinkButton` "Cancel".
-- **States:** empty ("Nothing to export yet.", both buttons disabled); busy (buttons disabled, CSV shows a spinner, Close disabled); error `ErrorLine` "Couldn't create the file. Try again."
+A `Sheet` (iOS page sheet: handle, title "Export your data") over Settings; swipe down or Cancel closes it. Body: `Notice` "The file is not encrypted. Anyone who gets it can read your cycle data. Share it only with people and places you trust."; "It is created on this phone and never sent to Femmie."; "Included: your daily logs and your cycle length. Not included: your backup, your account and your keys."; `Button` "Export as JSON", `Button` secondary "Export as CSV", `LinkButton` "Cancel".
+- **States:** empty ("Nothing to export yet.", both buttons disabled); busy (buttons disabled, CSV shows a spinner, Cancel disabled); error `ErrorLine` "Couldn't create the file. Try again."
 - **Result:** the OS share sheet with `femmie-export-YYYY-MM-DD`; the file is deleted afterwards and on cold start.
 
 ### 6.3 Privacy (`components/PrivacyScreen/PrivacyScreen.tsx`)
 Scrolling page: title "Your privacy" and an intro; sections "What Femmie stores" (info rows with an `Icon`), "Where it lives" (info rows and a pill with a lock `Icon` and "Encryption active", or a warning `Icon` and "Encryption key not loaded"), "What our server sees" (lines depend on backup state), "Legal access to your data", "Delete your data". All text comes from `lib/privacyCopy.ts`, per backup state (`none`, `on`, `paused`).
-- **Delete:** `Button` variant danger "Delete all my data" (shows "Deleting…" while running) opens `WipeConfirmSheet`: a bottom sheet "Delete everything?", body from `wipeSheetBody` (three variants: signed in, signed out with a known backup, none), a red "Delete everything" and "Cancel". Failure paths are native alerts: "Nothing was deleted" (Try again, "Delete from this phone only" destructive, Cancel), "Not everything was deleted", "Account deleted", "Your data is deleted" (login kept, shared with another app).
-- **Blocks:** `SectionLabel`, `Card`, `WipeConfirmSheet`. `Button` (delete). Hand-built: info rows, pill.
+- **Delete:** `Button` variant danger "Delete all my data" (shows "Deleting…" while running) opens `WipeConfirmSheet`: a `Sheet` "Delete everything?", body from `wipeSheetBody` (three variants: signed in, signed out with a known backup, none), a solid red "Delete everything" and a secondary `Button` "Cancel". Failure paths are native alerts: "Nothing was deleted" (Try again, "Delete from this phone only" destructive, Cancel), "Not everything was deleted", "Account deleted", "Your data is deleted" (login kept, shared with another app).
+- **Blocks:** `SectionLabel`, `Card`, `Sheet` (through `WipeConfirmSheet`). `Button` (delete). Hand-built: info rows, pill.
 
 ### 6.4 Health (`components/HealthIntegration/HealthIntegrationScreen.tsx`)
 Title "Health & Fitness" with a platform badge ("Apple Health" or "Health Connect") and, once access is granted, a "Sync now" `Button` (compact, spinner while syncing). Under it a banner by permission state:
@@ -358,7 +358,9 @@ Backup calls hit the real Supabase project. Run these against the test backend (
 | `SettingsRow` | Settings (App lock, Daily reminder, Mute phase content, Export my data), the You list |
 | `LockScreen` | AppLockGate (lock and shield) |
 | `Button` (secondary, danger, busy), `LinkButton` | Backup S2 to S8, Export (CSV, Cancel), Onboarding 1 and 2 (Restore from backup, Skip for now), Health (Sync now, Grant access), Privacy (Delete all my data) |
-| `Field`, `ReadOnlyField`, `ConsentRow`, `Notice`, `ErrorLine`, `InfoCard`, `BackLink` | Backup S2 to S8, Export |
+| `Field`, `ReadOnlyField`, `ConsentRow`, `Notice`, `ErrorLine`, `InfoCard` | Backup S2 to S8, Export |
+| `BackLink` | You pushed views, Backup S3 to S7, onboarding restore |
+| `Sheet` | Export, `WipeConfirmSheet` |
 | `Card` | Privacy (plain), Health (rows), Settings and the You list (grouped), the Calendar day rows (grouped) |
 | `MonthGrid` | Onboarding 2 (pick), Calendar (display) |
 | `WipeConfirmSheet` | Privacy |

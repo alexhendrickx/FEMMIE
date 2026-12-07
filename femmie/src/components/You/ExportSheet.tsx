@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Modal, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../theme/colors';
-import { fontSize, MIN_TAP_TARGET, spacing } from '../../theme/tokens';
+import { fontSize, spacing } from '../../theme/tokens';
 import { hasExportableData, type ExportKind } from '../../lib/exportData';
 import { useLogStore } from '../../store/logStore';
 import { exportData } from '../../services/dataExport';
 import { Button, LinkButton } from '../common/Button';
+import { Sheet } from '../common/Sheet';
 import { ErrorLine, Notice } from '../Backup/ui';
 
 export const EXPORT_COPY = {
@@ -23,7 +24,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** The confirm sheet for "Export my data". A pageSheet over the You tab; the OS share sheet does the rest. */
+/** The confirm sheet for "Export my data". A `Sheet` over the You tab; the OS share sheet does the rest. */
 export function ExportSheet({ visible, onClose }: Props) {
   const hasData = useLogStore((s) => hasExportableData(s.logs));
   const [busy, setBusy] = useState(false);
@@ -49,62 +50,28 @@ export function ExportSheet({ visible, onClose }: Props) {
   };
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
-      <SafeAreaView style={styles.safe}>
-        <View style={styles.header}>
-          <View style={styles.headerSpacer} />
-          <Text style={styles.headerTitle} accessibilityRole="header">
-            {EXPORT_COPY.title}
-          </Text>
-          <TouchableOpacity
-            onPress={close}
-            disabled={busy}
-            accessibilityRole="button"
-            accessibilityLabel="Close"
-            style={styles.headerSpacer}
-          >
-            <Text style={styles.headerAction}>×</Text>
-          </TouchableOpacity>
-        </View>
-        <ScrollView contentContainerStyle={styles.content}>
-          <Notice>{EXPORT_COPY.warning}</Notice>
-          <Text style={styles.body}>{EXPORT_COPY.body}</Text>
-          <Text style={styles.body}>{EXPORT_COPY.included}</Text>
-          {!hasData ? <Text style={styles.hint}>{EXPORT_COPY.empty}</Text> : null}
-          <ErrorLine>{error}</ErrorLine>
-          <View style={styles.actions}>
-            <Button label="Export as JSON" onPress={() => void run('json')} disabled={!hasData || busy} />
-            <Button
-              label="Export as CSV"
-              variant="secondary"
-              onPress={() => void run('csv')}
-              disabled={!hasData}
-              busy={busy}
-            />
-            <LinkButton label="Cancel" onPress={close} disabled={busy} />
-          </View>
-        </ScrollView>
-      </SafeAreaView>
-    </Modal>
+    <Sheet visible={visible} onClose={close} title={EXPORT_COPY.title}>
+      <Notice>{EXPORT_COPY.warning}</Notice>
+      <Text style={styles.body}>{EXPORT_COPY.body}</Text>
+      <Text style={styles.body}>{EXPORT_COPY.included}</Text>
+      {!hasData ? <Text style={styles.hint}>{EXPORT_COPY.empty}</Text> : null}
+      <ErrorLine>{error}</ErrorLine>
+      <View style={styles.actions}>
+        <Button label="Export as JSON" onPress={() => void run('json')} disabled={!hasData || busy} />
+        <Button
+          label="Export as CSV"
+          variant="secondary"
+          onPress={() => void run('csv')}
+          disabled={!hasData}
+          busy={busy}
+        />
+        <LinkButton label="Cancel" onPress={close} disabled={busy} />
+      </View>
+    </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  headerSpacer: { width: MIN_TAP_TARGET, alignItems: 'flex-end' },
-  headerAction: { fontSize: fontSize.button, fontWeight: '600', color: colors.periodConfirmed },
-  headerTitle: { fontSize: fontSize.button, fontWeight: '700', color: colors.text },
-  content: { padding: spacing.xl, gap: spacing.lg },
   body: { fontSize: fontSize.body, color: colors.textSecondary },
   hint: { fontSize: fontSize.small, color: colors.textSecondary },
   actions: { gap: spacing.md, marginTop: spacing.sm },

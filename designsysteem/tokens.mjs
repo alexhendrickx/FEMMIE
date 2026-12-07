@@ -46,6 +46,7 @@ export const RADIUS_USAGE = {
   card: 'Cards.',
   cta: 'Option cards in the daily log (redesign PR 4). No button uses it any more.',
   panel: 'Large panels, calendar.',
+  sheet: 'Top corners of `Sheet`.',
   control: 'Buttons. Grouped list cards use card (also 14).',
   tile: 'Icon tiles in list rows (29 pt, `TILE_SIZE`).',
 }

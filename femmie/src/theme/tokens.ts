@@ -20,6 +20,8 @@ export const radius = {
   card: 14,
   cta: 16,
   panel: 20,
+  /** Top corners of a sheet. */
+  sheet: 22,
   /** Buttons (redesign). Grouped cards use `card`, also 14. */
   control: 14,
   /** Icon tiles in list rows. */
