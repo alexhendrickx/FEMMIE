@@ -29,7 +29,9 @@ In order. The road to the first paying customer: `docs/ROAD-TO-REVENUE.md`. Deci
 - [x] PR 1-2 tokens, contrast and one Button (`feat/redesign-foundation`, 521 tests, 3 Maestro flows)
 - [x] PR 3 Icon block, SF Symbols on iOS, emoji gone (`feat/redesign-icons`); PR 4 daily log restyle with OptionCard, haptics and a drawn check (`feat/redesign-daily-log`, 531 tests, Maestro daily-log, persistence, restore-onboarding green). Handbook page v7
 - [x] PR 5 Card + SettingsRow, You and Settings (#53); PR 6 Today with ring segments, week strip, range line (#54, includes #38); PR 7 MonthGrid, Calendar and onboarding date (`feat/redesign-calendar`, 584 tests, Sunday-column bug fixed and driven)
-- [ ] Next: PR 8 shell with the native tab bar (Today, Calendar, You), large titles, Sheet and one back link; then PR 9 ground and token pass, PR 10 dark mode (own spec)
+- [x] PR 8a native tab bar shell (`feat/redesign-shell`, 591 tests, 6 Maestro flows, Opus review PASS)
+- [ ] PR 8b: `Sheet` block and one back link (plan 3 and 4); a reminder tap on a killed app opens the log (`getLastNotificationResponse`, handled once); keep the selected tab when the lock shield returns; tab-bar clearance from the real bar height instead of 88; a render test that a locked gate shows no tabs and no DailyFlow; Android tab icons; check small phones
+- [ ] Then PR 9 ground and token pass, PR 10 dark mode (own spec)
 - [ ] Build in this order, one PR each, through the handbook: 1 tokens and contrast, 2 button family, 3 icon set, 4 daily log (stepper stays), 5 Card + SettingsRow + You, 6 Today, 7 Calendar, 8 shell (tabs, Sheet, back link), 9 ground and token adoption, 10 dark mode (own spec)
 - [ ] Fix the code mismatches from `flows.md`: ring label says "Open today's log" but opens the Calendar; a Calendar row ignores the tapped date; "update" wipes the day's earlier answers
 
