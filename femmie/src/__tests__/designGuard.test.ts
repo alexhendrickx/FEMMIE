@@ -76,7 +76,9 @@ describe('Button', () => {
     expectRatchet(offenders(HAND_ROLLED), ALLOWED);
   });
   it('is the only place that uses the call-to-action fill', () => {
-    expectRatchet(offenders(/colors\.actionFill\b/g), {});
+    expectRatchet(offenders(/colors\.actionFill\b/g), {
+      'components/Shell/AppShell.tsx': 1, // the system tab bar's tint (D-036)
+    });
   });
 });
 
@@ -85,7 +87,6 @@ describe('hand-built buttons', () => {
   // Lower a number when a copy moves onto a shared button (plan step 1 in designsysteem/sections/plan.md).
   const BUTTON_STYLE = /^\s+\w*(?:Btn|Button): *\{/gm;
   const ALLOWED: Record<string, number> = {
-    '../App.tsx': 1, // avatarButton
     'components/Onboarding/Step4CycleLength.tsx': 1, // stepBtn: round minus and plus
     'components/PrivacyScreen/WipeConfirmSheet.tsx': 2, // confirmBtn, cancelBtn
   };
@@ -121,7 +122,7 @@ describe('SettingsRow', () => {
   });
   it('is used by the Settings rows and the You list', () => {
     const settings = FILES.find((f) => rel(f.rel) === 'components/You/SettingsScreen.tsx')!.source;
-    const you = FILES.find((f) => rel(f.rel) === 'components/You/YouSheet.tsx')!.source;
+    const you = FILES.find((f) => rel(f.rel) === 'components/You/YouScreen.tsx')!.source;
     expect(settings.match(/<SettingsRow\b/g)).toHaveLength(4);
     expect(you).toMatch(/<SettingsRow\b/);
   });
@@ -138,7 +139,7 @@ describe('Card', () => {
     expectRatchet(offenders(HAND_ROLLED), ALLOWED);
   });
   it('is used by Privacy, Health, Settings, the You list and the Today outlook', () => {
-    for (const f of ['PrivacyScreen/PrivacyScreen', 'HealthIntegration/HealthIntegrationScreen', 'You/SettingsScreen', 'You/YouSheet', 'TodayOutlook/TodayOutlookCard']) {
+    for (const f of ['PrivacyScreen/PrivacyScreen', 'HealthIntegration/HealthIntegrationScreen', 'You/SettingsScreen', 'You/YouScreen', 'TodayOutlook/TodayOutlookCard']) {
       const source = FILES.find((x) => rel(x.rel) === `components/${f}.tsx`)!.source;
       expect(source).toMatch(/<Card\b/);
     }
@@ -152,8 +153,8 @@ describe('WeekStrip', () => {
     expectRatchet(offenders(HAND_ROLLED), {});
   });
   it('is used by Today, with its dates from lib/weekStrip', () => {
-    const app = FILES.find((f) => rel(f.rel) === '../App.tsx')!.source;
-    expect(app).toMatch(/<WeekStrip\b/);
+    const today = FILES.find((f) => rel(f.rel) === 'components/Shell/TodayScreen.tsx')!.source;
+    expect(today).toMatch(/<WeekStrip\b/);
     const strip = FILES.find((f) => rel(f.rel) === 'components/common/WeekStrip.tsx')!.source;
     expect(strip).toMatch(/lib\/weekStrip/);
   });
@@ -166,7 +167,7 @@ describe('MonthGrid', () => {
     expectRatchet(offenders(HAND_ROLLED), {});
   });
   it('is used by the Calendar (display) and onboarding step 2 (pick), with its days from lib/monthGrid', () => {
-    const calendar = FILES.find((f) => rel(f.rel) === 'components/Calendar/CalendarModal.tsx')!.source;
+    const calendar = FILES.find((f) => rel(f.rel) === 'components/Calendar/CalendarScreen.tsx')!.source;
     const step = FILES.find((f) => rel(f.rel) === 'components/Onboarding/Step3CycleDate.tsx')!.source;
     const grid = FILES.find((f) => rel(f.rel) === 'components/common/MonthGrid.tsx')!.source;
     expect(calendar).toMatch(/<MonthGrid\b[^>]*mode="display"/);
@@ -272,6 +273,36 @@ describe('guard self-check', () => {
   it('would catch a hand-rolled button', () => {
     const sample = "btn: { backgroundColor: colors.periodConfirmed, borderRadius: 16,\n    paddingVertical: 18 }";
     expect(sample.match(/borderRadius:\s*16,\s*paddingVertical:\s*1[78]/g)).toHaveLength(1);
+  });
+});
+
+describe('TabBar', () => {
+  // The tab bar is the system one (D-036), through react-native-bottom-tabs, pinned exactly. A
+  // hand-built bar shows as a `tabBar`, `tabItem` or `tabButton` style key.
+  const HAND_BUILT = /^\s+(?:tabBar|tabItem|tabButton|tabLabel)\w*: *\{/gm;
+  it('is not hand-built anywhere in the app', () => {
+    expectRatchet(offenders(HAND_BUILT), {});
+  });
+  it('is the native TabView, with Today, Calendar and You, inside the lock gate', () => {
+    const shell = FILES.find((f) => rel(f.rel) === 'components/Shell/AppShell.tsx')!.source;
+    expect(shell).toMatch(/from 'react-native-bottom-tabs'/);
+    expect(shell).toMatch(/<TabView\b/);
+    for (const title of ['Today', 'Calendar', 'You']) expect(shell).toContain(`title: '${title}'`);
+    const app = FILES.find((f) => rel(f.rel) === '../App.tsx')!.source;
+    expect(app.indexOf('<AppLockGate>')).toBeLessThan(app.indexOf('<AppGate />'));
+    expect(app).toMatch(/<AppShell \/>/);
+  });
+  it('keeps the library pinned to one exact version and its config plugin', () => {
+    const pkg = JSON.parse(fs.readFileSync(path.resolve(SRC, '..', 'package.json'), 'utf8'));
+    expect(pkg.dependencies['react-native-bottom-tabs']).toMatch(/^\d+\.\d+\.\d+$/);
+    const app = JSON.parse(fs.readFileSync(path.resolve(SRC, '..', 'app.json'), 'utf8'));
+    expect(app.expo.plugins).toContain('react-native-bottom-tabs');
+  });
+  it('mounts the app-level effects once, in the shell, not in a tab', () => {
+    const shell = FILES.find((f) => rel(f.rel) === 'components/Shell/AppShell.tsx')!.source;
+    expect(shell.match(/<AppEffects\b/g)).toHaveLength(1);
+    expect(offenders(/startBackupWatch|startAutoBackup|deleteExportLeftoversQuietly/g))
+      .toEqual({ 'components/Shell/AppEffects.tsx': expect.any(Number) });
   });
 });
 

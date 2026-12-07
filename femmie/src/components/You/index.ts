@@ -1,2 +1,2 @@
-export { YouSheet } from './YouSheet';
+export { YouScreen } from './YouScreen';
 export { SettingsScreen } from './SettingsScreen';

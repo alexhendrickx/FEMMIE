@@ -22,6 +22,7 @@ Paths are under `femmie/src/`. Run the guard with `cd femmie && npx jest src/__t
 | A month of days: the Calendar, or picking one past day | `MonthGrid` | `components/common/MonthGrid.tsx` | `mode` (`display` or `pick`), `month` and `onMonthChange` (the screen owns the month), `today`, `selected`, `onSelect`, display only: `days` (from `lib/calendar.buildCalendarDays`) and `loggedDates`, `style` (margins) | `display` for the Calendar: cycle colours, a dot per logged day, a legend. `pick` for a date that cannot be in the future (onboarding step 2). Day labels and cells come from `lib/monthGrid`. Replaced the hand-built grid and `Agenda` | `MonthGrid` |
 | The cycle ring on Today: segment arcs (period, fertile, expected, dashed) and a today marker | `CycleRing` | `components/CycleRing/CycleRing.tsx` | `model` (`buildRing` in `lib/ringSegments`), `description`, `cycleDay`, `phase`, `daysUntil`, `onPress` | Today only, through `CycleSummary`. Its label is "Open calendar" because it opens the Calendar | none |
 | Confirm deleting all data | `WipeConfirmSheet` | `components/PrivacyScreen/WipeConfirmSheet.tsx` | `visible`, `body`, `onConfirm`, `onCancel` | Only the wipe. New confirmations use `Alert.alert` | `hand-built buttons` |
+| The tab bar: Today, Calendar, You | `TabView` from `react-native-bottom-tabs` (the system tab bar, D-036) | `components/Shell/AppShell.tsx` | `navigationState` (three routes with an SF Symbol each), `onIndexChange`, `tabBarActiveTintColor` (`actionFill`) | The one app shell, inside the lock gate. Never hand-build a tab bar. Scenes stay mounted, so effects that must run once live in `components/Shell/AppEffects.tsx`, not in a tab. The library is pinned to an exact version (no caret). No card: the OS draws it | `TabBar` |
 | Backup flow page parts | `Screen`, `Title`, `Lead`, `InfoCard`, `Notice`, `ErrorLine`, `Field`, `ReadOnlyField`, `BackLink`, `ConsentRow`, `ConsentHint` | `components/Backup/ui.tsx` | see the file | Backup screens today. Lock and export screens: reuse these for forms and notices until they move to `common/` (buttons already live in `Button`) | none yet |
 
 ## Token rules
@@ -34,7 +35,7 @@ Paths are under `femmie/src/`. Run the guard with `cd femmie && npx jest src/__t
 ## Platform conventions
 
 - Confirmations use native `Alert.alert`. Deletes and sign-outs use `style: 'destructive'` on the confirming button.
-- Prefer the OS sheet over a custom one: share sheet (`Share`), Face ID / Touch ID, date pickers, `pageSheet` modals.
+- Prefer the OS sheet over a custom one: share sheet (`Share`), Face ID / Touch ID, date pickers, `pageSheet` modals, the system tab bar.
 - Every tap target is at least 44 pt (`MIN_TAP_TARGET`). Pad small icons with `hitSlop` or `minHeight`.
 - Icon-only buttons get an `accessibilityLabel`. Buttons get `accessibilityRole="button"`.
 - Do not break Dynamic Type: no fixed heights on text containers, use `minHeight`, let text wrap, do not set `allowFontScaling={false}`.

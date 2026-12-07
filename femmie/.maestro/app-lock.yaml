@@ -15,9 +15,10 @@ appId: com.femmie.app
 - tapOn: "Skip for now"
 - tapOn: "Done"
 - extendedWaitUntil:
-    visible: "Open profile"
+    visible: "Start today"
     timeout: 20000
-- tapOn: "Open profile"
+# The You tab of the system tab bar.
+- tapOn: "You"
 - tapOn: "Settings"
 - assertVisible: "App lock"
 - takeScreenshot: 10-settings-lock-off
@@ -41,13 +42,13 @@ appId: com.femmie.app
 - extendedWaitUntil:
     visible: "Femmie is locked"
     timeout: 30000
-- assertNotVisible: "Open profile"
+- assertNotVisible: "Start today"
 - takeScreenshot: 12-locked
 - extendedWaitUntil:
     notVisible: "Femmie is locked"
     timeout: 30000
 - extendedWaitUntil:
-    visible: "Open profile"
+    visible: "Start today"
     timeout: 30000
 - assertNotVisible: "Femmie is locked"
 - takeScreenshot: 13-unlocked

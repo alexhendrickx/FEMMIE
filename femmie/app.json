@@ -51,7 +51,8 @@
           "faceIDPermission": "Femmie uses Face ID to keep your health data private."
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      "react-native-bottom-tabs"
     ],
     "extra": {
       "eas": {

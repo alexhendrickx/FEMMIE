@@ -16,9 +16,10 @@ appId: com.femmie.app
 - tapOn: "Next →"
 - tapOn: "Done"
 - extendedWaitUntil:
-    visible: "Open profile"
+    visible: "Start today|Update today"
     timeout: 20000
-- tapOn: "Open profile"
+# The You tab of the system tab bar.
+- tapOn: "You"
 - tapOn: "Settings"
 - tapOn: "Export my data"
 - assertVisible: "Export your data"

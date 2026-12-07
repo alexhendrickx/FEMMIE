@@ -1,0 +1,37 @@
+appId: com.femmie.app
+---
+# flows.md section 1: the system tab bar (Today, Calendar, You) and the state each tab keeps.
+# Local data only: no network call is made, so production is never touched.
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 60000
+- tapOn: "Continue"
+- tapOn: "Skip for now"
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "Start today"
+    timeout: 30000
+
+# The ring opens the Calendar tab; the tab bar stays.
+- tapOn: "Open calendar"
+- assertVisible: "Log today"
+- takeScreenshot: tabs-01-calendar
+
+# You keeps its pushed view while another tab is shown.
+- tapOn: "You"
+- tapOn: "Settings"
+- assertVisible: "App lock"
+- takeScreenshot: tabs-02-settings-in-you
+- tapOn: "Calendar"
+- assertVisible: "Log today"
+- tapOn: "You"
+- assertVisible: "App lock"
+- tapOn: "Back"
+- assertVisible: "Privacy"
+
+# Back to Today.
+- tapOn: "Today"
+- assertVisible: "Start today"

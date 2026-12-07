@@ -8,16 +8,34 @@ Where the project docs and the code disagree, the code wins and the gap is liste
 
 ## 1. Shell and gates
 
-Entry: `App.tsx`. Order of what wraps what: `GestureHandlerRootView` > `AuthProvider` > `AppLockGate` > `AppGate` > `MainApp` or `OnboardingScreen`.
+Entry: `App.tsx`. Order of what wraps what: `GestureHandlerRootView` > `AuthProvider` > `AppLockGate` > `AppGate` > `AppShell` or `OnboardingScreen`.
 
 | Gate | Shows | Leaves when |
 |---|---|---|
 | `AppLockGate` | blank background until the lock setting is read (3 s timeout, then it locks); `LockScreen` when locked; `LockScreen` without a button (the shield) when the app is inactive | OS prompt succeeds (section 9) |
 | `AppGate` | empty splash (background colour) while auth loads or the encrypted log store hydrates | both done |
 | `AppGate` | `OnboardingScreen` when `shouldShowOnboarding` (`lib/onboarding.ts`) | `finishOnboarding` stores the cycle length, seeds a placeholder period start (`seeded: true`) when a date was given, and marks onboarding done |
-| `MainApp` | Today, with three modal layers: `DailyFlow`, `YouSheet`, `CalendarModal` | never leaves |
+| `AppShell` (`components/Shell/`) | the system tab bar (`TabView` from `react-native-bottom-tabs`, D-036) with three scenes, Today, Calendar and You, and `DailyFlow` as a fullscreen modal over them | never leaves |
 
-There is no tab bar and no navigator. The shell is one screen (Today) plus modals. `MainApp` also runs the backup watchers, deletes leftover export files on cold start, and keeps the 21:30 reminder scheduled; tapping the reminder notification opens `DailyFlow` directly.
+The tab bar is the native iOS one (icons are SF Symbols: `circle.circle`, `calendar`, `person.crop.circle`; tint `actionFill`); there is no React Navigation. Scenes stay mounted, so each tab keeps its state (Calendar month and day, the view open in You). The lock gate wraps the whole `AppShell`: nothing renders while locked. `AppEffects` (`components/Shell/AppEffects.tsx`, mounted once by `AppShell`) runs the backup watchers, deletes leftover export files on cold start, keeps the 21:30 reminder scheduled and opens `DailyFlow` when the reminder notification is tapped.
+
+| Tab | Scene | Title |
+|---|---|---|
+| Today | `Shell/TodayScreen.tsx` | large title "Today" (section 3) |
+| Calendar | `Calendar/CalendarScreen.tsx` | large title "Calendar" (section 4) |
+| You | `You/YouScreen.tsx` | large title "You", pushed views with "‹ Back" (section 6) |
+
+Modals that stay modals: `DailyFlow` (fullscreen over the tabs), the Export sheet, the wipe confirm, and the Backup flow when started from onboarding.
+
+### Flow table: shell
+
+| # | Step | Screen | User action | Result |
+|---|---|---|---|---|
+| 1 | Open the app | any tab | none | tab bar with Today, Calendar, You; Today selected |
+| 2 | Switch tab | tab bar | tap `Calendar` or `You` | that scene; the others keep their state |
+| 3 | Ring | Today | tap `Open calendar` | Calendar tab |
+| 4 | Log | Today or Calendar | tap `Start today`, `Update today` or `Log today` | DailyFlow covers the tab bar |
+| 5 | Reminder | notification | tap it | DailyFlow opens |
 
 ## 2. Onboarding
 
@@ -56,22 +74,22 @@ Host: `components/Onboarding/OnboardingScreen.tsx`. Three steps (`ONBOARDING_STE
 | 3b | Skip | 2.2 | tap "Skip for now" | 2.3, no seeded log |
 | 4 | Next | 2.2 | tap "Next →" | 2.3 |
 | 5 | Length | 2.3 | tap "Longer cycle" twice | Big number reads 30 |
-| 6 | Done | 2.3 | tap "Done" | Today; avatar `Open profile` visible; ring shows a countdown when a date was picked |
+| 6 | Done | 2.3 | tap "Done" | Today with the tab bar visible; ring shows a countdown when a date was picked |
 | 7 | Restore path | 2.1 | tap "Restore from backup" | S5 sign-in (section 8) |
 
 ## 3. Today
 
-Host: `App.tsx` `MainApp`. Purpose: one calm look at where she is in her cycle, and one action: log today. Restyled in redesign PR 6 (look only, no new feature).
+Host: `components/Shell/TodayScreen.tsx`, the Today tab. Purpose: one calm look at where she is in her cycle, and one action: log today. Restyled in redesign PR 6 (look only, no new feature).
 
 **Layout, top to bottom** (one scrolling page)
-1. Header: the date as an eyebrow ("Sunday 6 December", 13/600 secondary, `lib/weekStrip.longDate`) over the large title "Today" (34/800). Right: round 44 pt person button on `surface`, `Icon` `person` in `link`, `accessibilityLabel` "Open profile". Opens the You sheet. (`ScreenHeader` as a shared block arrives with the tabs, PR 8.)
+1. Header: the date as an eyebrow ("Sunday 6 December", 13/600 secondary, `lib/weekStrip.longDate`) over the large title "Today" (34/800). No avatar button: You is a tab. (`ScreenHeader` as a shared block comes with PR 8b.)
 2. `CycleSummary` (`components/CycleRing/CycleSummary.tsx`): `CycleRing` 260 pt (stroke 16, track `border`), then `PredictionLine`.
    - Segment arcs come from `lib/ringSegments.buildRing`: period (`periodConfirmed`, solid), fertile window (`fertile`, solid), expected next period (the prediction window, `periodPredicted` at 35% opacity, dashed). They follow the same phase model and the same prediction as the line under the ring. The circle stands for one cycle; it stretches when the expected window or today lies beyond the cycle length, so the arcs never overlap at 12 o'clock.
    - A white marker with a navy border sits on today.
    - Centre: a caption "Cycle day N" (15/600 secondary), the big number (64/800, `ui-rounded` on iOS, follows Dynamic Type up to 1.2 times), a label, and a chip with the phase name (a dot in the phase colour).
-   - The ring is one element: `accessibilityLabel` "Open calendar", its `accessibilityValue` reads "Cycle day 14 of about 29, fertile window". Tapping it opens the Calendar (section 4).
+   - The ring is one element: `accessibilityLabel` "Open calendar", its `accessibilityValue` reads "Cycle day 14 of about 29, fertile window". Tapping it switches to the Calendar tab (section 4).
    - `PredictionLine`: first line 17/600, range and notes 15 secondary, basis 13 secondary. Copy unchanged (D-031).
-3. `WeekStrip` (`components/common/WeekStrip.tsx`): a `Card` with this week, Monday first. Weekday letter, day number in a 34 pt circle (today filled with `actionFill`), a pink dot under every day that has a log. Display only: taps arrive with the Calendar tab (PR 8).
+3. `WeekStrip` (`components/common/WeekStrip.tsx`): a `Card` with this week, Monday first. Weekday letter, day number in a 34 pt circle (today filled with `actionFill`), a pink dot under every day that has a log. Display only.
 4. `TodayOutlookCard` (`components/TodayOutlook/`) on `Card`: `chart` icon and the title "Today's outlook" (15/600), headline "Day N · Phase", dotted observations, suggestion, footer with the data basis. Hidden when "Mute phase content" is on.
 5. `Button` primary at the foot of the content (not floating, scrolls with the page): "Start today", or "Update today" when today has a log (the label and the `accessibilityLabel` are the same).
 
@@ -91,32 +109,32 @@ A window is always shown once a period start exists, so there is no "low confide
 
 **TodayOutlookCard states:** hidden (muted); placeholder "Once you have logged a few cycles, this shows what your own history tends to look like around this point." or "No clear pattern for this point in your cycle yet."; ready (observations and suggestion).
 
-**Blocks:** `Button`, `Icon`, `Card`, `WeekStrip`; the ring is `CycleRing`. Hand-built: the header (until PR 8).
+**Blocks:** `Button`, `Card`, `WeekStrip`; the ring is `CycleRing`. Hand-built: the header (until PR 8b).
 
-**Entry:** after onboarding or app start. **Exit:** person button (You sheet), ring (Calendar), button or reminder tap (DailyFlow).
+**Entry:** after onboarding or app start, or the Today tab. **Exit:** the tab bar, ring (Calendar tab), button or reminder tap (DailyFlow).
 
 ### Flow table: Today
 
 | # | Step | Screen | User action | Result |
 |---|---|---|---|---|
-| 1 | Open the app | Today | none | `Open profile` visible; `Start today` below the ring, scroll to it |
-| 2 | Open the calendar | Today | tap `Open calendar` (the ring) | Calendar sheet "Calendar" |
-| 3 | Open You | Today | tap `Open profile` | You sheet, title "You" |
+| 1 | Open the app | Today | none | tab bar visible; `Start today` below the ring, scroll to it |
+| 2 | Open the calendar | Today | tap `Open calendar` (the ring) or the `Calendar` tab | Calendar tab, title "Calendar" |
+| 3 | Open You | Today | tap the `You` tab | You tab, title "You" |
 | 4 | Start logging | Today | tap `Start today` | DailyFlow, first question |
 | 5 | After saving | Today | DailyFlow "Done" | Button reads "Update today"; today's week dot is filled |
 
-## 4. Calendar sheet
+## 4. Calendar tab
 
-`components/Calendar/CalendarModal.tsx`, a `pageSheet` modal (the tab comes in redesign PR 8). **Purpose:** look at the cycle month by month, past and expected. **Entry:** the ring. **Exit:** the × button (label "Close") or a swipe down.
+`components/Calendar/CalendarScreen.tsx`, the Calendar tab (redesign PR 8a; it was a `pageSheet` modal). **Purpose:** look at the cycle month by month, past and expected. **Entry:** the `Calendar` tab or the Today ring. **Exit:** another tab.
 
-**Layout:** header with × (label "Close"), the title "Calendar" and a `LinkButton` "Today" (jumps to the current month and selects today). Below, a scroll view on `background`:
+**Layout:** header with the large title "Calendar" (34/800) and a `LinkButton` "Today" (jumps to the current month and selects today). Below, a scroll view on `background`:
 - `MonthGrid` in `display` mode: a white card with the month name, previous and next (44 pt), weekday letters and 38 pt day circles. Today is filled `actionFill`, period days `periodConfirmed`, fertile days `fertileAccent`, expected days get a dashed `link` ring, a dot under a logged day, the selected day a `text` ring. A legend sits under the card: Period, Expected, Fertile window.
 - The selected day: a caption in `SectionLabel` ("SUNDAY 6 DECEMBER · CYCLE DAY 14", no cycle day when unknown) over an inset grouped `Card` with one row per logged entry ("Flow" "medium"), or the state ("Expected period", "Fertile window") when the day has no log of its own, or "Nothing logged". From `lib/dayDetail`.
 - When the selected day is today: a `Button` "Log today" (nothing logged yet) or "Update today".
 - A day reads "2026-12-06, Period, today, logged" (ISO date, state, today, logged).
 - The fertile and expected windows come from `lib/calendar.buildCalendarDays`, which uses the cycle length from onboarding until history takes over, like the ring.
 
-**Behaviour:** tapping a day selects it and shows its summary; the sheet stays open. "Log today" or "Update today" closes the Calendar and opens DailyFlow for today. A past day cannot be edited (a later feature). Each opening starts on today in the current month.
+**Behaviour:** tapping a day selects it and shows its summary. "Log today" or "Update today" opens DailyFlow for today over the tabs. A past day cannot be edited (a later feature). The tab keeps its month and selected day while another tab is shown; "Today" brings it back.
 
 **States:** empty (no logs: no dots or colours, today selected, "Nothing logged"); no loading or error state (all local).
 
@@ -124,11 +142,11 @@ A window is always shown once a period start exists, so there is no "low confide
 
 | # | Step | Screen | User action | Result |
 |---|---|---|---|---|
-| 1 | Open | Today | tap `Open calendar` | "Calendar" visible, today selected |
+| 1 | Open | Today | tap `Open calendar` or the `Calendar` tab | "Calendar" visible, today selected |
 | 2 | Pick a day | Calendar | tap a day | caption and rows show that day; no "Log today" unless it is today |
 | 3 | Other month | Calendar | tap `Previous month` | the month before; "Today" brings it back |
-| 4 | Log | Calendar | tap "Log today" or "Update today" | sheet closes, DailyFlow opens on today |
-| 5 | Close | Calendar | tap `Close` | back on Today |
+| 4 | Log | Calendar | tap "Log today" or "Update today" | DailyFlow opens on today, over the tab bar |
+| 5 | Leave | Calendar | tap the `Today` tab | back on Today |
 
 ## 5. DailyFlow, the step-by-step log
 
@@ -179,11 +197,11 @@ The symptoms step has a `Button`: "All good" when nothing is picked, "Next" othe
 
 On a likely period day insert "Period flow today?" before step 2 (tap `Medium`).
 
-## 6. You sheet and Settings
+## 6. You tab and Settings
 
-`components/You/YouSheet.tsx`, a `pageSheet` modal with an internal view state: `list`, `health`, `privacy`, `settings`, `backup`. Header: "‹ Back" (not on the list), the view title, "×" (label "Close"). Back and Close are disabled while a Backup call runs. Back from `backup` goes to `settings`, from the rest to the list.
+`components/You/YouScreen.tsx`, the You tab (redesign PR 8a; it was a `pageSheet` modal), with an internal view state: `list`, `health`, `privacy`, `settings`, `backup`. The list shows the large title "You". The other views are pushed inside the tab: a header with "‹ Back" and the view title. Back is disabled while a Backup call runs. Back from `backup` goes to `settings`, from the rest to the list. The tab keeps its view while another tab is shown. (Merging the header into the shared back link and `ScreenHeader` is PR 8b.)
 
-**You list:** one inset grouped `Card` of three `SettingsRow` links, each a coloured icon tile (heart on `tileRed`, lock on `tileBlue`, gear on `tileGrey`), the label and a chevron: Health, Privacy, Settings (labels "Health", "Privacy", "Settings"). The sheet ground stays `background`; the rows are white with hairlines inset after the tile.
+**You list:** one inset grouped `Card` of three `SettingsRow` links, each a coloured icon tile (heart on `tileRed`, lock on `tileBlue`, gear on `tileGrey`), the label and a chevron: Health, Privacy, Settings (labels "Health", "Privacy", "Settings"). The tab ground stays `background`; the rows are white with hairlines inset after the tile.
 
 ### 6.1 Settings (`components/You/SettingsScreen.tsx`)
 Scrolling page of sections, each a `SectionLabel` (regular) over a grouped `Card`:
@@ -224,7 +242,7 @@ Then sections "Reading from <platform>" and "Writing to <platform>", each a list
 
 | # | Step | Screen | User action | Result |
 |---|---|---|---|---|
-| 1 | Open | Today | tap `Open profile` | List with Health, Privacy, Settings |
+| 1 | Open | any tab | tap the `You` tab | List with Health, Privacy, Settings |
 | 2 | Settings | You list | tap `Settings` | Settings, title "Settings", Back visible |
 | 3 | Lock on | Settings | tap the "App lock" switch (value "0") | OS prompt; after success the value reads "1" |
 | 4 | Reminder | Settings | tap the "Daily reminder" switch | permission prompt once; value "1" |
@@ -234,7 +252,7 @@ Then sections "Reading from <platform>" and "Writing to <platform>", each a list
 | 8 | Privacy | You list | tap `Privacy` | "Your privacy" |
 | 9 | Delete | Privacy | tap `Delete all my data`, then "Delete everything" | wipe runs, app returns to onboarding |
 | 10 | Health | You list | tap `Health` | "Health & Fitness" |
-| 11 | Close | any | tap `Close` | back on Today |
+| 11 | Leave | any view | tap the `Today` tab | back on Today |
 
 Test caution: the delete flow wipes the device; run it on a simulator with test data only.
 
@@ -333,7 +351,7 @@ Backup calls hit the real Supabase project. Run these against the test backend (
 | `Button` (primary) | Onboarding 1 to 3, Today, DailyFlow (symptoms, done), Export, LockScreen |
 | `Stepper` | Onboarding (variant onboarding), DailyFlow header (variant log) |
 | `OptionCard` | DailyFlow (cards and chips) |
-| `Icon` | Onboarding 1, Today avatar, MonthGrid nav, You list, Privacy, Health, Backup S1, DailyFlow (every answer icon) |
+| `Icon` | Onboarding 1, MonthGrid nav, You list, Privacy, Health, Backup S1, DailyFlow (every answer icon) |
 | `SectionLabel` | Settings, Privacy, Health |
 | `SettingsRow` | Settings (App lock, Daily reminder, Mute phase content, Export my data), the You list |
 | `LockScreen` | AppLockGate (lock and shield) |
@@ -355,4 +373,4 @@ Backup calls hit the real Supabase project. Run these against the test backend (
 7. Onboarding promises "You can change this later" for the cycle length; Settings has no such row.
 8. Single-choice steps cannot be skipped; only "Anything else?" can be passed with "All good".
 9. Gone in redesign PR 7: `Agenda` (and its comment about a You > History view) was removed with `lib/agenda.ts`.
-10. Existing Maestro flows (`app-lock`, `data-export`, `persistence`, `restore-onboarding`) rely on the labels `Continue`, `Open profile`, `Settings`, `Done`; a redesign that renames them must update the flows in the same PR.
+10. Existing Maestro flows (`app-lock`, `data-export`, `persistence`, `restore-onboarding`) rely on the labels `Continue`, the `You` tab, `Settings`, `Done`; a redesign that renames them must update the flows in the same PR.

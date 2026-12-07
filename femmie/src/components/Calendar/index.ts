@@ -1,1 +1,1 @@
-export { CalendarModal } from './CalendarModal';
+export { CalendarScreen } from './CalendarScreen';
