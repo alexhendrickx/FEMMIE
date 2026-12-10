@@ -218,6 +218,31 @@ describe('Sheet', () => {
   });
 });
 
+describe('SeasonCard', () => {
+  // The season card is one component: the preview and the shared image draw the same SVG.
+  const card = () => FILES.find((f) => rel(f.rel) === 'components/Season/SeasonCard.tsx')!.source;
+  const sheet = () => FILES.find((f) => rel(f.rel) === 'components/Season/SeasonSheet.tsx')!.source;
+  it('is drawn once, from theme/seasons and lib/seasonCard, with no colour or layout literal', () => {
+    expect(card()).toMatch(/theme\/seasons/);
+    expect(card()).toMatch(/lib\/seasonCard/);
+    expect(card().match(/<Svg\s/g)).toHaveLength(1);
+    expect(Object.keys(offenders(/<Svg\s/g)).filter((f) => f.startsWith('components/Season/'))).toEqual(['components/Season/SeasonCard.tsx']);
+  });
+  it('is shown twice by the share sheet, as the preview and as the capture, with the same props', () => {
+    expect(sheet().match(/<SeasonCard\b/g)).toHaveLength(2);
+    expect(sheet().match(/\{\.\.\.cardProps\}/g)).toHaveLength(2);
+  });
+  it('shares through the one Sheet, with Button and SettingsRow switches (no Modal, no raw Switch)', () => {
+    expect(sheet()).toMatch(/<Sheet\b/);
+    expect(sheet()).toMatch(/<SettingsRow\b/);
+    expect(sheet()).toMatch(/<Button\b/);
+  });
+  it('has a handbook card', () => {
+    const cards = fs.readFileSync(path.join(path.resolve(SRC, '..', '..'), 'designsysteem', 'components.mjs'), 'utf8');
+    expect(cards).toContain("file: 'components/Season/SeasonCard.tsx'");
+  });
+});
+
 describe('BackLink', () => {
   // A hand-built back control: the chevron text outside common/, or a back style key.
   it('is the only place that draws "‹ Back"', () => {

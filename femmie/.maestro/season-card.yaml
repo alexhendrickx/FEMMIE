@@ -1,0 +1,66 @@
+appId: com.femmie.app
+---
+# specs/season-card.md flow table: Today row, preview, name toggle, share sheet, cancel.
+# Local data only: the card is drawn on the phone and nothing is sent. The share sheet is dismissed.
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 60000
+- tapOn: "Continue"
+# The first of this month seeds one period start, so a season exists.
+- tapOn:
+    text: "\\d{4}-\\d{2}-01"
+    index: 0
+- tapOn: "Next →"
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "Your season: .*"
+    timeout: 30000
+- takeScreenshot: season-01-today-row
+
+# 1-2. The row opens the half sheet with the live preview.
+- tapOn: "Your season: .*"
+- assertVisible: "Share your season"
+- assertVisible: "Season card: .*"
+- assertVisible: "Made on your phone. No dates, no numbers."
+- assertVisible: "Once shared, the image is outside Femmie."
+- takeScreenshot: season-02-preview
+
+# 3. The season name switches off: the preview label loses the name.
+# A switch reports its value as text: "1" on, "0" off.
+- tapOn:
+    text: "1"
+    rightOf: "Show season name"
+# The name is gone: the label no longer starts with a season name.
+- assertVisible: "Season card: (Slow and quiet|Light and fresh|Bright and warm|Winding down, soft edges|No season fits right now)\\.?"
+- takeScreenshot: season-03-name-off
+
+# 4. With both off the button is disabled and the sheet says so.
+- tapOn:
+    text: "1"
+    rightOf: "Show mood line"
+- assertVisible: "Choose at least one"
+- takeScreenshot: season-04-both-off
+- tapOn:
+    text: "0"
+    rightOf: "Show mood line"
+- assertNotVisible: "Choose at least one"
+
+# 6. Share opens the OS share sheet with the temp file.
+- tapOn: "Share..."
+- extendedWaitUntil:
+    visible: "femmie-season"
+    timeout: 20000
+- takeScreenshot: season-05-share-sheet
+# The share sheet's X (top right of the sheet).
+- tapOn:
+    point: "93%,50%"
+- assertVisible: "Share your season"
+- assertNotVisible: "Couldn't create the image. Try again."
+
+# 8. Cancel closes the sheet; the row stays.
+- tapOn: "Cancel"
+- assertNotVisible: "Share your season"
+- assertVisible: "Your season: .*"
