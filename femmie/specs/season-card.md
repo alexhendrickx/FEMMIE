@@ -101,7 +101,7 @@ Nothing else is new. No server, no upload, no analytics event.
 ## Privacy
 - The card has no number and no date: no cycle day, no cycle length, no flow, no symptom, no prediction, no name, no email.
 - The season is a coarse label from a phase she can already see in the app. Her choice to share it is the consent; the preview is the proof of what is shared.
-- The PNG is created by the app from drawn shapes, not a screenshot, so it has no EXIF, no location and no device data. The file name has no date. The build test reads the bytes of a rendered card and asserts that no `eXIf`, `tEXt` or `iTXt` chunk is present.
+- The PNG is created by the app from drawn shapes, not a screenshot, so it has no location and no device data. iOS writes a small `eXIf` chunk (orientation, pixel size, dpi, sRGB only; see `spike-season-card-image.md`). The file name has no date. The build test reads the bytes of a rendered card and asserts that there is no `tEXt`, `iTXt` or `zTXt` chunk, and that any `eXIf` chunk has no date, GPS, make or model tag.
 - Nothing is logged: no `console.*` of the season, the choices or the image. No analytics, no crash-report breadcrumb with the season.
 - Temp file lives in the app cache only for the length of the share and is deleted in `finally`.
 - Android keeps the same flow through `expo-sharing`; Android stays light for now (D-046), so the dark card option is shown on iOS only until Android dark exists.
@@ -131,7 +131,7 @@ The doctor report (`specs/doctor-report.md`, branch `docs/doctor-report-spec`, n
 2. Every text and ring pair passes 4.5:1 and 3:1, enforced in `colorContrast.test.ts`.
 3. `seasonFor(...)` lives in `src/lib/season.ts` without `react-native` imports and is covered by unit tests for all four phases, the neutral cases and the irregular cases above.
 4. The preview shows exactly the image that is shared. With name and mood both off, "Share..." is disabled.
-5. The shared PNG has no date, number or EXIF text chunk (byte test), and no `console` call touches season data (a grep guard test).
+5. The shared PNG has no date, number, text chunk or EXIF date/GPS/device tag (byte test), and no `console` call touches season data (a grep guard test).
 6. The image is made with no network request (asserted in a test with `fetch` and `XMLHttpRequest` replaced by throwing stubs).
 7. The temp file is gone after share, dismiss and error.
 8. The endorsement line is on every card and the copy passes a no-diagnosis check (no word from the banned list: fertile, ovulation, PMS, hormone, symptom).
