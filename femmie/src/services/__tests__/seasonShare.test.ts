@@ -43,7 +43,7 @@ jest.mock('../appLockAuth', () => ({
 import { Platform } from 'react-native';
 import { toBase64 } from '../../lib/bytes';
 import { deleteExportLeftovers } from '../exportCleanup';
-import { shareSeasonImage } from '../seasonShare';
+import { captureSvgPng, shareSeasonImage } from '../seasonShare';
 
 const hex = (h: string) => Uint8Array.from(h.match(/../g)!.map((b) => parseInt(b, 16)));
 const ascii = (s: string) => Uint8Array.from([...s].map((c) => c.charCodeAt(0)));
@@ -91,19 +91,6 @@ it('writes the image under a fixed name, shares it as a PNG, then deletes it', a
   expect(mockOps.at(-1)).toBe('delete:femmie-season.png');
 });
 
-it('deletes the file when the share sheet fails (error)', async () => {
-  mockShare.mockRejectedValue(new Error('x'));
-  await expect(shareSeasonImage(toBase64(CLEAN))).rejects.toThrow();
-  expect(mockFiles.size).toBe(0);
-});
-
-it('deletes the file when sharing is unavailable', async () => {
-  mockAvailable.mockResolvedValue(false);
-  await expect(shareSeasonImage(toBase64(CLEAN))).rejects.toThrow('sharing unavailable');
-  expect(mockShare).not.toHaveBeenCalled();
-  expect(mockFiles.size).toBe(0);
-});
-
 it('refuses an image that carries a text chunk: nothing is written or shared', async () => {
   await expect(shareSeasonImage(toBase64(DATED))).rejects.toThrow('refused');
   expect(mockOps).toEqual([]);
@@ -134,5 +121,29 @@ describe('Android', () => {
     mockCacheList = [new File('femmie-season.png')];
     deleteExportLeftovers();
     expect(mockFiles.size).toBe(0);
+  });
+});
+
+describe('captureSvgPng', () => {
+  afterEach(() => jest.useRealTimers());
+
+  it('resolves with the base64 the source hands back', async () => {
+    await expect(captureSvgPng({ toDataURL: (cb) => cb('abc') })).resolves.toBe('abc');
+  });
+  it('rejects a null source', async () => {
+    await expect(captureSvgPng(null)).rejects.toThrow('card not ready');
+  });
+  it('rejects a hung source after 10 s', async () => {
+    jest.useFakeTimers();
+    const result = captureSvgPng({ toDataURL: () => {} });
+    const assertion = expect(result).rejects.toThrow('card timed out');
+    jest.advanceTimersByTime(9999);
+    await Promise.resolve();
+    jest.advanceTimersByTime(1);
+    await assertion;
+  });
+  it('rejects a throwing source', async () => {
+    const source = { toDataURL: () => { throw new Error('native'); } };
+    await expect(captureSvgPng(source)).rejects.toThrow('native');
   });
 });

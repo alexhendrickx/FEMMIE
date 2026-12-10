@@ -7,6 +7,7 @@ import {
   MAX_GAP_DAYS,
   seasonFor,
   seasonRowLabel,
+  showSeasonDot,
   type SeasonId,
 } from '../season';
 
@@ -38,6 +39,11 @@ describe('seasonFor: Between seasons', () => {
   });
   it('past the gap threshold, whatever the history says', () => {
     expect(only(MAX_GAP_DAYS)).toBe('between'); // also past the range of a 28-day cycle
+    expect(only(MAX_GAP_DAYS + 1, 90)).toBe('between');
+  });
+  it('MAX_GAP_DAYS is inclusive: day 60 of a 90-day cycle is a season, day 61 is not', () => {
+    expect(only(MAX_GAP_DAYS, 90)).not.toBe('between');
+    expect(only(MAX_GAP_DAYS, 90)).not.toBeNull();
     expect(only(MAX_GAP_DAYS + 1, 90)).toBe('between');
   });
   it('over 1.8 times her median cycle (a likely missed log)', () => {
@@ -85,4 +91,12 @@ describe('copy', () => {
     expect([...SEASON_IDS]).toEqual(ids);
     expect(SEASON_COPY.between.name).toBe('Between seasons');
   });
+});
+
+describe('showSeasonDot', () => {
+  it('no season gives no dot', () => expect(showSeasonDot(null, 'winter')).toBe(false));
+  it('no season and none seen gives no dot', () => expect(showSeasonDot(null, null)).toBe(false));
+  it('a season never seen gives a dot', () => expect(showSeasonDot('winter', null)).toBe(true));
+  it('the same season gives no dot', () => expect(showSeasonDot('winter', 'winter')).toBe(false));
+  it('a new season gives a dot', () => expect(showSeasonDot('spring', 'winter')).toBe(true));
 });

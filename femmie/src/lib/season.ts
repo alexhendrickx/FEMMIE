@@ -5,8 +5,7 @@ import {
   cycleLengths,
   cyclePhase,
   median,
-  predictFromCycleLength,
-  predictNextPeriod,
+  predictionFor,
   typicalCycleLength,
 } from './cycle';
 
@@ -43,6 +42,7 @@ export const ENDORSEMENT = 'Femmie, made by Officina Studios';
 export const SEASON_SHEET_COPY = {
   title: 'Share your season',
   showName: 'Show season name',
+  nameHint: 'The colours still match your season',
   showMood: 'Show mood line',
   darkCard: 'Dark card',
   share: 'Share...',
@@ -81,11 +81,7 @@ export function seasonFor({ starts, today, cycleLengthPref }: SeasonInput): Seas
   if (lengths.length > 0 && cycleDay > OUTLIER_FACTOR * median([...lengths].sort((a, b) => a - b))) return 'between';
 
   const avgLength = typicalCycleLength(starts, cycleLengthPref);
-  const stat = predictNextPeriod(starts, today);
-  const prediction =
-    stat.mostLikely === undefined
-      ? predictFromCycleLength(starts[starts.length - 1], cycleLengthPref || 28, today)
-      : stat;
+  const prediction = predictionFor(starts, today, cycleLengthPref);
   if (prediction.windowEnd !== undefined && today > prediction.windowEnd) return 'between';
 
   return SEASON_OF_PHASE[cyclePhase(cycleDay, avgLength)];
