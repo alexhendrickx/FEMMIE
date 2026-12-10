@@ -8,7 +8,7 @@ export const colors = {
   today: '#1A1A2E',
   text: '#1A1A2E',
   textLight: '#FFFFFF',
-  textMuted: '#9A9AAF',
+  textMuted: '#6B6B80',
   textSecondary: '#5A5A72',
   background: '#F2F2F7',
   surface: '#FFFFFF',

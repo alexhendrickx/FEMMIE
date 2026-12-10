@@ -68,8 +68,12 @@ describe('ground contrast (redesign PR 9, ground #F2F2F7)', () => {
   it('keeps the lock wordmark (large bold text, brand pink) at 3:1 on the ground', () => {
     expect(contrast(colors.periodConfirmed, colors.background)).toBeGreaterThanOrEqual(3);
   });
-  it('documents that muted text cannot carry information on the ground', () => {
-    expect(contrast(colors.textMuted, colors.background)).toBeLessThan(4.5);
+  it('keeps muted text (section labels, captions) at 4.5:1 on the ground and white', () => {
+    expect(contrast(colors.textMuted, colors.background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(colors.textMuted, colors.surface)).toBeGreaterThanOrEqual(4.5);
+  });
+  it('keeps muted text lighter than secondary text, so the hierarchy stays', () => {
+    expect(contrast(colors.textMuted, colors.surface)).toBeLessThan(contrast(colors.textSecondary, colors.surface));
   });
   it('keeps the checkbox outline (graphics) at 3:1 on white', () => {
     expect(contrast(colors.textSecondary, colors.surface)).toBeGreaterThanOrEqual(3);

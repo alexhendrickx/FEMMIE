@@ -10,7 +10,7 @@ export const COLOR_USAGE = {
   today: 'Today marker.',
   text: 'Primary text.',
   textLight: 'Text on a filled button (primary and danger).',
-  textMuted: 'Section labels, captions, disabled fills.',
+  textMuted: 'Section labels, captions, chevrons, disabled fills. 4.66:1 on the ground (D-043).',
   textSecondary: 'Body copy, hints, body in sheets.',
   background: 'Screen background (iOS grouped ground, #F2F2F7). Muted text on it is 2.47:1, so it never carries information.',
   surface: 'Cards, sheets, inputs.',
