@@ -30,7 +30,7 @@ Paths are under `femmie/src/`. Run the guard with `cd femmie && npx jest src/__t
 
 ## Token rules
 
-- Colours come from `theme/colors.ts` only. No hex or `rgba()` in components. Add a named colour first.
+- Colours come from `theme/colors.ts` only. No hex or `rgba()` in components. Add a named colour first, with both a light and a dark value (D-046). Tint a token with `withAlpha(name, alpha)`, never `colors.x + '20'`. A prop that needs a string gets a `ColorValue`; the tokens are `DynamicColorIOS` objects on iOS.
 - Spacing, radius and type sizes come from `theme/tokens.ts` (`spacing`, `radius`, `fontSize`, `MIN_TAP_TARGET`). New and extracted components use them. Older screens migrate when you touch them.
 - Never repeat a number a token already names. If a value is missing, add it to `tokens.ts`, not to the screen.
 - Shadows use `colors.shadow`.

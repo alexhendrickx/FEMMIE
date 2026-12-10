@@ -31,6 +31,7 @@ export const COLOR_USAGE = {
   switchTrackOff: 'Switch track, off.',
   sheetHandle: 'Bottom sheet grab handle.',
   overlay: 'Dim layer behind a sheet or modal.',
+  warning: 'Status colour for a refused permission (audit log).',
   shadow: 'Shadow colour for cards and sheets.',
 }
 export const SPACING_USAGE = {
@@ -57,15 +58,3 @@ export const RADIUS_USAGE = {
 export const TYPE_WEIGHT = { caption: 700, small: 400, body: 400, button: 700, title: 700, heading: 700, row: 400, option: 600, largeTitle: 700, question: 800 }
 export const TAP_TARGET_USAGE = 'Smallest tap target, in points.'
 export const FONT_STACK = '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif'
-
-// PROPOSED dark values (specs/dark-mode.md, redesign PR 10). Not in the app yet: gen.mjs prints them on the
-// page dark-mode.md, and fails when a key here has no token in colors.ts or the other way round.
-// Hex only, same keys as COLOR_USAGE. Ground #000000, surface #1C1C1E.
-export const COLOR_DARK = {
-  periodConfirmed: '#D95F78', periodPredicted: '#D95F78', fertile: '#5B8FD4', fertileAccent: '#243B5E', fertileText: '#8AB4F0',
-  today: '#F2F2F7', text: '#FFFFFF', textLight: '#FFFFFF', textMuted: '#8E8E9C', textDisabled: '#5E5E6C', textSecondary: '#B4B4C0',
-  background: '#000000', surface: '#1C1C1E', border: '#38383A', danger: '#FF6B6B', success: '#4CC38A', link: '#EE7C93', actionFill: '#B8475F',
-  tileRed: '#E0294F', tileBlue: '#0071E3', tileGrey: '#6C6C70', tileIndigo: '#5E5CE6', tileGreen: '#248A3D', tileOrange: '#C93400',
-  noticeBackground: '#2E1A20', switchTrackOn: '#30D158', switchTrackOff: '#39393D', sheetHandle: '#48484A',
-  overlay: 'rgba(0,0,0,0.55)', shadow: '#000',
-}
