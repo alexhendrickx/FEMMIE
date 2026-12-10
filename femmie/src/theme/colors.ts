@@ -8,11 +8,11 @@ export const colors = {
   textLight: '#FFFFFF',
   textMuted: '#9A9AAF',
   textSecondary: '#5A5A72',
-  background: '#F7F7FA',
+  background: '#F2F2F7',
   surface: '#FFFFFF',
   border: '#EBEBF2',
   danger: '#C62828',
-  success: '#2E7D5B',
+  success: '#2C7A57',
   link: '#B8475F',
   /** Fill of every call-to-action button. Same value as `link`: white on it is 5.12:1 (D-038). */
   actionFill: '#B8475F',

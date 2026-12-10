@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 6,
     borderWidth: 1.5,
-    borderColor: colors.textMuted,
+    borderColor: colors.textSecondary,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -199,5 +199,5 @@ const styles = StyleSheet.create({
   consentText: { flex: 1, gap: 4 },
   consentTitle: { fontSize: 15, fontWeight: '600', color: colors.text },
   consentLink: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
-  consentHint: { fontSize: 12, color: colors.textMuted, textAlign: 'center' },
+  consentHint: { fontSize: 12, color: colors.textSecondary, textAlign: 'center' },
 });
