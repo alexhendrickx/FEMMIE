@@ -94,15 +94,16 @@ export function NativeStack<R extends StackScreen>({ routes, onPopped }: Props<R
               largeTitleHideShadow: true,
               backTitle: backTitleFor(routes, i),
               hideBackButton: route.locked,
-              // iOS 26: without this the item wraps its body in a top safe-area view, and the collapsed
-              // inline title never shows (seen on 26.2, fine on 18.6). Screens inset themselves through
-              // their ScrollView's `contentInsetAdjustmentBehavior="automatic"`.
+              // iOS 26.2 (driven): an opaque bar, or a bar that is not translucent, hides either the collapsed
+              // inline title or the large title. A translucent bar with transparent backgrounds shows both,
+              // and the system blur draws the bar once content scrolls under it. Screens inset themselves
+              // through their ScrollView's `contentInsetAdjustmentBehavior="automatic"`.
               translucent: true,
               color: colors.actionFill, // the bar tint: back chevron and bar buttons
               titleColor: colors.text,
               largeTitleColor: colors.text,
-              backgroundColor: colors.background,
-              largeTitleBackgroundColor: colors.background,
+              backgroundColor: 'transparent',
+              largeTitleBackgroundColor: 'transparent',
               headerRightBarButtonItems: route.action
                 ? [
                     {
