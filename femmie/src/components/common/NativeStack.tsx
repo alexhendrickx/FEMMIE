@@ -95,10 +95,10 @@ export function NativeStack<R extends StackScreen>({ routes, onPopped }: Props<R
               backTitle: backTitleFor(routes, i),
               hideBackButton: route.locked,
               color: colors.actionFill, // the bar tint: back chevron and bar buttons
-              titleColor: colors.text,
-              largeTitleColor: colors.text,
-              backgroundColor: colors.background,
-              largeTitleBackgroundColor: colors.background,
+              titleColor: route.key === 'settings' ? undefined : colors.text,
+              largeTitleColor: route.key === 'settings' ? undefined : colors.text,
+              backgroundColor: route.key === 'calendar' ? undefined : colors.background,
+              largeTitleBackgroundColor: route.key === 'calendar' ? undefined : colors.background,
               headerRightBarButtonItems: route.action
                 ? [
                     {

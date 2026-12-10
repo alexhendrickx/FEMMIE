@@ -1,4 +1,4 @@
-<!-- @dsCard group="Sheets" height=380 subtitle="default" -->
+<!-- @dsCard group="Sheets" height=380 subtitle="default, locked" -->
 <style>
 html,body{margin:0;background:var(--background);font-family:var(--font-sans,-apple-system,system-ui,sans-serif);color:var(--text);-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
@@ -6,12 +6,12 @@ html,body{margin:0;background:var(--background);font-family:var(--font-sans,-app
 .state{display:flex;flex-direction:column;gap:8px;width:340px}
 .cap{font-size:12px;line-height:16px;color:var(--textSecondary)}
 .wrap{position:relative;width:340px;height:320px;background:var(--overlay);overflow:hidden;border-radius:var(--radius-md)}
-.sheet{position:absolute;left:0;right:0;bottom:0;top:36px;background:var(--surface);border-radius:22px 22px 0 0;padding:12px 20px}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:112px;background:var(--surface);border-radius:22px 22px 0 0;padding:12px 20px}
 .handle{width:36px;height:4px;border-radius:2px;background:var(--sheetHandle);margin:0 auto 20px}
 .t{margin:0 0 12px;font-size:20px;font-weight:700;color:var(--text)}
 .b{margin:0 0 16px;font-size:15px;line-height:21px;color:var(--textSecondary)}
 .slot{height:96px;border:1.5px dashed var(--border);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--textSecondary)}
 </style>
 <div class="stage">
-<div class="state"><div class="cap">Default: handle, title, scrolling body (iOS page sheet)</div><div class="wrap"><div class="sheet"><div class="handle"></div><p class="t">Export your data</p><p class="b">Body content goes here, buttons included.</p><div class="slot">Body</div></div></div></div>
+<div class="state"><div class="cap">Default: system grabber, title, body; the sheet is as tall as its content (iOS form sheet, fit to contents)</div><div class="wrap"><div class="sheet"><div class="handle"></div><p class="t">Export your data</p><p class="b">Body content goes here, buttons included.</p><div class="slot">Body</div></div></div></div>
 </div>

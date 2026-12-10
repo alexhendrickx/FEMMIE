@@ -76,6 +76,7 @@ describe('Button', () => {
   it('is the only place that styles the pink call to action', () => {
     expectRatchet(offenders(HAND_ROLLED), ALLOWED);
   });
+  // common/ is exempt: Button, and NativeStack, which tints the native bar's back chevron and bar buttons (D-044).
   it('is the only place that uses the call-to-action fill', () => {
     expectRatchet(offenders(/colors\.actionFill\b/g), {
       'components/Shell/AppShell.tsx': 1, // the system tab bar's tint (D-036)
@@ -198,15 +199,16 @@ describe('Sheet', () => {
   it('is the only place that opens a modal sheet', () => {
     expectRatchet(offenders(/<Modal\b/g), ALLOWED);
   });
-  it('is used by Export and the delete confirmation, as an iOS page sheet with the 22 pt radius', () => {
+  it('is used by Export and the delete confirmation, as a native form sheet item of the stack (D-045)', () => {
     for (const f of ['You/ExportSheet', 'PrivacyScreen/WipeConfirmSheet']) {
       const source = FILES.find((x) => rel(x.rel) === `components/${f}.tsx`)!.source;
       expect(source).toMatch(/<Sheet\b/);
     }
     const sheet = FILES.find((f) => rel(f.rel) === 'components/common/Sheet.tsx')!.source;
-    expect(sheet).toMatch(/presentationStyle="pageSheet"/);
-    expect(sheet).toMatch(/radius\.sheet/);
-    expect(tokens.radius.sheet).toBe(22);
+    expect(sheet).toMatch(/useSheetRegistration/);
+    const stack = FILES.find((f) => rel(f.rel) === 'components/common/NativeStack.tsx')!.source;
+    expect(stack).toMatch(/stackPresentation="formSheet"/);
+    expect(stack).toMatch(/sheetAllowedDetents="fitToContents"/);
   });
 });
 
@@ -216,11 +218,21 @@ describe('BackLink', () => {
     expectRatchet(offenders(/‹/g), {});
     expectRatchet(offenders(/^\s+(?:back|backLink|backText|headerAction)\w*: *\{/gm), {});
   });
-  it('is used by the You pushed views, the onboarding restore and the Backup steps', () => {
-    for (const f of ['You/YouScreen', 'Onboarding/OnboardingScreen', 'Backup/CantUnlockStep', 'Backup/EnableBackupStep', 'Backup/RecoveryCodeEntryStep']) {
+  // The You tab and its Backup steps use the system back (NativeStack). The steps keep the in-screen
+  // link only for onboarding, which hosts them in `BackupFlow`.
+  it('is used by the onboarding restore and the Backup steps shown in onboarding', () => {
+    for (const f of ['Onboarding/OnboardingScreen', 'Backup/CantUnlockStep', 'Backup/EnableBackupStep', 'Backup/RecoveryCodeEntryStep']) {
       const source = FILES.find((x) => rel(x.rel) === `components/${f}.tsx`)!.source;
       expect(source).toMatch(/<BackLink\b/);
     }
+  });
+});
+
+describe('NativeStack', () => {
+  // The native navigation stack (D-044) is one wrapper. Screens hand over routes and never touch
+  // react-native-screens themselves.
+  it('is the only file that imports react-native-screens', () => {
+    expectRatchet(offenders(/from 'react-native-screens'/g, true), { 'components/common/NativeStack.tsx': 1 });
   });
 });
 
@@ -316,7 +328,6 @@ describe('layout tokens', () => {
     'components/HealthIntegration/HealthIntegrationScreen.tsx': 1, // paddingBottom 48: scroll end
     'components/CycleRing/CycleRing.tsx': 1, // fontSize 64: the ring number
     'components/PrivacyScreen/PrivacyScreen.tsx': 1, // paddingBottom 60: scroll end
-    'components/common/Sheet.tsx': 1, // borderRadius 2: the grab handle
     'components/common/WeekStrip.tsx': 2, // borderRadius 17 (half of the 34 circle), 3 (5 pt dot)
     'components/common/MonthGrid.tsx': 2, // borderRadius 19 (half of the 38 circle), 3 (5 pt dot)
     'components/common/Stepper.tsx': 2, // borderRadius 2 and 3: segment ends

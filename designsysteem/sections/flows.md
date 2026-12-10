@@ -21,13 +21,15 @@ The tab bar is the native iOS one (icons are SF Symbols: `circle.circle`, `calen
 
 | Tab | Scene | Title |
 |---|---|---|
-| Today | `Shell/TodayScreen.tsx` | large title "Today" (section 3) |
-| Calendar | `Calendar/CalendarScreen.tsx` | large title "Calendar" (section 4) |
-| You | `You/YouScreen.tsx` | large title "You", pushed views with "‹ Back" (section 6) |
+| Today | `Shell/TodayScreen.tsx` | native large title "Today", collapses to a small centred title on scroll (section 3) |
+| Calendar | `Calendar/CalendarScreen.tsx` | native large title "Calendar", "Today" as a bar button on the right (section 4) |
+| You | `You/YouScreen.tsx` | native large title "You"; Health, Privacy and Settings push with the system slide and the system back, labelled "You" (section 6) |
+
+Every tab is a `NativeStack` (`common/NativeStack.tsx`, D-044): a real `UINavigationController` from `react-native-screens`, so the bar is the system one (large title, collapse on scroll, back button, edge swipe). Scenes never import `react-native-screens`; the wrapper does.
 
 Each scene sits in a view with the bar's measured height plus 5 pt (`tabBarClearance`, `lib/tabBar.ts`; 88 pt on an iPhone 16 and as the fallback) of bottom padding, because the native bar floats over the scene and adds nothing to its safe area; the last rows of a long page are reached by scrolling. Maestro counts a row behind the bar as visible, so flows `scroll` before tapping the last row of Settings.
 
-Modals that stay modals: `DailyFlow` (fullscreen over the tabs), the Export sheet, the wipe confirm, and the Backup flow when started from onboarding.
+Modals that stay modals: `DailyFlow` (fullscreen over the tabs) and the Backup flow when started from onboarding. Export and the wipe confirm are native form sheets of the stack (`Sheet`, D-045).
 
 ### Flow table: shell
 
@@ -84,7 +86,7 @@ Host: `components/Onboarding/OnboardingScreen.tsx`. Three steps (`ONBOARDING_STE
 Host: `components/Shell/TodayScreen.tsx`, the Today tab. Purpose: one calm look at where she is in her cycle, and one action: log today. Restyled in redesign PR 6 (look only, no new feature).
 
 **Layout, top to bottom** (one scrolling page)
-1. Header: the date as an eyebrow ("Sunday 6 December", 13/600 secondary, `lib/weekStrip.longDate`) over the large title "Today" (34/800). No avatar button: You is a tab. (`ScreenHeader` as a shared block comes with PR 8b.)
+1. The native large title "Today" in the bar, collapsing to a small centred "Today" on scroll (`NativeStack`, D-044). The first line of the content is the date ("Sunday 6 December", 13/600 secondary, `lib/weekStrip.longDate`). No avatar button: You is a tab.
 2. `CycleSummary` (`components/CycleRing/CycleSummary.tsx`): `CycleRing` 260 pt (stroke 16, track `border`), then `PredictionLine`.
    - Segment arcs come from `lib/ringSegments.buildRing`: period (`periodConfirmed`, solid), fertile window (`fertile`, solid), expected next period (the prediction window, `periodPredicted` at 35% opacity, dashed). They follow the same phase model and the same prediction as the line under the ring. The circle stands for one cycle; it stretches when the expected window or today lies beyond the cycle length, so the arcs never overlap at 12 o'clock.
    - A white marker with a navy border sits on today.
@@ -129,7 +131,7 @@ A window is always shown once a period start exists, so there is no "low confide
 
 `components/Calendar/CalendarScreen.tsx`, the Calendar tab (redesign PR 8a; it was a `pageSheet` modal). **Purpose:** look at the cycle month by month, past and expected. **Entry:** the `Calendar` tab or the Today ring. **Exit:** another tab.
 
-**Layout:** header with the large title "Calendar" (34/800) and a `LinkButton` "Today" (jumps to the current month and selects today). Below, a scroll view on `background`:
+**Layout:** the native large title "Calendar" with a native bar button "Today" on the right (jumps to the current month and selects today, `NativeStack` `action`). The content is a scroll view on `background`:
 - `MonthGrid` in `display` mode: a white card with the month name, previous and next (44 pt), weekday letters and 38 pt day circles. Today is filled `actionFill`, period days `periodConfirmed`, fertile days `fertileAccent`, expected days get a dashed `link` ring, a dot under a logged day, the selected day a `text` ring. A legend sits under the card: Period, Expected, Fertile window.
 - The selected day: a caption in `SectionLabel` ("SUNDAY 6 DECEMBER · CYCLE DAY 14", no cycle day when unknown) over an inset grouped `Card` with one row per logged entry ("Flow" "medium"), or the state ("Expected period", "Fertile window") when the day has no log of its own, or "Nothing logged". From `lib/dayDetail`.
 - When the selected day is today: a `Button` "Log today" (nothing logged yet) or "Update today".
@@ -201,7 +203,7 @@ On a likely period day insert "Period flow today?" before step 2 (tap `Medium`).
 
 ## 6. You tab and Settings
 
-`components/You/YouScreen.tsx`, the You tab (redesign PR 8a; it was a `pageSheet` modal), with an internal view state: `list`, `health`, `privacy`, `settings`, `backup`. The list shows the large title "You". The other views are pushed inside the tab: a header with `BackLink` ("‹ Back") and the view title. Back is disabled while a Backup call runs. Back from `backup` goes to `settings`, from the rest to the list. The tab keeps its view while another tab is shown. (The back is the shared `BackLink`, PR 8b; the header itself stays a plain row.)
+`components/You/YouScreen.tsx`, the You tab (redesign PR 8a; it was a `pageSheet` modal). The routes are `lib/youStack.ts`: the list, then Health, Privacy or Settings, then Backup steps on top of Settings. `common/NativeStack` renders them as a native stack: the list has the large title "You"; the other screens push with the system slide and the system back button, labelled with the title below ("You", "Settings", "Backup"). The edge swipe and the long-press back menu pop too, and the state follows (`lib/nativeStack.popRoutes`). While a Backup call runs the back button is hidden and the swipe does nothing. The tab keeps its stack while another tab is shown.
 
 **You list:** one inset grouped `Card` of three `SettingsRow` links, each a coloured icon tile (heart on `tileRed`, lock on `tileBlue`, gear on `tileGrey`), the label and a chevron: Health, Privacy, Settings (labels "Health", "Privacy", "Settings"). The tab ground stays `background`; the rows are white with hairlines inset after the tile.
 
@@ -220,7 +222,7 @@ Scrolling page of sections, each a `SectionLabel` (regular) over a grouped `Card
 - **Switch accessibility:** the OS switch reports "0" or "1" as its value, which Maestro uses (`text: "0", rightOf: "App lock"`).
 
 ### 6.2 Export (`components/You/ExportSheet.tsx`)
-A `Sheet` (iOS page sheet: handle, title "Export your data") over Settings; swipe down or Cancel closes it. Body: `Notice` "The file is not encrypted. Anyone who gets it can read your cycle data. Share it only with people and places you trust."; "It is created on this phone and never sent to Femmie."; "Included: your daily logs and your cycle length. Not included: your backup, your account and your keys."; `Button` "Export as JSON", `Button` secondary "Export as CSV", `LinkButton` "Cancel".
+A `Sheet` (native form sheet sized to its content, grabber, title "Export your data") over Settings; swipe down or Cancel closes it. Swipe down does nothing while a file is being made. Body: `Notice` "The file is not encrypted. Anyone who gets it can read your cycle data. Share it only with people and places you trust."; "It is created on this phone and never sent to Femmie."; "Included: your daily logs and your cycle length. Not included: your backup, your account and your keys."; `Button` "Export as JSON", `Button` secondary "Export as CSV", `LinkButton` "Cancel".
 - **States:** empty ("Nothing to export yet.", both buttons disabled); busy (buttons disabled, CSV shows a spinner, Cancel disabled); error `ErrorLine` "Couldn't create the file. Try again."
 - **Result:** the OS share sheet with `femmie-export-YYYY-MM-DD`; the file is deleted afterwards and on cold start.
 
@@ -245,7 +247,7 @@ Then sections "Reading from <platform>" and "Writing to <platform>", each a list
 | # | Step | Screen | User action | Result |
 |---|---|---|---|---|
 | 1 | Open | any tab | tap the `You` tab | List with Health, Privacy, Settings |
-| 2 | Settings | You list | tap `Settings` | Settings, title "Settings", Back visible |
+| 2 | Settings | You list | tap `Settings` | Settings, title "Settings", system back "You" |
 | 3 | Lock on | Settings | tap the "App lock" switch (value "0") | OS prompt; after success the value reads "1" |
 | 4 | Reminder | Settings | tap the "Daily reminder" switch | permission prompt once; value "1" |
 | 5 | Mute outlook | Settings | tap "Mute phase content" | Today's outlook card disappears on Today |
@@ -254,7 +256,8 @@ Then sections "Reading from <platform>" and "Writing to <platform>", each a list
 | 8 | Privacy | You list | tap `Privacy` | "Your privacy" |
 | 9 | Delete | Privacy | tap `Delete all my data`, then "Delete everything" | wipe runs, app returns to onboarding |
 | 10 | Health | You list | tap `Health` | "Health & Fitness" |
-| 11 | Leave | any view | tap the `Today` tab | back on Today |
+| 11 | Back | Settings | tap back "You", or swipe from the left edge | the You list; state in step |
+| 12 | Leave | any view | tap the `Today` tab | back on Today |
 
 Test caution: the delete flow wipes the device; run it on a simulator with test data only.
 
@@ -264,7 +267,7 @@ Logs enter from DailyFlow (today only), from onboarding (one seeded placeholder)
 
 ## 8. Backup flow
 
-`components/Backup/`. Started from the Settings card (S1) or from onboarding (S5). Host `BackupFlow.tsx` keeps a stack of steps; Back pops, a finished flow replaces the stack. The page parts are the `ui.tsx` blocks: `Screen`, `Title`, `Lead`, `InfoCard`, `Notice`, `ErrorLine`, `Field`, `ReadOnlyField`, `BackLink`, `ConsentRow`, plus `Button` and `LinkButton` from `components/common/`. All strings are in `lib/backupStatus.ts`; the spec is `femmie/specs/encrypted-backup.md`.
+`components/Backup/`. Started from the Settings card (S1) or from onboarding (S5). In You, each step is pushed on the native stack (`lib/youStack`, rendered with `BackupStepView`): the system back goes one step back, a finished flow replaces the steps, and while a call runs the back button is hidden and the swipe is off. Onboarding hosts the same steps in `BackupFlow.tsx`, which keeps its own stack and shows the in-screen `BackLink`. The page parts are the `ui.tsx` blocks: `Screen`, `Title`, `Lead`, `InfoCard`, `Notice`, `ErrorLine`, `Field`, `ReadOnlyField`, `BackLink`, `ConsentRow`, plus `Button` and `LinkButton` from `components/common/`. All strings are in `lib/backupStatus.ts`; the spec is `femmie/specs/encrypted-backup.md`.
 
 | Spec | Step kind | File | Purpose |
 |---|---|---|---|
@@ -304,17 +307,17 @@ Reached from Settings ("Create recovery code", "New recovery code"), not from se
 Title "Restore your backup", lead "Sign in to bring your logs back to this phone.", `InfoCard` notes (logs on this phone are kept; the seeded date is replaced), Email, Password, `ConsentRow`, `ErrorLine`, `Button` "Sign in" (progress label "Unlocking your backup…", then "Restoring n of m days…"), `ConsentHint`, and after a wrong password a "Made your account before backup existed?" link "Sign in the old way". Success view (`restored`): title "Your logs are back", "n days restored to this phone." (or "Backup is on", "There was nothing to restore yet."), `Button` "Done". A sign-in that cannot unwrap the key goes to S7 when a recovery wrap exists, otherwise to S8.
 
 ### S7 Enter your recovery code
-`BackLink`, title "Enter your recovery code", lead "Type the 24-character recovery code you saved.", `Field` (monospace, auto-capital, groups inserted as you type, max 29), `ErrorLine` "That code doesn't unlock this backup. Check for typos.", `Button` "Unlock backup", `LinkButton` "I don't have my recovery code" (goes to S8).
+`BackLink` (onboarding only; in You the system back), title "Enter your recovery code", lead "Type the 24-character recovery code you saved.", `Field` (monospace, auto-capital, groups inserted as you type, max 29), `ErrorLine` "That code doesn't unlock this backup. Check for typos.", `Button` "Unlock backup", `LinkButton` "I don't have my recovery code" (goes to S8).
 
 ### S8 We can't unlock this backup
-`BackLink`, title "We can't unlock this backup", lead "Without your old password or your recovery code, nobody can read this backup. That includes us.", then either "The n days on this phone are safe. You can start a new backup from them." with a danger `Button` "Replace backup with this phone's logs" (confirm alert), or "There are no logs on this phone. Starting over deletes the old backup." with "Delete old backup and start over"; and a `LinkButton` "Not now".
+`BackLink` (onboarding only; in You the system back), title "We can't unlock this backup", lead "Without your old password or your recovery code, nobody can read this backup. That includes us.", then either "The n days on this phone are safe. You can start a new backup from them." with a danger `Button` "Replace backup with this phone's logs" (confirm alert), or "There are no logs on this phone. Starting over deletes the old backup." with "Delete old backup and start over"; and a `LinkButton` "Not now".
 
 ### Flow table: backup
 
 | # | Step | Screen | User action | Result |
 |---|---|---|---|---|
 | 1 | Open | Settings | scroll to the Backup card | "Backup is off" |
-| 2 | Start | S1 | tap "Turn on backup" | S2, Back and Close available |
+| 2 | Start | S1 | tap "Turn on backup" | S2 pushed, system back "Settings" |
 | 3 | Fill | S2 | type email, password twice | Button still disabled |
 | 4 | Consent | S2 | tap "Back up my cycle logs" | Button enabled |
 | 5 | Submit | S2 | tap "Turn on backup" | "Securing your backup…", then Settings with "Backup is on" |
@@ -359,7 +362,8 @@ Backup calls hit the real Supabase project. Run these against the test backend (
 | `LockScreen` | AppLockGate (lock and shield) |
 | `Button` (secondary, danger, busy), `LinkButton` | Backup S2 to S8, Export (CSV, Cancel), Onboarding 1 and 2 (Restore from backup, Skip for now), Health (Sync now, Grant access), Privacy (Delete all my data) |
 | `Field`, `ReadOnlyField`, `ConsentRow`, `Notice`, `ErrorLine`, `InfoCard` | Backup S2 to S8, Export |
-| `BackLink` | You pushed views, Backup S3 to S7, onboarding restore |
+| `BackLink` | onboarding restore and the Backup steps inside onboarding (You uses the system back) |
+| `NativeStack` | Today, Calendar, You and its pushed views, Backup steps in You, `Sheet` host |
 | `Sheet` | Export, `WipeConfirmSheet` |
 | `Card` | Privacy (plain), Health (rows), Settings and the You list (grouped), the Calendar day rows (grouped) |
 | `MonthGrid` | Onboarding 2 (pick), Calendar (display) |
