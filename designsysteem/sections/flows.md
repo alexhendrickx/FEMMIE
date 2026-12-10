@@ -374,6 +374,22 @@ Backup calls hit the real Supabase project. Run these against the test backend (
 
 Built. `userInterfaceStyle` is `automatic` (Android stays `light`). The app follows the iPhone's Light/Dark setting, no in-app toggle; every colour token has a dark value (page `dark-mode.md`, spec `femmie/specs/dark-mode.md`). No screen or flow changes, so the flow tables above stay valid. Each flow gets driven once more in dark. Screens with the most colour logic to check: Today ring, Calendar grid tints, the daily log chips and `LoggedCheck`, the lock screen and privacy shield (app switcher snapshot), the Export and Wipe sheets, Settings tiles and switches.
 
+## 12. Season card (spec, not built, D-047)
+
+Spec `femmie/specs/season-card.md`, mockup `femmie/specs/mockups/season-card.html`. Nothing exists in code yet; this is the planned flow and doubles as the Maestro script (`.maestro/season-card.yaml`). The card is drawn on the phone with `react-native-svg`, shared with `expo-sharing`, and shows a season name and a mood line, never a date or a number.
+
+| # | Step | Expected |
+|---|---|---|
+| 1 | Today, tap the row "Your season: Winter" under the ring | Half-height `Sheet` "Share your season" with a live preview of the card |
+| 2 | Switch "Show season name" or "Show mood line" off | The preview redraws; with both off "Share..." is disabled |
+| 3 | Switch "Dark card" on | The preview redraws in the dark colour set |
+| 4 | Tap "Share..." | The image is rendered, saved to a temp file, the iOS share sheet opens |
+| 5 | Choose an app or dismiss | The temp file is deleted either way |
+| 6 | Tap "Cancel" | Nothing is rendered or written |
+| 7 | You, "Your year in seasons" (20 Dec to 31 Jan, or any year with 60 logged days) | In-app recap, then the same sheet with the recap card, no counts on the shared image |
+
+New blocks: `SeasonCard` (svg), `SeasonSheet` (on `Sheet`), the Today season row (on `Card`). Colour values live in `src/theme/seasons.ts`, light and dark, contrast tested.
+
 ## Mismatches found while reading the code
 
 1. The README and the project CLAUDE.md say "two tabs, Today and You". The code has no tabs: Today plus a You sheet. CLAUDE.md also names React Native 0.79 and Expo 53; `package.json` has 0.86 and Expo 57.
