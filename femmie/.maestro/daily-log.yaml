@@ -26,6 +26,8 @@ appId: com.femmie.app
 - scrollUntilVisible:
     element: "Start today"
     direction: DOWN
+# The floating tab bar hides the button until the page is scrolled to its end.
+- scroll
 - tapOn: "Start today"
 - assertVisible: "Step 1 of 5"
 - assertVisible: "How's today?"
@@ -37,6 +39,8 @@ appId: com.femmie.app
 - scrollUntilVisible:
     element: "Start today"
     direction: DOWN
+# The floating tab bar hides the button until the page is scrolled to its end.
+- scroll
 - tapOn: "Start today"
 - tapOn: "Good"
 - assertVisible: "How's your energy?"
@@ -50,6 +54,8 @@ appId: com.femmie.app
 - scrollUntilVisible:
     element: "Start today"
     direction: DOWN
+# The floating tab bar hides the button until the page is scrolled to its end.
+- scroll
 - tapOn: "Start today"
 - assertVisible: "How's today?"
 - tapOn: "Good"
