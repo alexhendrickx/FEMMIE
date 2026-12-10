@@ -141,8 +141,9 @@ The doctor report (`specs/doctor-report.md`, branch `docs/doctor-report-spec`, n
 ## Out of scope
 Partner sharing (later, D-047); a feed, friends or any social graph; posting to a platform from inside the app; animated or video cards; a square or landscape format; notifications about the season; any server-side image; cycle-syncing advice, food, workout or mood forecasts; remembering the card choices; sharing from Android dark mode.
 
-## Open questions for the owner
-1. **How is the image made?** (a) `Svg.toDataURL`, no new dependency (recommended: nothing to approve, spike checks quality); (b) add `react-native-view-shot`, one native module.
-2. **Summer is the fertile window.** A viewer who knows the mapping could read it. (a) Keep four seasons, name can be switched off (recommended: she decides, and the look still changes); (b) hide the season name by default; (c) merge Spring and Summer into three seasons.
-3. **What does the shared recap show?** (a) Only the band of seasons, the year and one line, no counts (recommended: same rule as the card); (b) add counts such as cycles logged; (c) in-app recap only, no shared card.
-4. **When is the card offered?** (a) A permanent Today row plus a dot after a season change (recommended: calm, no push); (b) only after a log; (c) also a once-a-season local reminder.
+## Decisions (owner, 2026-12-10, D-048)
+
+1. Image: `Svg.toDataURL` with expo-file-system and expo-sharing, no new dependency. A one-hour spike proves it first; `react-native-view-shot` is the fallback and needs a new yes.
+2. Four seasons. In the preview she can switch the season name off.
+3. The shared yearly recap has no numbers.
+4. Entry: a permanent row on Today, plus a dot when a new season starts. No notifications.
