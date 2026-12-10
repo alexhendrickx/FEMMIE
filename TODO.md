@@ -1,5 +1,9 @@
 # To-do
 
+- [x] Season card built on `feat/season-card` (D-047, D-048): `lib/season`, `theme/seasons`, `components/Season`, Today row with dot, share through `Svg.toDataURL` + expo-sharing. Driven on iOS Release in light and dark (`.maestro/season-card.yaml`)
+- [ ] Season card follow-up: the yearly recap (spec "Where it appears" 3: You row from 20 Dec to 31 Jan, Settings "Your data" for a year with 60 logged days, recap card with a season band and no counts). Not built yet; needs its own mockup frame in the Season sheet
+- [ ] Season card follow-up: Android is not driven (no emulator); the card font is plain SF, not SF Pro Rounded; the PNG is 1.8 MB, fewer grain dots would shrink it
+- [ ] Owner: look at the season card on the iPhone (Today row, preview, Share, Save Image) before merge
 - [ ] Owner check, `feat/redesign-native-stack` (D-044, D-045): on the iPhone, large titles on all three tabs collapse on scroll; Settings and Backup steps push and swipe back; Export and delete open as native sheets. Not verified: iOS 18 edge swipe and back (Maestro could not drive it), the busy lock on a real backup call, Android; Export → JSON, send the app to the background with the share sheet open, return: the export sheet must close (review: it may stay stranded)
 - [ ] Test build 10 on the iPhone: backup on, delete the app, reinstall, sign in, history is back. This test also approves the backup screens (D-011); note every screen that looks wrong or unclear
 - [x] Backup, consent and SDK 57 fixes merged (#31). If the device test fails, fix on a new branch
