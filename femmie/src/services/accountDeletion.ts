@@ -15,6 +15,7 @@ import { useLogStore, LEGACY_STORE_KEYS } from '../store/logStore';
 import { useHealthStore } from '../store/healthStore';
 import { useBackupStore } from '../store/backupStore';
 import { useAppLockStore } from '../store/appLockStore';
+import { useSeasonStore } from '../store/seasonStore';
 import { whenSyncIdle } from './backupSync';
 import { deleteExportLeftovers } from './exportCleanup';
 
@@ -122,6 +123,11 @@ async function wipeDevice(signOut: boolean, result: DeletionResult): Promise<voi
     await encryptedWritesSettled();
     await useLogStore.persist.clearStorage();
     await useHealthStore.persist.clearStorage();
+  });
+  await step(async () => {
+    useSeasonStore.getState().reset();
+    await encryptedWritesSettled();
+    await useSeasonStore.persist.clearStorage();
   });
   await step(async () => {
     useBackupStore.getState().reset();

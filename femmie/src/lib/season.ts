@@ -90,3 +90,11 @@ export function seasonFor({ starts, today, cycleLengthPref }: SeasonInput): Seas
 
   return SEASON_OF_PHASE[cyclePhase(cycleDay, avgLength)];
 }
+
+/**
+ * The dot on the Today row: a season she has not seen on the card yet. Never seen at all counts as
+ * new (assumption: the first card is the one to discover). No notification goes with it.
+ */
+export function showSeasonDot(current: SeasonId | null, seen: SeasonId | null): boolean {
+  return current !== null && current !== seen;
+}
