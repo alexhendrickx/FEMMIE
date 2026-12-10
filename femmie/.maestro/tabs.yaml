@@ -9,6 +9,10 @@ appId: com.femmie.app
     visible: "Continue"
     timeout: 60000
 - tapOn: "Continue"
+# Small phones (iPhone SE) scroll to the buttons.
+- scrollUntilVisible:
+    element: "Skip for now"
+    direction: DOWN
 - tapOn: "Skip for now"
 - tapOn: "Done"
 - extendedWaitUntil:
