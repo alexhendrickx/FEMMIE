@@ -72,6 +72,7 @@ export function BackupStepView({ step, onGo, onFinish, onExit, onNotNow, onBack,
           onBack={onBack}
           onReplace={(label) => onGo({ kind: 'replace', label })}
           onLeave={onNotNow ?? onExit}
+          onBusyChange={onBusyChange}
         />
       );
     case 'recoveryCode':

@@ -1,5 +1,5 @@
 import { popRoutes } from '../nativeStack';
-import { finishSteps, initialYouStack, openBackup, openView, pushStep, topIsStep, type YouStack } from '../youStack';
+import { finishSteps, initialYouStack, lockedKey, openBackup, openView, pushStep, topIsStep, type YouStack } from '../youStack';
 
 const keys = (s: YouStack) => s.routes.map((r) => r.key);
 const settings = openView(initialYouStack, 'settings');
@@ -57,5 +57,16 @@ describe('youStack', () => {
     const s = pushStep(openBackup(settings, { kind: 'enable' }), { kind: 'signIn' });
     const top = s.routes[s.routes.length - 1].key;
     expect(popRoutes(s.routes, top, 3).map((r) => r.kind)).toEqual(['list']);
+  });
+
+  it('locks only the top Backup step while busy', () => {
+    const step = openBackup(settings, { kind: 'enable' });
+    expect(lockedKey(step, true)).toBe(step.routes[2].key);
+    expect(lockedKey(step, false)).toBeNull();
+    expect(lockedKey(settings, true)).toBeNull();
+    expect(lockedKey(initialYouStack, true)).toBeNull();
+    const next = pushStep(step, { kind: 'signIn' });
+    expect(lockedKey(next, true)).toBe(next.routes[3].key);
+    expect(lockedKey(next, true)).not.toBe(step.routes[2].key);
   });
 });

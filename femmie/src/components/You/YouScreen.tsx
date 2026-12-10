@@ -11,7 +11,7 @@ import {
   openBackup,
   openView,
   pushStep,
-  topIsStep,
+  lockedKey,
   type YouRoute,
   type YouView,
 } from '../../lib/youStack';
@@ -53,7 +53,7 @@ export function YouScreen() {
     () =>
       stack.routes.map((route) => {
         const isTop = route.key === top.key;
-        const locked = flowBusy && isTop && topIsStep(stack);
+        const locked = route.key === lockedKey(stack, flowBusy);
         const render = (): React.ReactNode => {
           switch (route.kind) {
             case 'list':

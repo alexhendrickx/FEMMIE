@@ -74,3 +74,11 @@ export function finishSteps(stack: YouStack, next: BackupStep | null): YouStack 
 export function topIsStep(stack: YouStack): boolean {
   return stack.routes[stack.routes.length - 1].kind === 'step';
 }
+
+/**
+ * The key of the route whose back button and edge swipe are locked, or `null`. Only a Backup step
+ * on top can lock, and only while it reports busy; a busy report never carries to another route.
+ */
+export function lockedKey(stack: YouStack, busy: boolean): string | null {
+  return busy && topIsStep(stack) ? stack.routes[stack.routes.length - 1].key : null;
+}

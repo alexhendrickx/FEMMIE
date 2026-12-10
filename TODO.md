@@ -1,6 +1,6 @@
 # To-do
 
-- [ ] Owner check, `feat/redesign-native-stack` (D-044, D-045): on the iPhone, large titles on all three tabs collapse on scroll; Settings and Backup steps push and swipe back; Export and delete open as native sheets. Not verified: iOS 18 edge swipe and back (Maestro could not drive it), the busy lock on a real backup call, Android
+- [ ] Owner check, `feat/redesign-native-stack` (D-044, D-045): on the iPhone, large titles on all three tabs collapse on scroll; Settings and Backup steps push and swipe back; Export and delete open as native sheets. Not verified: iOS 18 edge swipe and back (Maestro could not drive it), the busy lock on a real backup call, Android; Export → JSON, send the app to the background with the share sheet open, return: the export sheet must close (review: it may stay stranded)
 - [ ] Test build 10 on the iPhone: backup on, delete the app, reinstall, sign in, history is back. This test also approves the backup screens (D-011); note every screen that looks wrong or unclear
 - [x] Backup, consent and SDK 57 fixes merged (#31). If the device test fails, fix on a new branch
 - [x] Answer the 9 open questions in `femmie/specs/encrypted-backup.md`: see `docs/DECISIONS.md` D-001 to D-011

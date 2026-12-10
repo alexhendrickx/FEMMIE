@@ -14,10 +14,12 @@ interface Props {
   /** After the user confirms: ask for a password for the new backup. */
   onReplace: (buttonLabel: string) => void;
   onLeave: () => void;
+  /** Locks the host's back (system back and swipe) while signing out. */
+  onBusyChange?: (busy: boolean) => void;
 }
 
 /** S8: nobody can open this backup. Replacing it needs a confirmation and a new password. */
-export function CantUnlockStep({ onBack, onReplace, onLeave }: Props) {
+export function CantUnlockStep({ onBack, onReplace, onLeave, onBusyChange }: Props) {
   const days = useLogStore((s) => Object.keys(s.logs).length);
   const [leaving, setLeaving] = useState(false);
   const copy = cantUnlockCopy(days);
@@ -31,7 +33,9 @@ export function CantUnlockStep({ onBack, onReplace, onLeave }: Props) {
 
   const notNow = async () => {
     setLeaving(true);
+    onBusyChange?.(true);
     await signOutOfBackup().catch(() => undefined);
+    onBusyChange?.(false);
     onLeave();
   };
 
