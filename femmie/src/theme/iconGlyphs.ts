@@ -20,6 +20,7 @@ export const SF_SYMBOLS: Record<IconName, SFName | null> = {
   key: 'key', phone: 'iphone', block: 'nosign', trash: 'trash', warning: 'exclamationmark.triangle',
   lock: 'lock', cloud: 'icloud', cloudOff: 'icloud.slash', cloudCheck: 'checkmark.icloud',
   heart: 'heart', gear: 'gearshape', person: 'person', calendar: 'calendar', share: 'square.and.arrow.up', bell: 'bell',
+  leaf: 'leaf', text: 'textformat', quote: 'text.quote',
   chevron: 'chevron.right', back: 'chevron.left', check: 'checkmark', close: 'xmark', dot: null,
 };
 
@@ -72,6 +73,9 @@ export const SVG_PATHS: Record<IconName, string> = {
   calendar: 'M4 6h16v15H4zM4 10h16M8 3v4M16 3v4',
   share: 'M12 15V4M8 8l4-4 4 4M6 11H5v9h14v-9h-1',
   bell: 'M6 16v-5a6 6 0 0112 0v5l1.5 2h-15zM10 20.5h4',
+  leaf: 'M5 19c0-9 5-14 14-14 0 9-4 14-12 14M5 19l7-7',
+  text: 'M5 7V5h14v2M12 5v14M9 19h6',
+  quote: 'M5 6h14M5 11h14M5 16h9',
   chevron: 'M9 5l7 7-7 7',
   back: 'M15 5l-7 7 7 7',
   check: 'M5 12.5l4.5 4.5L19 7.5',
