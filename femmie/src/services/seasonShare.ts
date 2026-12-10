@@ -1,11 +1,9 @@
-import { Platform } from 'react-native';
 import { File, Paths } from 'expo-file-system';
-import * as Sharing from 'expo-sharing';
 import { fromBase64 } from '../lib/bytes';
 import { pngMetadataFindings } from '../lib/pngMetadata';
 import { CARD_FILE_NAME } from '../lib/seasonCard';
-import { withAuthSuspended } from './appLockAuth';
 import { deleteExportLeftoversQuietly } from './exportCleanup';
+import { shareCacheFile } from './shareCacheFile';
 
 /**
  * The season card leaves the phone as a PNG the user chooses where to send (specs/season-card.md).
@@ -24,26 +22,12 @@ export async function shareSeasonImage(base64: string): Promise<SeasonShareOutco
   if (bytes.length === 0 || pngMetadataFindings(bytes).length > 0) throw new Error('season image refused');
 
   deleteExportLeftoversQuietly();
-  const file = new File(Paths.cache, CARD_FILE_NAME);
-  try {
-    file.create({ overwrite: true });
-    file.write(bytes);
-    if (!(await Sharing.isAvailableAsync())) throw new Error('sharing unavailable');
-    await withAuthSuspended(() =>
-      Sharing.shareAsync(file.uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: 'Share your season' }),
-    );
-    return 'shared';
-  } finally {
-    // Android: shareAsync can resolve before the receiving app has read the file, so it stays until
-    // the next cleanup (cold start, next share, data wipe). iOS copies the file while the sheet is up.
-    if (Platform.OS !== 'android') {
-      try {
-        if (file.exists) file.delete();
-      } catch {
-        // The next cleanup deletes it.
-      }
-    }
-  }
+  await shareCacheFile(new File(Paths.cache, CARD_FILE_NAME), bytes, {
+    mimeType: 'image/png',
+    UTI: 'public.png',
+    dialogTitle: 'Share your season',
+  });
+  return 'shared';
 }
 
 /** The part of `react-native-svg`'s `Svg` that makes a PNG on the phone. */

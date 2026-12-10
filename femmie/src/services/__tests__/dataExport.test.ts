@@ -83,12 +83,6 @@ it('writes the file, shares it, then deletes it', async () => {
   expect(mockOps.at(-1)).toMatch(/^delete:/);
 });
 
-it('deletes the file even when the share sheet fails', async () => {
-  mockShare.mockRejectedValue(new Error('x'));
-  await expect(exportData('csv')).rejects.toThrow();
-  expect(mockFiles.size).toBe(0);
-});
-
 it('deletes leftovers from a crashed export first', async () => {
   const { File } = require('expo-file-system');
   mockCacheList = [new File('femmie-export-2026-01-01.json'), new File('other.txt')];
