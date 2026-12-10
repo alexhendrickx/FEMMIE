@@ -26,7 +26,7 @@ export function daysBetween(a: string, b: string): number {
   return Math.round((parseUTC(b) - parseUTC(a)) / 86400000);
 }
 
-function addDays(iso: string, days: number): string {
+export function addDays(iso: string, days: number): string {
   const d = new Date(parseUTC(iso) + days * 86400000);
   const y = d.getUTCFullYear();
   const m = String(d.getUTCMonth() + 1).padStart(2, '0');
@@ -138,6 +138,16 @@ export function averageCycleLength(starts: string[]): number {
   return lengths.reduce((a, b) => a + b, 0) / lengths.length;
 }
 
+/**
+ * The length the ring and the season use for the open cycle: the mean of the logged cycles, else the
+ * length she stated at onboarding, else 28. One definition, so the ring and the season never disagree.
+ */
+export function typicalCycleLength(starts: string[], statedLength: number): number {
+  const lengths = cycleLengths(starts);
+  if (lengths.length > 0) return lengths.reduce((a, b) => a + b, 0) / lengths.length;
+  return statedLength || 28;
+}
+
 // ─── Next-period prediction (range) ──────────────────────────────────────────
 // Spec: specs/range-prediction.md (D-029, D-031). The window runs from the shortest to the
 // longest of the recent cycles, so irregular and long cycles still get an honest range.
@@ -167,7 +177,7 @@ export function fillCopy(template: string, values: Record<string, string | numbe
   return template.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? ''));
 }
 
-function median(sorted: number[]): number {
+export function median(sorted: number[]): number {
   const mid = Math.floor(sorted.length / 2);
   return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }

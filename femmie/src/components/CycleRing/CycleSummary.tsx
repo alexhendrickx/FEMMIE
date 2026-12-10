@@ -6,7 +6,7 @@ import { spacing } from '../../theme/tokens';
 import { useLogStore } from '../../store/logStore';
 import { todayISO } from '../CycleCalendar/utils';
 import {
-  cycleLengths,
+  typicalCycleLength,
   cyclePhase,
   currentCycleDay,
   daysBetween,
@@ -33,11 +33,7 @@ export function CycleSummary({ onPressRing }: CycleSummaryProps) {
     const today = todayISO();
 
     const cycleDay = currentCycleDay(starts, today);
-    const lengths = cycleLengths(starts);
-    const avgLength =
-      lengths.length > 0
-        ? lengths.reduce((a, b) => a + b, 0) / lengths.length
-        : cycleLengthPref || DEFAULT_AVG_LENGTH;
+    const avgLength = typicalCycleLength(starts, cycleLengthPref);
     const phase = cycleDay !== null ? cyclePhase(cycleDay, avgLength) : null;
 
     // Statistical prediction once there's enough history; otherwise bootstrap from
