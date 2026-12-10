@@ -1,12 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import {
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import { Button, LinkButton } from '../common/Button';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Button } from '../common/Button';
+import { NativeStack } from '../common/NativeStack';
 import { Card } from '../common/Card';
 import { MonthGrid } from '../common/MonthGrid';
 import { SectionLabel } from '../common/SectionLabel';
@@ -49,55 +44,46 @@ export function CalendarScreen({ onLogToday }: CalendarScreenProps) {
   const isToday = selected === today;
   const logged = (logs[today]?.entries.length ?? 0) > 0;
 
-  return (
-    <SafeAreaView style={styles.safe}>
-      <View style={styles.header}>
-        <Text style={styles.title} accessibilityRole="header">Calendar</Text>
-        <LinkButton label="Today" onPress={goToday} />
+  const render = () => (
+    <ScrollView contentContainerStyle={styles.content} contentInsetAdjustmentBehavior="automatic">
+      <MonthGrid
+        mode="display"
+        month={month}
+        onMonthChange={setMonth}
+        today={today}
+        selected={selected}
+        onSelect={setSelected}
+        days={days}
+        loggedDates={loggedDates}
+      />
+      <View style={styles.detail}>
+        <SectionLabel size="regular" style={styles.caption}>{dayCaption(selected, cycleDayOn(logList, selected))}</SectionLabel>
+        {/* One child: the rows have no icon tile, so they draw their own full-width hairlines. */}
+        <Card variant="grouped">
+          <View>
+            {rows.map((row, i) => (
+              <View key={row.key} style={[styles.row, i > 0 && styles.rowLine]}>
+                <Text style={styles.rowLabel}>{row.label}</Text>
+                {row.value ? <Text style={styles.rowValue}>{row.value}</Text> : null}
+              </View>
+            ))}
+          </View>
+        </Card>
+        {isToday && onLogToday ? (
+          <Button label={logged ? 'Update today' : 'Log today'} onPress={onLogToday} style={styles.cta} />
+        ) : null}
       </View>
-      <ScrollView contentContainerStyle={styles.content}>
-        <MonthGrid
-          mode="display"
-          month={month}
-          onMonthChange={setMonth}
-          today={today}
-          selected={selected}
-          onSelect={setSelected}
-          days={days}
-          loggedDates={loggedDates}
-        />
-        <View style={styles.detail}>
-          <SectionLabel size="regular" style={styles.caption}>{dayCaption(selected, cycleDayOn(logList, selected))}</SectionLabel>
-          {/* One child: the rows have no icon tile, so they draw their own full-width hairlines. */}
-          <Card variant="grouped">
-            <View>
-              {rows.map((row, i) => (
-                <View key={row.key} style={[styles.row, i > 0 && styles.rowLine]}>
-                  <Text style={styles.rowLabel}>{row.label}</Text>
-                  {row.value ? <Text style={styles.rowValue}>{row.value}</Text> : null}
-                </View>
-              ))}
-            </View>
-          </Card>
-          {isToday && onLogToday ? (
-            <Button label={logged ? 'Update today' : 'Log today'} onPress={onLogToday} style={styles.cta} />
-          ) : null}
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+    </ScrollView>
+  );
+
+  return (
+    <NativeStack
+      routes={[{ key: 'calendar', title: 'Calendar', action: { label: 'Today', onPress: goToday }, render }]}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.sm,
-  },
-  title: { fontSize: fontSize.largeTitle, fontWeight: '800', color: colors.text },
   content: { padding: spacing.lg, paddingBottom: spacing.xxl * 2 },
   detail: { marginTop: spacing.xl, gap: spacing.sm - 2 },
   caption: { paddingLeft: spacing.lg },

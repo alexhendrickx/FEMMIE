@@ -18,8 +18,8 @@ export interface StackScreen extends KeyedRoute {
 interface Props<R extends StackScreen> {
   /** The stack, root first. The wrapper never holds navigation state: callers derive this from theirs. */
   routes: readonly R[];
-  /** The system popped screens (swipe, back button, long-press menu). `remaining` is what is still open. */
-  onPopped: (remaining: readonly R[]) => void;
+  /** The system popped screens (swipe, back button, long-press menu). `remaining` is what is still open. Not needed for a stack of one. */
+  onPopped?: (remaining: readonly R[]) => void;
 }
 
 export interface SheetSpec {
@@ -72,7 +72,7 @@ export function NativeStack<R extends StackScreen>({ routes, onPopped }: Props<R
   const handleDismissed = useCallback(
     (key: string, count: number) => {
       const remaining = popRoutes(routes, key, count);
-      if (remaining !== routes) onPopped(remaining);
+      if (remaining !== routes) onPopped?.(remaining);
     },
     [routes, onPopped],
   );
