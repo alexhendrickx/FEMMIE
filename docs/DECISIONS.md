@@ -21,6 +21,14 @@
 D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015 from the follow-up round for `femmie/specs/backup-finish.md`; D-016 to D-031 from the road-to-revenue rounds on 2026-12-05; D-032 to D-035 from the spec round on 2026-12-06; D-036 to D-039 from the iOS redesign round (`femmie/specs/ios-redesign.md`, branch `docs/screen-flows`). It resolved the open
 questions in `femmie/specs/encrypted-backup.md` after PR #31 had already put the backup on `main`.
 
+### D-041 · Hand-typed sizes snap to the token scale · 2026-12-10
+- **Decision:** In redesign PR 9, literal spacing, radius and font sizes move to the nearest step in `theme/tokens.ts`, even when that shifts a value by 1 to 2 px. The ground becomes `#F2F2F7`.
+- **Why:** One rhythm across screens, the way iOS apps are built; a 1 to 2 px move is not visible, extra steps would let the scale drift again.
+- **Options considered:** snap to the scale (chosen); add steps to keep every pixel; only the ground swap now.
+- **Applies to:** redesign PR 9, plan item 6
+- **Decided by:** owner
+- **Status:** Active
+
 ### D-040 · The Today ring keeps the countdown as its big number · 2026-12-07
 - **Decision:** The big number in the ring stays the days to the next period; "Cycle day N" sits small above it. The mockup's "Cycle day N" big is not taken.
 - **Why:** When the next period comes is what most people open the app for; it matches the earlier UX decisions #15 and #18.
