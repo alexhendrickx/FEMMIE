@@ -99,3 +99,37 @@ describe('dark-only decisions (D-046)', () => {
     expect(lightColors.actionFill).toBe(lightColors.link);
   });
 });
+
+// The season card (specs/season-card.md, D-048): every text and ring pair against both gradient
+// stops. Text 4.5:1, the ring (a graphic) 3:1. The tile carries a white glyph (3:1) in the row.
+import { SEASON_IDS } from '../lib/season';
+import { darkSeasons, lightSeasons } from '../theme/seasons';
+
+describe.each([
+  ['light', lightSeasons, lightColors],
+  ['dark', darkSeasons, darkColors],
+] as const)('season card %s set', (_scheme, seasons, ui: Record<ColorName, string>) => {
+  describe.each(SEASON_IDS.map((id) => [id] as const))('%s', (id) => {
+    const s = seasons[id];
+    it.each(['a', 'b'] as const)('text passes 4.5:1 on stop %s', (stop) => {
+      expect(contrast(s.text, s[stop])).toBeGreaterThanOrEqual(4.5);
+    });
+    it.each(['a', 'b'] as const)('secondary text passes 4.5:1 on stop %s', (stop) => {
+      expect(contrast(s.secondary, s[stop])).toBeGreaterThanOrEqual(4.5);
+    });
+    it.each(['a', 'b'] as const)('the ring passes 3:1 on stop %s', (stop) => {
+      expect(contrast(s.ring, s[stop])).toBeGreaterThanOrEqual(3);
+    });
+    it('keeps a white glyph on the row tile at 3:1, and the tile off the surface at 3:1', () => {
+      expect(contrast('#FFFFFF', s.tile)).toBeGreaterThanOrEqual(3);
+      expect(contrast(s.tile, ui.surface)).toBeGreaterThanOrEqual(3);
+    });
+  });
+});
+
+describe('season card sets', () => {
+  it('give every season the same keys in light and dark', () => {
+    expect(Object.keys(darkSeasons).sort()).toEqual(Object.keys(lightSeasons).sort());
+    for (const id of SEASON_IDS) expect(Object.keys(darkSeasons[id])).toEqual(Object.keys(lightSeasons[id]));
+  });
+});
