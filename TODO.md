@@ -32,7 +32,9 @@ In order. The road to the first paying customer: `docs/ROAD-TO-REVENUE.md`. Deci
 - [x] PR 8a native tab bar shell (`feat/redesign-shell`, 591 tests, 6 Maestro flows, Opus review PASS)
 - [x] PR 8b shell polish (#57): Sheet and BackLink, reminder tap on a killed app opens the log once, tab kept through the lock shield, bar clearance from the real height, locked-gate render test, onboarding step 2 scrolls on iPhone SE (all Maestro flows green on SE). Handbook page v11
 - [ ] Open from 8b: Android tab icons; Export and Wipe sheets are full height with empty space (try detents); Calendar "today" goes stale after midnight
-- [ ] Then PR 9 ground and token pass, PR 10 dark mode (own spec)
+- [x] PR 9 grey ground #F2F2F7 and token pass (`feat/redesign-ground-tokens`, 624 tests, 7 Maestro flows incl. app lock green, D-041)
+- [ ] `fertile` green as text fails contrast on the grey (2.98:1) in DailyFlow, Health, DataTypeRow; `textMuted` captions in AuditLog, DataTypeRow, Backup placeholder. Needs a colour choice
+- [ ] Then PR 10 dark mode (own spec)
 - [ ] Build in this order, one PR each, through the handbook: 1 tokens and contrast, 2 button family, 3 icon set, 4 daily log (stepper stays), 5 Card + SettingsRow + You, 6 Today, 7 Calendar, 8 shell (tabs, Sheet, back link), 9 ground and token adoption, 10 dark mode (own spec)
 - [ ] Fix the code mismatches from `flows.md`: ring label says "Open today's log" but opens the Calendar; a Calendar row ignores the tapped date; "update" wipes the day's earlier answers
 
