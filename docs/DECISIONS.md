@@ -21,6 +21,14 @@
 D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015 from the follow-up round for `femmie/specs/backup-finish.md`; D-016 to D-031 from the road-to-revenue rounds on 2026-12-05; D-032 to D-035 from the spec round on 2026-12-06; D-036 to D-039 from the iOS redesign round (`femmie/specs/ios-redesign.md`, branch `docs/screen-flows`). It resolved the open
 questions in `femmie/specs/encrypted-backup.md` after PR #31 had already put the backup on `main`.
 
+### D-048 · Season card rules · 2026-12-10
+- **Decision:** Four seasons. She can switch the season name off in the preview. The shared yearly recap has no numbers. The entry point is a permanent row on Today with a dot when a new season starts, and no notifications. The image is made with react-native-svg and expo-sharing (no new dependency), after a spike.
+- **Why:** Summer sits on the fertile window, so she controls whether that is readable. No numbers leave the phone in a share. No push nagging.
+- **Options considered:** hide the name by default; merge into three seasons; counts on the recap; card only after a log; a local reminder.
+- **Applies to:** `femmie/specs/season-card.md`
+- **Decided by:** owner
+- **Status:** Active
+
 ### D-047 · Femmie needs a twist, not another period tracker · 2026-12-10
 - **Decision:** Before more polish, research a distinctive angle: a theme and product hook that people want to share, so Femmie does not enter a saturated market as one more tracker. Dark mode is built so a branded theme later is a value swap.
 - **Why:** Owner: "I don't want just another platform ... something everyone is going to want and that will easily go viral." Period trackers are a crowded category.
