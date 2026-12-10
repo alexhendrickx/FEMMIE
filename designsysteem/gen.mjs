@@ -4,7 +4,7 @@
 // cards from components.mjs + previews/; rules from .claude/rules/ui.md; brand, plan and screen flows from sections/.
 import { writeFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
-import { COLOR_USAGE, SPACING_USAGE, RADIUS_USAGE, TYPE_WEIGHT, TAP_TARGET_USAGE, FONT_STACK } from './tokens.mjs'
+import { COLOR_USAGE, COLOR_DARK, SPACING_USAGE, RADIUS_USAGE, TYPE_WEIGHT, TAP_TARGET_USAGE, FONT_STACK } from './tokens.mjs'
 import { COMPONENTS } from './components.mjs'
 
 const out = process.argv[2]
@@ -52,6 +52,28 @@ w('components/Cover/preview.html', read('previews/Cover.html'))
 
 const table = `| Component | File | Variants | Status | When to use |\n|---|---|---|---|---|\n${COMPONENTS.map((c) => `| \`${c.name}\` | \`femmie/src/${c.file}\` | ${c.variants} | ${c.state} | ${c.summary} |`).join('\n')}`
 w('README.md', read('sections/README.md').replace('{{BLOCKS}}', table))
+// Proposed dark palette page, with contrast computed here from the hex values.
+const lum = (h) => { const [r, g, b] = [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return ((x + 0.05) / (y + 0.05)).toFixed(2) }
+const hex = (v) => /^#[0-9A-Fa-f]{6}$/.test(v)
+const darkRows = withUsage('dark colours', COLOR_DARK, COLOR_USAGE).map(([k, d]) => {
+  const on = (bg) => (hex(d) && hex(COLOR_DARK[bg]) ? ratio(d, COLOR_DARK[bg]) : '')
+  return `| \`${k}\` | \`${colors[k]}\` | \`${d}\` | ${on('background')} | ${on('surface')} |`
+})
+w('dark-mode.md', `# Dark mode (proposed, redesign PR 10)
+
+Status: **proposal**, not in the app. Source of truth for the decision: \`femmie/specs/dark-mode.md\`; mockup: \`femmie/specs/mockups/dark-mode.html\`.
+
+Follows the iOS system setting (no toggle). Ground \`#000000\`, surface \`#1C1C1E\` (iOS dark grouped ground and secondary grouped background). Brand pink and fertile blue stay; text, link and tints get dark values. Mechanism: \`DynamicColorIOS({ light, dark })\` per token, Android stays light.
+
+Contrast needs 4.5:1 for text and 3:1 for large text and icons. Light values are the live ones from colors.ts.
+
+| Token | Light | Dark (proposed) | on ground | on surface |
+|---|---|---|---|---|
+${darkRows.join('\n')}
+
+Not at 4.5:1: \`textDisabled\` (exempt, never information) and the decorative separators (\`border\`, \`switchTrackOff\`, \`sheetHandle\`), as in light. \`actionFill\` is a shape fill (3:1 needed); white text on it is 5.12:1.
+`)
 w('plan.md', read('sections/plan.md'))
 w('flows.md', read('sections/flows.md'))
 w('regels.md', '# Rules\n\n' + read('../.claude/rules/ui.md').replace(/^---[\s\S]*?---\s*/, '').replace(/^# .*\n+/, ''))

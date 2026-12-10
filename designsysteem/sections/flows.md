@@ -370,6 +370,10 @@ Backup calls hit the real Supabase project. Run these against the test backend (
 | `WipeConfirmSheet` | Privacy |
 | none yet (hand-built) | Today ring and outlook card, Health rows, Backup S1 card |
 
+## 11. Dark mode (proposed, redesign PR 10)
+
+Not built. The app is light only today (`userInterfaceStyle: "light"`). The proposal: follow the iPhone's Light/Dark setting, no in-app toggle; every colour token gets a dark value (page `dark-mode.md`, spec `femmie/specs/dark-mode.md`). No screen or flow changes, so the flow tables above stay valid. Each flow gets driven once more in dark. Screens with the most colour logic to check: Today ring, Calendar grid tints, the daily log chips and `LoggedCheck`, the lock screen and privacy shield (app switcher snapshot), the Export and Wipe sheets, Settings tiles and switches.
+
 ## Mismatches found while reading the code
 
 1. The README and the project CLAUDE.md say "two tabs, Today and You". The code has no tabs: Today plus a You sheet. CLAUDE.md also names React Native 0.79 and Expo 53; `package.json` has 0.86 and Expo 57.
