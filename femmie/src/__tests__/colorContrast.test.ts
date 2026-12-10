@@ -75,6 +75,9 @@ describe('ground contrast (redesign PR 9, ground #F2F2F7)', () => {
   it('keeps muted text lighter than secondary text, so the hierarchy stays', () => {
     expect(contrast(colors.textMuted, colors.surface)).toBeLessThan(contrast(colors.textSecondary, colors.surface));
   });
+  it('keeps disabled lighter than muted, so a disabled day reads as disabled', () => {
+    expect(contrast(colors.textDisabled, colors.surface)).toBeLessThan(contrast(colors.textMuted, colors.surface));
+  });
   it('keeps the checkbox outline (graphics) at 3:1 on white', () => {
     expect(contrast(colors.textSecondary, colors.surface)).toBeGreaterThanOrEqual(3);
   });

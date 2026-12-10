@@ -9,6 +9,8 @@ export const colors = {
   text: '#1A1A2E',
   textLight: '#FFFFFF',
   textMuted: '#6B6B80',
+  /** Things you cannot use: disabled days, a paused switch thumb, placeholders. Exempt from text contrast (WCAG 1.4.3). */
+  textDisabled: '#9A9AAF',
   textSecondary: '#5A5A72',
   background: '#F2F2F7',
   surface: '#FFFFFF',

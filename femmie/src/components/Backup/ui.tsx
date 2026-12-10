@@ -82,7 +82,7 @@ export function Field({ label, helper, style, ...input }: FieldProps) {
       <Text style={styles.label}>{label}</Text>
       <TextInput
         style={[styles.input, style]}
-        placeholderTextColor={colors.textMuted}
+        placeholderTextColor={colors.textDisabled}
         accessibilityLabel={label}
         {...input}
       />
