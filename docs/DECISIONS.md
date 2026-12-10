@@ -24,10 +24,11 @@ questions in `femmie/specs/encrypted-backup.md` after PR #31 had already put the
 ### D-047 · Femmie needs a twist, not another period tracker · 2026-12-10
 - **Decision:** Before more polish, research a distinctive angle: a theme and product hook that people want to share, so Femmie does not enter a saturated market as one more tracker. Dark mode is built so a branded theme later is a value swap.
 - **Why:** Owner: "I don't want just another platform ... something everyone is going to want and that will easily go viral." Period trackers are a crowded category.
-- **Options considered:** to be proposed from the research (market check plus the marketing lens).
+- **Chosen:** the doctor report for perimenopause, PCOS and endometriosis, made on the phone (D-029, the substance), plus a shareable cycle season card and a yearly recap (the wrapper), with a look that changes per phase. The card is opt-in and she always sees a preview before sharing. Partner sharing comes later.
+- **Options considered:** season card only; doctor report only; encrypted partner heads-up.
 - **Applies to:** positioning, design tokens, the store listing and site
 - **Decided by:** owner
-- **Status:** Open
+- **Status:** Active
 
 ### D-046 · Dark mode follows the iPhone, colours switch natively · 2026-12-10
 - **Decision:** Each colour token holds a light and a dark value that iOS switches (`DynamicColorIOS`). The app follows the system setting, with no in-app toggle. The pink button keeps #B8475F with white text; only pink text links get #EE7C93 in dark. Android stays light for now.
