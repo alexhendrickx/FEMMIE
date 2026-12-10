@@ -131,10 +131,13 @@ export function cyclePositionFor(
   return { cycleId, cycleDay, phase: cyclePhase(cycleDay, avgLength) };
 }
 
+/** The neutral cycle length used when there is no history and none was stated. */
+export const DEFAULT_CYCLE_LENGTH = 28;
+
 /** Mean cycle length, falling back to a neutral 28 when history is too thin. */
 export function averageCycleLength(starts: string[]): number {
   const lengths = cycleLengths(starts);
-  if (lengths.length === 0) return 28;
+  if (lengths.length === 0) return DEFAULT_CYCLE_LENGTH;
   return lengths.reduce((a, b) => a + b, 0) / lengths.length;
 }
 
@@ -145,7 +148,7 @@ export function averageCycleLength(starts: string[]): number {
 export function typicalCycleLength(starts: string[], statedLength: number): number {
   const lengths = cycleLengths(starts);
   if (lengths.length > 0) return lengths.reduce((a, b) => a + b, 0) / lengths.length;
-  return statedLength || 28;
+  return statedLength || DEFAULT_CYCLE_LENGTH;
 }
 
 // ─── Next-period prediction (range) ──────────────────────────────────────────
@@ -259,4 +262,14 @@ export function predictNextPeriod(starts: string[], _todayISO: string): Predicti
     irregular: spreadDays >= IRREGULAR_SPREAD,
     basis,
   };
+}
+
+/**
+ * The prediction the ring and the season share: statistical once there is enough history, else
+ * bootstrapped from the stated cycle length. Without a logged period the statistical result is returned as is.
+ */
+export function predictionFor(starts: string[], today: string, cycleLengthPref: number): Prediction {
+  const stat = predictNextPeriod(starts, today);
+  if (stat.mostLikely !== undefined || starts.length === 0) return stat;
+  return predictFromCycleLength(starts[starts.length - 1], cycleLengthPref || DEFAULT_CYCLE_LENGTH, today);
 }

@@ -11,13 +11,10 @@ import {
   currentCycleDay,
   daysBetween,
   extractPeriodStarts,
-  predictNextPeriod,
-  predictFromCycleLength,
+  predictionFor,
   PHASE_LABEL,
 } from '../../lib/cycle';
 import { buildRing, ringDescription } from '../../lib/ringSegments';
-
-const DEFAULT_AVG_LENGTH = 28;
 
 interface CycleSummaryProps {
   onPressRing: () => void;
@@ -38,11 +35,7 @@ export function CycleSummary({ onPressRing }: CycleSummaryProps) {
 
     // Statistical prediction once there's enough history; otherwise bootstrap from
     // the user's stated cycle length so the ring shows a countdown from day one.
-    const stat = predictNextPeriod(starts, today);
-    const prediction =
-      stat.mostLikely === undefined && starts.length > 0
-        ? predictFromCycleLength(starts[starts.length - 1], cycleLengthPref || DEFAULT_AVG_LENGTH, today)
-        : stat;
+    const prediction = predictionFor(starts, today, cycleLengthPref);
     const daysUntil =
       prediction.mostLikely !== undefined
         ? daysBetween(today, prediction.mostLikely)
