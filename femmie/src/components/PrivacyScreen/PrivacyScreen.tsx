@@ -18,7 +18,7 @@ import {
   privacyState,
   wipeSheetBody,
 } from '../../lib/privacyCopy';
-import { colors } from '../../theme/colors';
+import { colors, withAlpha } from '../../theme/colors';
 import { spacing, fontSize, radius } from '../../theme/tokens';
 import { Button } from '../common/Button';
 import { Card } from '../common/Card';
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
   },
   pillGreen: {
-    backgroundColor: '#4CAF8020',
+    backgroundColor: withAlpha('success', 0.125),
   },
   pillGrey: {
     backgroundColor: colors.border,

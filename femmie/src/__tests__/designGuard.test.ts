@@ -56,15 +56,21 @@ function expectRatchet(found: Record<string, number>, allowed: Record<string, nu
 
 describe('hardcoded colours', () => {
   // Hex values outside src/theme/. Add the colour to colors.ts instead.
-  const ALLOWED_HEX: Record<string, number> = {
-    'components/HealthIntegration/AuditLog.tsx': 3, // audit status colours
-    'components/PrivacyScreen/PrivacyScreen.tsx': 1, // '#4CAF8020' badge tint
-  };
+  const ALLOWED_HEX: Record<string, number> = {};
   it('has no new hex colour in a component', () => {
     expectRatchet(offenders(/#[0-9a-fA-F]{3,8}\b/g), ALLOWED_HEX);
   });
   it('keeps the allowlist small', () => {
-    expect(Object.values(ALLOWED_HEX).reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(4);
+    expect(Object.values(ALLOWED_HEX).reduce((a, b) => a + b, 0)).toBe(0);
+  });
+  // A token is a DynamicColorIOS object on iOS (D-046): string maths on it breaks. Tint with withAlpha().
+  it('never adds an alpha suffix or other string maths to a token (use withAlpha)', () => {
+    expectRatchet(offenders(/colors\.\w+\s*\+\s*['"`]/g, true), {});
+    expectRatchet(offenders(/\b\w*[cC]olor\s*\+\s*'[0-9a-fA-F]{2}'/g, true), {});
+    expectRatchet(offenders(/`\$\{colors\./g, true), {});
+  });
+  it('would catch the alpha trick', () => {
+    expect("a: colors.fertile + '20'".match(/colors\.\w+\s*\+\s*['\"`]/g)).toHaveLength(1);
   });
 });
 
