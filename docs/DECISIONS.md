@@ -21,6 +21,22 @@
 D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015 from the follow-up round for `femmie/specs/backup-finish.md`; D-016 to D-031 from the road-to-revenue rounds on 2026-12-05; D-032 to D-035 from the spec round on 2026-12-06; D-036 to D-039 from the iOS redesign round (`femmie/specs/ios-redesign.md`, branch `docs/screen-flows`). It resolved the open
 questions in `femmie/specs/encrypted-backup.md` after PR #31 had already put the backup on `main`.
 
+### D-045 · Export and Wipe become native half-height sheets · 2026-12-10
+- **Decision:** The Export and Wipe sheets use the native form sheet with detents (half height, drag to full), in the same PR as the native bar.
+- **Why:** They are full screen with empty space now; the iOS sheet fits the content and is what people expect. One navigation change, one test round.
+- **Options considered:** same PR (chosen); a separate PR later.
+- **Applies to:** `You/ExportSheet.tsx`, the Wipe confirm, `common/Sheet.tsx`
+- **Decided by:** owner
+- **Status:** Active
+
+### D-044 · All three tabs use the native iOS navigation bar · 2026-12-10
+- **Decision:** Today, Calendar and You each sit in a native stack (`react-native-screens` `ScreenStack`, already installed, no React Navigation) with a large title that collapses on scroll and the system back button with swipe-back. Calendar's Today button moves into the bar. Back is hidden and swipe-back off while a backup step is busy.
+- **Why:** Same look and scroll on every tab, like Apple Health; the spike (`spike/native-stack`, `femmie/specs/spike-native-stack.md`) proved it inside the native tab bar with the lock flow intact. No new dependency.
+- **Options considered:** all three tabs (chosen); You only; `-navigation/native-stack` (new dependency, not needed).
+- **Applies to:** `Shell/`, `You/YouScreen.tsx`, Today, Calendar, the Backup steps' own back links
+- **Decided by:** owner
+- **Status:** Active
+
 ### D-043 · The muted grey becomes #6B6B80 · 2026-12-10
 - **Decision:** `textMuted` changes from #9A9AAF to #6B6B80 in one place; every section label, caption, chevron and disabled bit follows.
 - **Why:** On the grey ground the old value was 2.47:1 while it still carried text. The new one is 4.66:1 on the ground and 5.20:1 on white, close to the iOS section-header grey, and stays lighter than `textSecondary`.
