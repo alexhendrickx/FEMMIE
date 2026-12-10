@@ -24,7 +24,7 @@ interface Props {
   submitLabel?: string;
   onNext: (step: BackupStep | null) => void;
   onHaveBackup?: () => void;
-  /** Shows an in-screen back link (the `replace` form returns to S8). */
+  /** Shows an in-screen back link (left out in a stack, where the system back does it) (the `replace` form returns to S8). */
   onBack?: () => void;
   onBusyChange: (busy: boolean) => void;
 }

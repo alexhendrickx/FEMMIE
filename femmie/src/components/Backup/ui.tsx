@@ -24,6 +24,7 @@ export function Screen({ children }: { children: React.ReactNode }) {
       <ScrollView
         style={styles.flex}
         contentContainerStyle={styles.screen}
+        contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
       >

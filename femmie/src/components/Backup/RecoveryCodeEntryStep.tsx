@@ -17,7 +17,8 @@ import { fontSize } from '../../theme/tokens';
 
 interface Props {
   onNext: (step: BackupStep | null) => void;
-  onBack: () => void;
+  /** In-screen back link. Left out when the screen is a pushed stack item (the system back does it). */
+  onBack?: () => void;
   onNoCode: () => void;
   onBusyChange: (busy: boolean) => void;
 }
@@ -36,7 +37,7 @@ export function RecoveryCodeEntryStep({ onNext, onBack, onNoCode, onBusyChange }
 
   return (
     <Screen>
-      <BackLink onPress={onBack} disabled={busy} />
+      {onBack && <BackLink onPress={onBack} disabled={busy} />}
       <Title>{RECOVERY_ENTRY_COPY.title}</Title>
       <Lead>{RECOVERY_ENTRY_COPY.body}</Lead>
       <Field

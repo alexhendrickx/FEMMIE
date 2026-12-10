@@ -48,7 +48,7 @@ export function SettingsScreen({ onOpenBackup }: SettingsScreenProps) {
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.content} contentInsetAdjustmentBehavior="automatic">
       <View style={styles.section}>
         <SectionLabel size="regular">Backup</SectionLabel>
         <BackupSection onOpen={onOpenBackup} />

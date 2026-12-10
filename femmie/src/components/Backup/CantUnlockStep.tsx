@@ -9,7 +9,8 @@ import { BackLink } from '../common/BackLink';
 import { Button, LinkButton } from '../common/Button';
 
 interface Props {
-  onBack: () => void;
+  /** In-screen back link. Left out when the screen is a pushed stack item (the system back does it). */
+  onBack?: () => void;
   /** After the user confirms: ask for a password for the new backup. */
   onReplace: (buttonLabel: string) => void;
   onLeave: () => void;
@@ -36,7 +37,7 @@ export function CantUnlockStep({ onBack, onReplace, onLeave }: Props) {
 
   return (
     <Screen>
-      <BackLink onPress={onBack} disabled={leaving} />
+      {onBack && <BackLink onPress={onBack} disabled={leaving} />}
       <Title>{CANNOT_UNLOCK_COPY.title}</Title>
       <Lead>{CANNOT_UNLOCK_COPY.body}</Lead>
       <Lead>{copy.body}</Lead>

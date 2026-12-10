@@ -1,2 +1,2 @@
 export { BackupSection } from './BackupSection';
-export { BackupFlow } from './BackupFlow';
+export { BackupFlow, BackupStepView } from './BackupFlow';

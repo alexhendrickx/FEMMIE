@@ -87,7 +87,7 @@ export function HealthIntegrationScreen() {
   const isNotDetermined = permissionStatus === 'not_determined';
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.content} contentInsetAdjustmentBehavior="automatic">
       {/* Header */}
       <View style={styles.headerRow}>
         <View>

@@ -16,10 +16,74 @@ interface Props {
   onBusyChange: (busy: boolean) => void;
 }
 
+interface StepProps {
+  step: BackupStep;
+  /** Push a step the user can come back from. */
+  onGo: (next: BackupStep) => void;
+  /** A flow completed: replace the history with `next`, or leave the flow when it is null. */
+  onFinish: (next: BackupStep | null) => void;
+  /** Leave the flow (back to Settings). */
+  onExit: () => void;
+  /** S8 "Not now". Defaults to `onExit`. */
+  onNotNow?: () => void;
+  /** An in-screen back link. Left out in a native stack, where the system back does it. */
+  onBack?: () => void;
+  onBusyChange: (busy: boolean) => void;
+}
+
+/** One Backup step, wired to the host's navigation. The host owns the history. */
+export function BackupStepView({ step, onGo, onFinish, onExit, onNotNow, onBack, onBusyChange }: StepProps) {
+  switch (step.kind) {
+    case 'enable':
+      return (
+        <EnableBackupStep
+          mode="enable"
+          onNext={onFinish}
+          onHaveBackup={() => onGo({ kind: 'signIn' })}
+          onBusyChange={onBusyChange}
+        />
+      );
+    case 'finish':
+      return <EnableBackupStep mode="finish" onNext={onFinish} onBusyChange={onBusyChange} />;
+    case 'replace':
+      return (
+        <EnableBackupStep
+          mode="replace"
+          submitLabel={step.label}
+          onNext={onFinish}
+          onBack={onBack}
+          onBusyChange={onBusyChange}
+        />
+      );
+    case 'signIn':
+      return <SignInStep onNext={onFinish} onBusyChange={onBusyChange} />;
+    case 'recoveryEntry':
+      return (
+        <RecoveryCodeEntryStep
+          onNext={onFinish}
+          onBack={onBack}
+          onNoCode={() => onGo({ kind: 'cantUnlock' })}
+          onBusyChange={onBusyChange}
+        />
+      );
+    case 'cantUnlock':
+      return (
+        <CantUnlockStep
+          onBack={onBack}
+          onReplace={(label) => onGo({ kind: 'replace', label })}
+          onLeave={onNotNow ?? onExit}
+        />
+      );
+    case 'recoveryCode':
+      return <RecoveryCodeStep code={step.code} onDone={onExit} />;
+    case 'restored':
+      return <RestoredStep days={step.days} onDone={onExit} />;
+  }
+}
+
 /**
- * Hosts one Backup step at a time. `go` pushes a step the user can come back from;
- * `finish` replaces the history after a flow completed, so Back never returns to a form;
- * with no next step it leaves the flow.
+ * Hosts the Backup steps with their own history and in-screen back links (onboarding). The You tab
+ * does not use this: it pushes each step on its native stack and renders `BackupStepView`.
  */
 export function BackupFlow({ initial, onExit, onNotNow, onBusyChange }: Props) {
   const [stack, setStack] = useState<BackupStep[]>([initial]);
@@ -34,56 +98,17 @@ export function BackupFlow({ initial, onExit, onNotNow, onBusyChange }: Props) {
     () => (stack.length > 1 ? setStack((s) => s.slice(0, -1)) : onExit()),
     [stack.length, onExit],
   );
-  const key = `${stack.length}-${step.kind}`;
 
-  switch (step.kind) {
-    case 'enable':
-      return (
-        <EnableBackupStep
-          key={key}
-          mode="enable"
-          onNext={finish}
-          onHaveBackup={() => go({ kind: 'signIn' })}
-          onBusyChange={onBusyChange}
-        />
-      );
-    case 'finish':
-      return <EnableBackupStep key={key} mode="finish" onNext={finish} onBusyChange={onBusyChange} />;
-    case 'replace':
-      return (
-        <EnableBackupStep
-          key={key}
-          mode="replace"
-          submitLabel={step.label}
-          onNext={finish}
-          onBack={back}
-          onBusyChange={onBusyChange}
-        />
-      );
-    case 'signIn':
-      return <SignInStep key={key} onNext={finish} onBusyChange={onBusyChange} />;
-    case 'recoveryEntry':
-      return (
-        <RecoveryCodeEntryStep
-          key={key}
-          onNext={finish}
-          onBack={back}
-          onNoCode={() => go({ kind: 'cantUnlock' })}
-          onBusyChange={onBusyChange}
-        />
-      );
-    case 'cantUnlock':
-      return (
-        <CantUnlockStep
-          key={key}
-          onBack={back}
-          onReplace={(label) => go({ kind: 'replace', label })}
-          onLeave={onNotNow ?? onExit}
-        />
-      );
-    case 'recoveryCode':
-      return <RecoveryCodeStep key={key} code={step.code} onDone={onExit} />;
-    case 'restored':
-      return <RestoredStep key={key} days={step.days} onDone={onExit} />;
-  }
+  return (
+    <BackupStepView
+      key={`${stack.length}-${step.kind}`}
+      step={step}
+      onGo={go}
+      onFinish={finish}
+      onExit={onExit}
+      onNotNow={onNotNow}
+      onBack={back}
+      onBusyChange={onBusyChange}
+    />
+  );
 }
