@@ -21,6 +21,22 @@
 D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015 from the follow-up round for `femmie/specs/backup-finish.md`; D-016 to D-031 from the road-to-revenue rounds on 2026-12-05; D-032 to D-035 from the spec round on 2026-12-06; D-036 to D-039 from the iOS redesign round (`femmie/specs/ios-redesign.md`, branch `docs/screen-flows`). It resolved the open
 questions in `femmie/specs/encrypted-backup.md` after PR #31 had already put the backup on `main`.
 
+### D-047 · Femmie needs a twist, not another period tracker · 2026-12-10
+- **Decision:** Before more polish, research a distinctive angle: a theme and product hook that people want to share, so Femmie does not enter a saturated market as one more tracker. Dark mode is built so a branded theme later is a value swap.
+- **Why:** Owner: "I don't want just another platform ... something everyone is going to want and that will easily go viral." Period trackers are a crowded category.
+- **Options considered:** to be proposed from the research (market check plus the marketing lens).
+- **Applies to:** positioning, design tokens, the store listing and site
+- **Decided by:** owner
+- **Status:** Open
+
+### D-046 · Dark mode follows the iPhone, colours switch natively · 2026-12-10
+- **Decision:** Each colour token holds a light and a dark value that iOS switches (`DynamicColorIOS`). The app follows the system setting, with no in-app toggle. The pink button keeps #B8475F with white text; only pink text links get #EE7C93 in dark. Android stays light for now.
+- **Why:** About 10 files change instead of about 40, and the native bar, tab bar, icons and sheets follow by themselves. Following the system is the iOS convention. The brand stays the same.
+- **Options considered:** native dynamic colours (chosen); a theme hook in every screen (gives Android dark); remount on change (loses state).
+- **Applies to:** `femmie/src/theme/colors.ts`, `femmie/specs/dark-mode.md`
+- **Decided by:** owner
+- **Status:** Active
+
 ### D-045 · Export and Wipe become native half-height sheets · 2026-12-10
 - **Decision:** The Export and Wipe sheets use the native form sheet with detents (half height, drag to full), in the same PR as the native bar.
 - **Why:** They are full screen with empty space now; the iOS sheet fits the content and is what people expect. One navigation change, one test round.
