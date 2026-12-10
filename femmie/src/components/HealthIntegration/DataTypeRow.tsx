@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   dirTextRead: {
-    color: colors.fertile,
+    color: colors.fertileText,
   },
   dirTextWrite: {
     color: colors.periodConfirmed,

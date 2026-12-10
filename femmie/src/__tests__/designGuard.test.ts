@@ -298,6 +298,13 @@ describe('Icon', () => {
   });
 });
 
+describe('fertile as text', () => {
+  // colors.fertile is 2.98:1 on the ground: text uses colors.fertileText.
+  it('uses fertileText for every fertile-coloured text', () => {
+    expectRatchet(offenders(/\bcolor: colors\.fertile\b/g, true), {});
+  });
+});
+
 describe('layout tokens', () => {
   // A literal number of 2 or more on a font size, radius, padding, margin or gap. Use `spacing`,
   // `radius` or `fontSize` from theme/tokens.ts (D-041: snap to the nearest step). 0, 1 and

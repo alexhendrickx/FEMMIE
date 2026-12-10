@@ -3,6 +3,8 @@ export const colors = {
   periodPredicted: '#D95F78',
   fertile: '#5B8FD4',
   fertileAccent: '#B8D0F5',
+  /** Fertile-family text: 4.57:1 or more on the ground, white and the fertile tints. */
+  fertileText: '#356AAD',
   today: '#1A1A2E',
   text: '#1A1A2E',
   textLight: '#FFFFFF',
