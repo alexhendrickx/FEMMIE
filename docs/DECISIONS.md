@@ -21,6 +21,14 @@
 D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015 from the follow-up round for `femmie/specs/backup-finish.md`; D-016 to D-031 from the road-to-revenue rounds on 2026-12-05; D-032 to D-035 from the spec round on 2026-12-06; D-036 to D-039 from the iOS redesign round (`femmie/specs/ios-redesign.md`, branch `docs/screen-flows`). It resolved the open
 questions in `femmie/specs/encrypted-backup.md` after PR #31 had already put the backup on `main`.
 
+### D-042 · Fertile-coloured text uses a darker blue · 2026-12-10
+- **Decision:** Text in the fertile colour uses `fertileText` #356AAD; `fertile` #5B8FD4 stays for dots, fills and tints.
+- **Why:** On the grey ground `fertile` is 2.98:1, below the 4.5:1 minimum for text. The darker shade keeps the colour family and passes on every background it sits on (4.57:1 or more).
+- **Options considered:** darker shade for text (chosen); grey text with a coloured dot; leave as is.
+- **Applies to:** DailyFlow insight label, Health screen, DataTypeRow badge (`fix/fertile-text-contrast`)
+- **Decided by:** owner
+- **Status:** Active
+
 ### D-041 · Hand-typed sizes snap to the token scale · 2026-12-10
 - **Decision:** In redesign PR 9, literal spacing, radius and font sizes move to the nearest step in `theme/tokens.ts`, even when that shifts a value by 1 to 2 px. The ground becomes `#F2F2F7`.
 - **Why:** One rhythm across screens, the way iOS apps are built; a 1 to 2 px move is not visible, extra steps would let the scale drift again.
