@@ -34,7 +34,7 @@ In order. The road to the first paying customer: `docs/ROAD-TO-REVENUE.md`. Deci
 - [ ] Open from 8b: Android tab icons; Export and Wipe sheets are full height with empty space (try detents); Calendar "today" goes stale after midnight
 - [x] PR 9 grey ground #F2F2F7 and token pass (`feat/redesign-ground-tokens`, 624 tests, 7 Maestro flows incl. app lock green, D-041)
 - [x] Fertile text uses `fertileText` #356AAD (D-042, `fix/fertile-text-contrast`, 628 tests)
-- [ ] `textMuted` (2.47:1 on the grey) still carries text: section labels (`SectionLabel`), AuditLog and DataTypeRow captions, Backup placeholder, onboarding step 1 and 4 small print. Needs a choice
+- [x] `textMuted` is #6B6B80, 4.66:1 on the grey (D-043, `fix/muted-grey-contrast`, 629 tests)
 - [ ] Then PR 10 dark mode (own spec)
 - [ ] Build in this order, one PR each, through the handbook: 1 tokens and contrast, 2 button family, 3 icon set, 4 daily log (stepper stays), 5 Card + SettingsRow + You, 6 Today, 7 Calendar, 8 shell (tabs, Sheet, back link), 9 ground and token adoption, 10 dark mode (own spec)
 - [ ] Fix the code mismatches from `flows.md`: ring label says "Open today's log" but opens the Calendar; a Calendar row ignores the tapped date; "update" wipes the day's earlier answers

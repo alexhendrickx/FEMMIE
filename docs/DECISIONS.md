@@ -21,6 +21,14 @@
 D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015 from the follow-up round for `femmie/specs/backup-finish.md`; D-016 to D-031 from the road-to-revenue rounds on 2026-12-05; D-032 to D-035 from the spec round on 2026-12-06; D-036 to D-039 from the iOS redesign round (`femmie/specs/ios-redesign.md`, branch `docs/screen-flows`). It resolved the open
 questions in `femmie/specs/encrypted-backup.md` after PR #31 had already put the backup on `main`.
 
+### D-043 · The muted grey becomes #6B6B80 · 2026-12-10
+- **Decision:** `textMuted` changes from #9A9AAF to #6B6B80 in one place; every section label, caption, chevron and disabled bit follows.
+- **Why:** On the grey ground the old value was 2.47:1 while it still carried text. The new one is 4.66:1 on the ground and 5.20:1 on white, close to the iOS section-header grey, and stays lighter than `textSecondary`.
+- **Options considered:** darken the token (chosen); move text uses to `textSecondary`; leave it.
+- **Applies to:** `colors.textMuted` (`fix/muted-grey-contrast`)
+- **Decided by:** owner
+- **Status:** Active
+
 ### D-042 · Fertile-coloured text uses a darker blue · 2026-12-10
 - **Decision:** Text in the fertile colour uses `fertileText` #356AAD; `fertile` #5B8FD4 stays for dots, fills and tints.
 - **Why:** On the grey ground `fertile` is 2.98:1, below the 4.5:1 minimum for text. The darker shade keeps the colour family and passes on every background it sits on (4.57:1 or more).
