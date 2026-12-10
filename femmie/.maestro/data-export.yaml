@@ -40,3 +40,14 @@ appId: com.femmie.app
     point: "93%,50%"
 - assertVisible: "Export your data"
 - assertNotVisible: "Couldn't create the file. Try again."
+
+# D-045: the sheet is a native form sheet. Cancel closes it; so does a swipe down.
+- tapOn: "Cancel"
+- assertNotVisible: "Export your data"
+- tapOn: "Export my data"
+- assertVisible: "Export your data"
+- takeScreenshot: 22-export-half-sheet
+- swipe:
+    start: 50%, 65%
+    end: 50%, 98%
+- assertNotVisible: "Export your data"

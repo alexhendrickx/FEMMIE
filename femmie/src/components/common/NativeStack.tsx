@@ -94,11 +94,15 @@ export function NativeStack<R extends StackScreen>({ routes, onPopped }: Props<R
               largeTitleHideShadow: true,
               backTitle: backTitleFor(routes, i),
               hideBackButton: route.locked,
+              // iOS 26: without this the item wraps its body in a top safe-area view, and the collapsed
+              // inline title never shows (seen on 26.2, fine on 18.6). Screens inset themselves through
+              // their ScrollView's `contentInsetAdjustmentBehavior="automatic"`.
+              translucent: true,
               color: colors.actionFill, // the bar tint: back chevron and bar buttons
-              titleColor: route.key === 'settings' ? undefined : colors.text,
-              largeTitleColor: route.key === 'settings' ? undefined : colors.text,
-              backgroundColor: route.key === 'calendar' ? undefined : colors.background,
-              largeTitleBackgroundColor: route.key === 'calendar' ? undefined : colors.background,
+              titleColor: colors.text,
+              largeTitleColor: colors.text,
+              backgroundColor: colors.background,
+              largeTitleBackgroundColor: colors.background,
               headerRightBarButtonItems: route.action
                 ? [
                     {
@@ -111,7 +115,7 @@ export function NativeStack<R extends StackScreen>({ routes, onPopped }: Props<R
                 : undefined,
             }}
           >
-            {route.render()}
+            <RouteBody render={route.render} />
           </ScreenStackItem>
         ))}
         {Object.entries(sheets).map(([id, sheet]) => (
@@ -138,6 +142,14 @@ export function NativeStack<R extends StackScreen>({ routes, onPopped }: Props<R
     </SheetHostContext.Provider>
   );
 }
+
+/**
+ * A screen's body. Memoised on `render`, so a sheet opening or closing (state of the stack) does not
+ * re-render every screen, and a sheet's own render cannot loop back through the stack.
+ */
+const RouteBody = React.memo(function RouteBody({ render }: { render: () => React.ReactNode }) {
+  return <>{render()}</>;
+});
 
 /** Registers a sheet with the stack while `visible`. Used by `common/Sheet` only. */
 export function useSheetRegistration(visible: boolean, spec: SheetSpec) {

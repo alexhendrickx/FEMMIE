@@ -1,0 +1,81 @@
+appId: com.femmie.app
+---
+# D-044, flows.md sections 1, 6 and 8: the native bar. Push, edge swipe back, the back button, a
+# Backup step pushed on Settings, the collapsing large title, the Calendar "Today" bar button.
+# Local data only: no backup call is made, so production is never touched.
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 60000
+- tapOn: "Continue"
+# Small phones (iPhone SE) scroll to the buttons.
+- scrollUntilVisible:
+    element: "Skip for now"
+    direction: DOWN
+- tapOn: "Skip for now"
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "Start today"
+    timeout: 30000
+
+# Today: large title, then the content scrolls under the bar and the small title takes over.
+- assertVisible: "Today"
+- takeScreenshot: stack-01-today-expanded
+- scroll
+- takeScreenshot: stack-02-today-collapsed
+- scrollUntilVisible:
+    element: "Start today"
+    direction: UP
+
+# Calendar: the "Today" bar button jumps back to the current month.
+- tapOn: "Calendar"
+- tapOn: "Previous month"
+# Select a day in that month: "Log today" belongs to today only, so it goes away.
+- tapOn: "\\d{4}-\\d{2}-15.*"
+- assertNotVisible: "Log today"
+- takeScreenshot: stack-03-calendar-bar-button
+# "Today" is also a tab: the bar button is the one above the month header.
+- tapOn:
+    text: "Today"
+    above: "Previous month"
+- assertVisible: "Log today"
+
+# You: push Settings, swipe back from the left edge, push again, back with the bar button.
+- tapOn: "You"
+- tapOn: "Settings"
+- assertVisible: "App lock"
+- takeScreenshot: stack-04-settings-pushed
+- swipe:
+    start: 2%, 50%
+    end: 80%, 50%
+- assertVisible: "Privacy"
+- assertNotVisible: "App lock"
+- tapOn: "Settings"
+- assertVisible: "App lock"
+# The system back button is labelled with the title of the level below ("You"); its id is stable.
+- tapOn:
+    id: "BackButton"
+- assertVisible: "Privacy"
+- assertNotVisible: "App lock"
+
+# A Backup step is pushed on Settings: the swipe pops one level, the state follows.
+- tapOn: "Settings"
+- tapOn: "Turn on backup"
+- assertVisible: "Turn on backup"
+- takeScreenshot: stack-05-backup-step
+- swipe:
+    start: 2%, 50%
+    end: 80%, 50%
+- assertVisible: "App lock"
+- swipe:
+    start: 2%, 50%
+    end: 80%, 50%
+- assertVisible: "Privacy"
+
+# A tab switch keeps the tab's own stack.
+- tapOn: "Settings"
+- tapOn: "Today"
+- tapOn: "You"
+- assertVisible: "App lock"
