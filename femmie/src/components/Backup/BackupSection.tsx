@@ -22,6 +22,7 @@ import {
   fill,
 } from '../../lib/backupStatus';
 import { colors } from '../../theme/colors';
+import { spacing, radius, fontSize } from '../../theme/tokens';
 import { Button } from '../common/Button';
 import { Icon } from '../common/Icon';
 
@@ -166,26 +167,26 @@ export function BackupSection({ onOpen }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 8 },
-  card: { backgroundColor: colors.surface, borderRadius: 14, padding: 16, gap: 12 },
-  head: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
-  headText: { flex: 1, gap: 3 },
-  title: { fontSize: 15, fontWeight: '600', color: colors.text },
-  body: { fontSize: 13, lineHeight: 18, color: colors.textSecondary },
-  rows: { backgroundColor: colors.surface, borderRadius: 14, overflow: 'hidden' },
+  wrap: { gap: spacing.sm },
+  card: { backgroundColor: colors.surface, borderRadius: radius.card, padding: spacing.lg, gap: spacing.md },
+  head: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
+  headText: { flex: 1, gap: spacing.xs },
+  title: { fontSize: fontSize.body, fontWeight: '600', color: colors.text },
+  body: { fontSize: fontSize.small, lineHeight: 18, color: colors.textSecondary },
+  rows: { backgroundColor: colors.surface, borderRadius: radius.card, overflow: 'hidden' },
   divided: { borderBottomWidth: 1, borderBottomColor: colors.border },
-  row: { minHeight: 44, paddingHorizontal: 16, paddingVertical: 12, fontSize: 15, color: colors.text },
-  rowMuted: { fontSize: 14, color: colors.textSecondary },
+  row: { minHeight: 44, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, fontSize: fontSize.body, color: colors.text },
+  rowMuted: { fontSize: fontSize.small, color: colors.textSecondary },
   rowDanger: { color: colors.danger },
   warnRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8,
-    paddingHorizontal: 16,
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
   },
-  warnText: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.danger },
+  warnText: { flex: 1, fontSize: fontSize.small, fontWeight: '600', color: colors.danger },
   warnAction: { minHeight: 44, justifyContent: 'center' },
   off: { opacity: 0.45 },
-  linkText: { fontSize: 14, fontWeight: '600', color: colors.link },
+  linkText: { fontSize: fontSize.small, fontWeight: '600', color: colors.link },
 });

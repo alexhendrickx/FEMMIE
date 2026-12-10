@@ -16,6 +16,7 @@ import { isEmailShape } from '../../lib/backupInput';
 import { canSubmitWithConsent } from '../../lib/backupConsent';
 import { BACKUP_ERRORS, SIGN_IN_COPY } from '../../lib/backupStatus';
 import { colors } from '../../theme/colors';
+import { fontSize, radius, spacing } from '../../theme/tokens';
 import { ConsentHint, ConsentRow, ErrorLine, Field, InfoCard, Lead, Screen, Title } from './ui';
 import { Button } from '../common/Button';
 import { nextStep } from './nextStep';
@@ -127,8 +128,8 @@ export function RestoredStep({ days, onDone }: { days: number; onDone: () => voi
 
 const styles = StyleSheet.create({
   legacy: { alignItems: 'center', gap: 0 },
-  legacyPrompt: { fontSize: 13, color: colors.textSecondary },
-  done: { backgroundColor: colors.surface, borderRadius: 14, padding: 18, gap: 6 },
-  doneTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
-  doneBody: { fontSize: 13, color: colors.textSecondary },
+  legacyPrompt: { fontSize: fontSize.small, color: colors.textSecondary },
+  done: { backgroundColor: colors.surface, borderRadius: radius.card, padding: spacing.lg, gap: spacing.xs },
+  doneTitle: { fontSize: fontSize.row, fontWeight: '700', color: colors.text },
+  doneBody: { fontSize: fontSize.small, color: colors.textSecondary },
 });

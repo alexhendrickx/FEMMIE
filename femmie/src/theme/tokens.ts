@@ -11,6 +11,8 @@ export const spacing = {
   lg: 16,
   xl: 20,
   xxl: 24,
+  /** Space between the blocks of a long screen (privacy, daily-log done step, onboarding). */
+  xxxl: 28,
 } as const;
 
 export const radius = {

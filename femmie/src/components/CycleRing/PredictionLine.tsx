@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../theme/colors';
-import { fontSize } from '../../theme/tokens';
+import { fontSize, spacing } from '../../theme/tokens';
 import type { Prediction } from '../../types/cycle';
 import { PREDICTION_COPY, fillCopy } from '../../lib/cycle';
 
@@ -58,12 +58,12 @@ const styles = StyleSheet.create({
     fontSize: fontSize.body,
     color: colors.textSecondary,
     textAlign: 'center',
-    marginTop: 2,
+    marginTop: spacing.xs,
   },
   basis: {
     fontSize: fontSize.small,
     color: colors.textSecondary,
     textAlign: 'center',
-    marginTop: 4,
+    marginTop: spacing.xs,
   },
 });

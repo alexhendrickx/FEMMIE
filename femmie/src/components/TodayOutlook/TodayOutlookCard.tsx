@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    marginTop: 7,
+    marginTop: spacing.sm,
     backgroundColor: colors.fertile,
   },
   observation: { flex: 1, fontSize: fontSize.body, color: colors.text, lineHeight: 21 },

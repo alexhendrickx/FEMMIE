@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors } from '../../theme/colors';
-import { MIN_TAP_TARGET, spacing } from '../../theme/tokens';
+import { MIN_TAP_TARGET, spacing, fontSize } from '../../theme/tokens';
 import { Icon } from './Icon';
 
 interface Props {
@@ -85,9 +85,9 @@ const styles = StyleSheet.create({
   container: {
     // SafeAreaView already applies the top inset; keep only a small standard gap
     // below it so the progress bar sits high on screen (iOS convention).
-    paddingTop: 8,
-    paddingHorizontal: 24,
-    gap: 10,
+    paddingTop: spacing.sm,
+    paddingHorizontal: spacing.xxl,
+    gap: spacing.sm,
   },
   topRow: {
     flexDirection: 'row',
@@ -108,18 +108,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   backChevron: {
-    fontSize: 26,
+    fontSize: fontSize.heading,
     color: colors.text,
     fontWeight: '600',
   },
   label: {
-    fontSize: 13,
+    fontSize: fontSize.small,
     color: colors.textMuted,
     fontWeight: '600',
   },
   segments: {
     flexDirection: 'row',
-    gap: 6,
+    gap: spacing.xs,
   },
   segmentsLog: { flex: 1 },
   segment: {

@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../theme/colors';
+import { spacing, fontSize } from '../../theme/tokens';
 import { Button, LinkButton } from '../common/Button';
 import { Icon } from '../common/Icon';
 import type { IconName } from '../../types/icons';
@@ -48,34 +49,34 @@ export function Step1Privacy({ onNext, onRestore }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 28,
+    padding: spacing.xxxl,
     justifyContent: 'space-between',
   },
   top: {
-    marginTop: 24,
+    marginTop: spacing.xxl,
   },
   eyebrow: {
-    fontSize: 14,
+    fontSize: fontSize.small,
     color: colors.textMuted,
-    marginBottom: 4,
+    marginBottom: spacing.xs,
   },
   title: {
     fontSize: 40,
     fontWeight: '800',
     color: colors.text,
-    marginBottom: 8,
+    marginBottom: spacing.sm,
   },
   subtitle: {
-    fontSize: 17,
+    fontSize: fontSize.row,
     color: colors.textSecondary,
     lineHeight: 24,
   },
   promises: {
-    gap: 20,
+    gap: spacing.xl,
   },
   row: {
     flexDirection: 'row',
-    gap: 14,
+    gap: spacing.md,
     alignItems: 'flex-start',
   },
   icon: {
@@ -83,7 +84,7 @@ const styles = StyleSheet.create({
   },
   rowText: {
     flex: 1,
-    fontSize: 15,
+    fontSize: fontSize.body,
     color: colors.text,
     lineHeight: 22,
   },

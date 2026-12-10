@@ -5,6 +5,7 @@ import { scheduleBedtimeReminder, cancelBedtimeReminder } from '../../utils/noti
 import { BackupSection } from '../Backup';
 import type { BackupStep } from '../../lib/backupFlow';
 import { colors } from '../../theme/colors';
+import { spacing } from '../../theme/tokens';
 import { SectionLabel } from '../common/SectionLabel';
 import { Card } from '../common/Card';
 import { SettingsRow } from '../common/SettingsRow';
@@ -116,6 +117,6 @@ export function SettingsScreen({ onOpenBackup }: SettingsScreenProps) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
-  content: { padding: 20, gap: 24 },
-  section: { gap: 8 },
+  content: { padding: spacing.xl, gap: spacing.xxl },
+  section: { gap: spacing.sm },
 });

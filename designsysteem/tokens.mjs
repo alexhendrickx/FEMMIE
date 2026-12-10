@@ -38,6 +38,7 @@ export const SPACING_USAGE = {
   lg: 'Card padding.',
   xl: 'Screen padding.',
   xxl: 'Space between sections.',
+  xxxl: 'Space between the blocks of a long screen (privacy, daily-log done step, onboarding).',
 }
 export const RADIUS_USAGE = {
   sm: 'Badges.',

@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from 'react-native';
 import { colors } from '../../theme/colors';
-import { fontSize, MIN_TAP_TARGET, spacing } from '../../theme/tokens';
+import { fontSize, MIN_TAP_TARGET, spacing, radius } from '../../theme/tokens';
 import type { DayData, DayState, MonthRef } from '../../types/calendar';
 import {
   buildMonthCells,
@@ -169,11 +169,11 @@ const styles = StyleSheet.create({
   nav: { flexDirection: 'row' },
   navButton: { width: MIN_TAP_TARGET, height: MIN_TAP_TARGET, alignItems: 'center', justifyContent: 'center' },
   week: { flexDirection: 'row', paddingBottom: spacing.xs },
-  letter: { flex: 1, textAlign: 'center', fontSize: 12, fontWeight: '600', color: colors.textSecondary },
+  letter: { flex: 1, textAlign: 'center', fontSize: fontSize.caption, fontWeight: '600', color: colors.textSecondary },
   grid: { flexDirection: 'row' },
   slot: { flex: 1, alignItems: 'center' },
   // minHeight, not a fixed height: a day grows with large text.
-  dayTouch: { minHeight: 50, alignItems: 'center', gap: 3, paddingTop: 2 },
+  dayTouch: { minHeight: 50, alignItems: 'center', gap: spacing.xs, paddingTop: spacing.xs },
   circle: { minWidth: 38, minHeight: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   fillAction: { backgroundColor: colors.actionFill },
   fillPeriod: { backgroundColor: colors.periodConfirmed },
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
   dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: 'transparent' },
   dotLogged: { backgroundColor: colors.periodConfirmed },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg, marginTop: spacing.sm + 2, paddingHorizontal: spacing.sm },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  swatch: { width: 12, height: 12, borderRadius: 6 },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  swatch: { width: 12, height: 12, borderRadius: radius.sm },
   legendText: { fontSize: fontSize.small, color: colors.textSecondary },
 });

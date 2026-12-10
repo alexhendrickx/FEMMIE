@@ -3,6 +3,7 @@ import { Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { confirmRecoveryCode } from '../../services/backupAccount';
 import { RECOVERY_CODE_COPY } from '../../lib/backupStatus';
 import { colors } from '../../theme/colors';
+import { radius, spacing, fontSize } from '../../theme/tokens';
 import { Lead, Screen, Title, monoFont } from './ui';
 import { Button } from '../common/Button';
 
@@ -62,42 +63,42 @@ export function RecoveryCodeStep({ code, onDone }: Props) {
 const styles = StyleSheet.create({
   codeBox: {
     backgroundColor: colors.surface,
-    borderRadius: 14,
-    paddingVertical: 22,
-    paddingHorizontal: 16,
+    borderRadius: radius.card,
+    paddingVertical: spacing.xl,
+    paddingHorizontal: spacing.lg,
     flexDirection: 'row',
     flexWrap: 'wrap',
-    rowGap: 14,
+    rowGap: spacing.md,
   },
   group: {
     width: '33.33%',
     textAlign: 'center',
     fontFamily: monoFont,
-    fontSize: 20,
+    fontSize: fontSize.title,
     fontWeight: '600',
     letterSpacing: 1,
     color: colors.text,
   },
-  hint: { fontSize: 13, lineHeight: 18, color: colors.textSecondary },
+  hint: { fontSize: fontSize.small, lineHeight: 18, color: colors.textSecondary },
   checkRow: {
     minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: spacing.md,
     backgroundColor: colors.surface,
-    borderRadius: 12,
-    paddingHorizontal: 14,
+    borderRadius: radius.button,
+    paddingHorizontal: spacing.md,
   },
   box: {
     width: 22,
     height: 22,
-    borderRadius: 6,
+    borderRadius: radius.sm,
     borderWidth: 1.5,
     borderColor: colors.textSecondary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   boxOn: { backgroundColor: colors.periodConfirmed, borderColor: colors.periodConfirmed },
-  tick: { fontSize: 14, fontWeight: '700', color: colors.textLight },
-  checkLabel: { fontSize: 15, color: colors.text },
+  tick: { fontSize: fontSize.small, fontWeight: '700', color: colors.textLight },
+  checkLabel: { fontSize: fontSize.body, color: colors.text },
 });

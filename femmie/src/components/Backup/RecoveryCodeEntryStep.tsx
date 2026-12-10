@@ -13,6 +13,7 @@ import { BackLink } from '../common/BackLink';
 import { Button, LinkButton } from '../common/Button';
 import { nextStep } from './nextStep';
 import { useBackupAction } from './useBackupAction';
+import { fontSize } from '../../theme/tokens';
 
 interface Props {
   onNext: (step: BackupStep | null) => void;
@@ -65,5 +66,5 @@ export function RecoveryCodeEntryStep({ onNext, onBack, onNoCode, onBusyChange }
 }
 
 const styles = StyleSheet.create({
-  code: { fontFamily: monoFont, fontSize: 15, minHeight: 48 },
+  code: { fontFamily: monoFont, fontSize: fontSize.body, minHeight: 48 },
 });

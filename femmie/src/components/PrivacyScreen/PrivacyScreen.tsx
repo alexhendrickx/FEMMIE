@@ -19,6 +19,7 @@ import {
   wipeSheetBody,
 } from '../../lib/privacyCopy';
 import { colors } from '../../theme/colors';
+import { spacing, fontSize, radius } from '../../theme/tokens';
 import { Button } from '../common/Button';
 import { Card } from '../common/Card';
 import { SectionLabel } from '../common/SectionLabel';
@@ -181,30 +182,30 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   content: {
-    padding: 20,
+    padding: spacing.xl,
     paddingBottom: 60,
   },
   title: {
-    fontSize: 28,
+    fontSize: fontSize.heading,
     fontWeight: '700',
     color: colors.text,
-    marginBottom: 10,
+    marginBottom: spacing.sm,
   },
   intro: {
-    fontSize: 14,
+    fontSize: fontSize.small,
     color: colors.textSecondary,
     lineHeight: 20,
-    marginBottom: 28,
+    marginBottom: spacing.xxxl,
   },
   section: {
-    marginBottom: 28,
+    marginBottom: spacing.xxxl,
   },
   sectionTitle: {
-    marginBottom: 8,
+    marginBottom: spacing.sm,
   },
   infoRow: {
     flexDirection: 'row',
-    gap: 12,
+    gap: spacing.md,
     alignItems: 'flex-start',
   },
   infoIcon: {
@@ -214,13 +215,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   infoLabel: {
-    fontSize: 14,
+    fontSize: fontSize.small,
     fontWeight: '600',
     color: colors.text,
-    marginBottom: 2,
+    marginBottom: spacing.xs,
   },
   infoDesc: {
-    fontSize: 13,
+    fontSize: fontSize.small,
     color: colors.textSecondary,
     lineHeight: 18,
   },
@@ -228,10 +229,10 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    borderRadius: 20,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
+    gap: spacing.xs,
+    borderRadius: radius.panel,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
   },
   pillGreen: {
     backgroundColor: '#4CAF8020',
@@ -240,13 +241,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.border,
   },
   pillText: {
-    fontSize: 12,
+    fontSize: fontSize.caption,
     fontWeight: '600',
     color: colors.textSecondary,
   },
   // Legal
   legalText: {
-    fontSize: 13,
+    fontSize: fontSize.small,
     color: colors.textSecondary,
     lineHeight: 20,
   },
@@ -256,7 +257,7 @@ const styles = StyleSheet.create({
   },
   // Wipe
   wipeText: {
-    fontSize: 13,
+    fontSize: fontSize.small,
     color: colors.textSecondary,
     lineHeight: 18,
   },

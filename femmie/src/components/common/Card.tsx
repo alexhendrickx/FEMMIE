@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 2,
   },
-  padded: { padding: spacing.lg, gap: 14 },
+  padded: { padding: spacing.lg, gap: spacing.md },
   rows: { paddingHorizontal: spacing.lg },
   grouped: { backgroundColor: colors.surface, borderRadius: radius.card, overflow: 'hidden' },
   separator: {

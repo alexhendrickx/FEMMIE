@@ -305,12 +305,12 @@ function StepInsight({
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   body: { paddingHorizontal: spacing.xl, paddingTop: spacing.xxl, paddingBottom: 40, flexGrow: 1 },
-  stepHeader: { gap: 6, marginBottom: spacing.xl },
+  stepHeader: { gap: spacing.xs, marginBottom: spacing.xl },
   eyebrow: { fontSize: fontSize.body, fontWeight: '600', color: colors.link },
   question: { fontSize: fontSize.question, fontWeight: '800', color: colors.text },
   hint: { fontSize: fontSize.body, color: colors.textSecondary },
-  choices: { gap: 10 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  choices: { gap: spacing.sm },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 
   // Done
   insightWrap: { alignItems: 'center', flexGrow: 1, justifyContent: 'center' },
@@ -328,21 +328,21 @@ const styles = StyleSheet.create({
     borderRadius: radius.cta,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: 18,
+    padding: spacing.lg,
     marginTop: spacing.xxl,
     marginBottom: spacing.xxl,
   },
   insightLabel: {
-    fontSize: 12,
+    fontSize: fontSize.caption,
     fontWeight: '600',
     color: colors.fertile,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
-    marginBottom: 8,
+    marginBottom: spacing.sm,
   },
-  insightText: { fontSize: 16, color: colors.text, lineHeight: 23 },
-  seeYou: { fontSize: fontSize.body, color: colors.textSecondary, marginBottom: 28 },
+  insightText: { fontSize: fontSize.button, color: colors.text, lineHeight: 23 },
+  seeYou: { fontSize: fontSize.body, color: colors.textSecondary, marginBottom: spacing.xxxl },
 
   // Shared
-  cta: { marginTop: 28, alignSelf: 'stretch' },
+  cta: { marginTop: spacing.xxxl, alignSelf: 'stretch' },
 });

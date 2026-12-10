@@ -34,11 +34,11 @@ const FILES = [...walk(path.join(SRC, 'components')), APP].map((f) => ({
 
 const rel = (p: string) => p.split(path.sep).join('/');
 
-/** Offending files (outside common/) with the number of matches. */
-function offenders(pattern: RegExp): Record<string, number> {
+/** Offending files (outside common/, unless `includeCommon`) with the number of matches. */
+function offenders(pattern: RegExp, includeCommon = false): Record<string, number> {
   const out: Record<string, number> = {};
   for (const { rel: file, source } of FILES) {
-    if (file.startsWith(COMMON)) continue;
+    if (!includeCommon && file.startsWith(COMMON)) continue;
     const hits = source.match(pattern)?.length ?? 0;
     if (hits > 0) out[rel(file)] = hits;
   }
@@ -295,6 +295,36 @@ describe('Icon', () => {
       }),
     ];
     expect(used.filter((n) => !known.has(n))).toEqual([]);
+  });
+});
+
+describe('layout tokens', () => {
+  // A literal number of 2 or more on a font size, radius, padding, margin or gap. Use `spacing`,
+  // `radius` or `fontSize` from theme/tokens.ts (D-041: snap to the nearest step). 0, 1 and
+  // computed values (`spacing.sm + 2`) are not matched. common/ is included.
+  const LITERAL = /\b(?:fontSize|border\w*Radius|padding\w*|margin\w*|gap|rowGap|columnGap):\s*-?(?:[2-9]|\d{2,})(?:\.\d+)?(?=\s*[,}\n])/g;
+  // What stays literal on purpose. It may only shrink.
+  const ALLOWED: Record<string, number> = {
+    'components/TodayOutlook/TodayOutlookCard.tsx': 1, // borderRadius 3: half of the 6 pt bullet
+    'components/HealthIntegration/HealthIntegrationScreen.tsx': 1, // paddingBottom 48: scroll end
+    'components/CycleRing/CycleRing.tsx': 1, // fontSize 64: the ring number
+    'components/PrivacyScreen/PrivacyScreen.tsx': 1, // paddingBottom 60: scroll end
+    'components/common/Sheet.tsx': 1, // borderRadius 2: the grab handle
+    'components/common/WeekStrip.tsx': 2, // borderRadius 17 (half of the 34 circle), 3 (5 pt dot)
+    'components/common/MonthGrid.tsx': 2, // borderRadius 19 (half of the 38 circle), 3 (5 pt dot)
+    'components/common/Stepper.tsx': 2, // borderRadius 2 and 3: segment ends
+    'components/Backup/ui.tsx': 1, // paddingBottom 40: scroll end
+    'components/Onboarding/Step1Privacy.tsx': 1, // fontSize 40: the welcome title
+    'components/DailyFlow/DailyFlow.tsx': 1, // paddingBottom 40: scroll end
+    'components/Onboarding/Step4CycleLength.tsx': 3, // fontSize 64 (big number), marginTop -4, borderRadius 28 (half of the 56 step button)
+  };
+  it('has no new literal font size, radius, padding, margin or gap', () => {
+    expectRatchet(offenders(LITERAL, true), ALLOWED);
+  });
+  it('would catch a literal, and not a token, a hairline or a computed value', () => {
+    expect('a: { padding: 12, gap: 6 }'.match(LITERAL)).toHaveLength(2);
+    expect('a: { fontSize: 64,\n marginTop: -4 }'.match(LITERAL)).toHaveLength(2);
+    expect('a: { padding: spacing.md, gap: 0, marginTop: 1, paddingHorizontal: spacing.sm + 2 }'.match(LITERAL)).toBeNull();
   });
 });
 
