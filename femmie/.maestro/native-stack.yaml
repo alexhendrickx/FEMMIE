@@ -17,16 +17,16 @@ appId: com.femmie.app
 - tapOn: "Skip for now"
 - tapOn: "Done"
 - extendedWaitUntil:
-    visible: "Start today"
+    visible: "Open calendar"
     timeout: 30000
 
-# Today: large title, then the content scrolls under the bar and the small title takes over.
+# Today (the ring is the first thing on every phone size): large title, then the content scrolls under the bar and the small title takes over.
 - assertVisible: "Today"
 - takeScreenshot: stack-01-today-expanded
 - scroll
 - takeScreenshot: stack-02-today-collapsed
 - scrollUntilVisible:
-    element: "Start today"
+    element: "Open calendar"
     direction: UP
 
 # Calendar: the "Today" bar button jumps back to the current month.

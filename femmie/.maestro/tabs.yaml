@@ -16,7 +16,7 @@ appId: com.femmie.app
 - tapOn: "Skip for now"
 - tapOn: "Done"
 - extendedWaitUntil:
-    visible: "Start today"
+    visible: "Open calendar"
     timeout: 30000
 
 # The ring opens the Calendar tab; the tab bar stays.
@@ -39,4 +39,4 @@ appId: com.femmie.app
 
 # Back to Today.
 - tapOn: "Today"
-- assertVisible: "Start today"
+- assertVisible: "Open calendar"
