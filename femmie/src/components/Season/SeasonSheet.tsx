@@ -84,6 +84,7 @@ export function SeasonSheet({ visible, onClose, season }: Props) {
             icon="text"
             tile="tileIndigo"
             label={SEASON_SHEET_COPY.showName}
+            hint={SEASON_SHEET_COPY.nameHint}
             value={showName}
             onValueChange={setShowName}
           />
@@ -114,7 +115,11 @@ export function SeasonSheet({ visible, onClose, season }: Props) {
         <Text style={styles.hint}>{SEASON_SHEET_COPY.outside}</Text>
       </Sheet>
       {visible ? (
-        <View pointerEvents="none" style={[styles.offscreen, { width: captureWidth, height: (captureWidth * CARD_H) / CARD_W }]}>
+        <View
+          pointerEvents="none"
+          importantForAccessibility="no-hide-descendants"
+          accessibilityElementsHidden
+          style={[styles.offscreen, { width: captureWidth, height: (captureWidth * CARD_H) / CARD_W }]}>
           <SeasonCard ref={capture} {...cardProps} width={captureWidth} idPrefix="c" />
         </View>
       ) : null}

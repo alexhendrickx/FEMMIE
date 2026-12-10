@@ -38,7 +38,7 @@ export function TodayScreen({ onLog, onOpenCalendar }: TodayScreenProps) {
   const [seasonOpen, setSeasonOpen] = useState(false);
 
   const openSeason = () => {
-    if (season) useSeasonStore.getState().markSeen(season);
+    if (season && seenReady) useSeasonStore.getState().markSeen(season);
     setSeasonOpen(true);
   };
 

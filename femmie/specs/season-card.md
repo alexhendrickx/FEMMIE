@@ -72,7 +72,7 @@ Flow table, also the Maestro script (`.maestro/season-card.yaml`).
 |---|---|---|
 | 1 | Today, tap "Your season: Winter" | Half-height sheet (D-045, same `Sheet` as Export) titled "Share your season" |
 | 2 | Look at the preview | The exact image that would leave the phone, live; the note "Made on your phone. No dates, no numbers." |
-| 3 | Switch "Show season name" off | The card shows only the look and the mood line |
+| 3 | Switch "Show season name" off | The card shows only the look and the mood line. The toggle's helper text says "The colours still match your season", because the gradient and the mood line still hint at it |
 | 4 | Switch "Show mood line" off | The card shows only the look and the name; with both off the button is disabled and the sheet says "Choose at least one" |
 | 5 | Switch "Dark card" on | The preview redraws in the dark set |
 | 6 | Tap "Share..." | The card is rendered at full size, saved to a temp file, and the iOS share sheet opens (`expo-sharing`) |
