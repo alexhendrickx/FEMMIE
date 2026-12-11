@@ -1,5 +1,9 @@
 # To-do
 
+- [x] Doctor report built on `feat/doctor-report` (D-032, D-034, spec `femmie/specs/doctor-report.md`): `lib/doctorReport` and `lib/doctorReportHtml` (pure), `services/doctorReport` (`expo-print`, `shareCacheFile`), `DoctorReportSheet` and a "Doctor report" row under "Export my data". Driven on iOS Release (`.maestro/doctor-report.yaml`); the PDF was opened and read
+- [ ] Doctor report follow-up: the disclaimer prints once at the end of the PDF, not on every page. iOS prints `position: fixed` once at the document end and ignores `@page` margins (it gets `margins` from the service). A per-page footer needs a native print renderer or a repeated table footer; not verified on a multi-page report
+- [ ] Doctor report follow-up: not driven: eight cycles in the store (the UI cannot log past days, so the table, range and multi-page PDF are unit-tested only), app lock on (step 5, needs Face ID), Android (no emulator), the 10-page cap with "suggest a shorter range" (not built)
+- [ ] Owner: build the doctor report on the iPhone, make a PDF from real history, read it against the Calendar before merge. `expo-print` is a native module: needs a new EAS build
 - [x] Season card built on `feat/season-card` (D-047, D-048): `lib/season`, `theme/seasons`, `components/Season`, Today row with dot, share through `Svg.toDataURL` + expo-sharing. Driven on iOS Release in light and dark (`.maestro/season-card.yaml`)
 - [ ] Season card follow-up: the yearly recap (spec "Where it appears" 3: You row from 20 Dec to 31 Jan, Settings "Your data" for a year with 60 logged days, recap card with a season band and no counts). Not built yet; needs its own mockup frame in the Season sheet
 - [ ] Season card follow-up: Android is not driven (no emulator); the card font is plain SF, not SF Pro Rounded; the PNG is 1.8 MB, fewer grain dots would shrink it
