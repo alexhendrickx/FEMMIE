@@ -3,19 +3,24 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { HealthIntegrationScreen } from '../HealthIntegration/HealthIntegrationScreen';
 import { PrivacyScreen } from '../PrivacyScreen';
 import { BackupStepView } from '../Backup';
+import { RecapScreen } from '../Season';
 import { SettingsScreen } from './SettingsScreen';
 import type { BackupStep } from '../../lib/backupFlow';
 import {
   finishSteps,
   initialYouStack,
   openBackup,
+  openRecap,
   openView,
   pushStep,
   lockedKey,
   type YouRoute,
   type YouView,
 } from '../../lib/youStack';
+import { RECAP_COPY, recapYouYear } from '../../lib/recap';
+import { useLogStore } from '../../store/logStore';
 import { spacing } from '../../theme/tokens';
+import { todayISO } from '../CycleCalendar/utils';
 import { Card } from '../common/Card';
 import { NativeStack, type StackScreen } from '../common/NativeStack';
 import { SettingsRow, type TileColor } from '../common/SettingsRow';
@@ -37,11 +42,16 @@ export function YouScreen() {
   const [stack, setStack] = useState(initialYouStack);
   const [flowBusy, setFlowBusy] = useState(false);
   const top = stack.routes[stack.routes.length - 1];
+  const logs = useLogStore((s) => s.logs);
+  const today = todayISO();
+  // Inside 20 December to 31 January, for a year with enough logged days.
+  const recapYear = useMemo(() => recapYouYear(logs, today), [logs, today]);
 
   // A busy report belongs to the step that sent it: a new top screen starts idle.
   useEffect(() => setFlowBusy(false), [top.key]);
 
   const open = useCallback((view: YouView) => setStack((s) => openView(s, view)), []);
+  const goRecap = useCallback((year: number) => setStack((s) => openRecap(s, year)), []);
   const goBackup = useCallback((step: BackupStep) => setStack((s) => openBackup(s, step)), []);
   const popped = useCallback(
     (remaining: readonly StackScreen[]) =>
@@ -63,6 +73,17 @@ export function YouScreen() {
                   contentContainerStyle={styles.listContent}
                   contentInsetAdjustmentBehavior="automatic"
                 >
+                  {recapYear !== null ? (
+                    <Card variant="grouped" style={styles.recap}>
+                      <SettingsRow
+                        icon="leaf"
+                        tile="tileIndigo"
+                        label={RECAP_COPY.row}
+                        hint={String(recapYear)}
+                        onPress={() => goRecap(recapYear)}
+                      />
+                    </Card>
+                  ) : null}
                   <Card variant="grouped">
                     {ROW_DEFS.map((row) => (
                       <SettingsRow
@@ -81,7 +102,17 @@ export function YouScreen() {
             case 'privacy':
               return <PrivacyScreen />;
             case 'settings':
-              return <SettingsScreen onOpenBackup={goBackup} />;
+              return <SettingsScreen onOpenBackup={goBackup} onOpenRecap={goRecap} />;
+            case 'recap':
+              return (
+                <ScrollView
+                  style={styles.list}
+                  contentContainerStyle={styles.listContent}
+                  contentInsetAdjustmentBehavior="automatic"
+                >
+                  <RecapScreen year={route.year} />
+                </ScrollView>
+              );
             case 'step':
               return (
                 <BackupStepView
@@ -97,7 +128,7 @@ export function YouScreen() {
         // A step has its own heading under a small bar title; the other screens use the large title.
         return { ...route, render, locked, largeTitle: route.kind !== 'step' };
       }),
-    [stack, top.key, flowBusy, open, goBackup],
+    [stack, top.key, flowBusy, open, goBackup, goRecap, recapYear],
   );
 
   return <NativeStack routes={screens} onPopped={popped} />;
@@ -106,4 +137,5 @@ export function YouScreen() {
 const styles = StyleSheet.create({
   list: { flex: 1 },
   listContent: { padding: spacing.xl },
+  recap: { marginBottom: spacing.lg },
 });
