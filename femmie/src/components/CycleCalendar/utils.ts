@@ -1,4 +1,5 @@
 import type { MonthRef, DayData, DayState } from '../../types/calendar';
+import { localTodayISO } from '../../lib/timezone';
 
 export const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
@@ -6,9 +7,9 @@ export function toISO(year: number, month: number, day: number): string {
   return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
+/** The device's local day; one source with the log store (`lib/timezone`). */
 export function todayISO(): string {
-  const d = new Date();
-  return toISO(d.getFullYear(), d.getMonth(), d.getDate());
+  return localTodayISO();
 }
 
 export function prevMonth(ref: MonthRef): MonthRef {

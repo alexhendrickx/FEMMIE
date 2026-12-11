@@ -1,0 +1,20 @@
+<!-- @dsCard group="Content" height=230 subtitle="padded with gap, rows" -->
+<style>
+html,body{margin:0;background:var(--background);font-family:var(--font-sans,-apple-system,system-ui,sans-serif);color:var(--text);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+.stage{display:flex;flex-wrap:wrap;gap:24px;padding:20px;align-items:flex-start}
+.state{display:flex;flex-direction:column;gap:8px;width:340px}
+.cap{font-size:12px;line-height:16px;color:var(--textSecondary)}
+button{font-family:inherit;cursor:pointer}
+.sc{background:var(--surface);border-radius:var(--radius-card);box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.sc.pad{display:flex;flex-direction:column;gap:14px;padding:16px}
+.sc.rows{padding:0 16px}
+.r{display:flex;justify-content:space-between;font-size:15px;color:var(--text)}
+.r span:last-child{color:var(--textSecondary)}
+.sc.rows .r{padding:14px 0;border-bottom:1px solid var(--border)}
+.sc.rows .r:last-child{border-bottom:0}
+</style>
+<div class="stage">
+<div class="state"><div class="cap">PrivacyScreen: padding 16, gap 14</div><div class="sc pad"><div class="r"><span>Encryption</span><span>On this phone</span></div><div class="r"><span>Backup</span><span>Off</span></div></div></div>
+<div class="state"><div class="cap">HealthIntegrationScreen: side padding 16, rows</div><div class="sc rows"><div class="r"><span>Sleep</span><span>Read</span></div><div class="r"><span>Steps</span><span>Read</span></div></div></div>
+</div>

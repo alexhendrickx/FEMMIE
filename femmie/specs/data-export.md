@@ -94,3 +94,14 @@ Both are Expo SDK 57 packages, same maintainer as the current Expo deps, no netw
 5. Cache directory, deleted after the share sheet, instead of Documents.
 6. Excel BOM on CSV.
 7. Both new dependencies are acceptable. If not, export is blocked on iOS and Android alike, because there is no native file API without them.
+
+## Driven on the simulator
+2026-12-06, iOS 18.6 simulator `femmie-lock`, Release build, `.maestro/data-export.yaml`: passed.
+
+| Step | Seen |
+|---|---|
+| Onboarding with a period start, Settings, Export my data | Sheet "Export your data" with the "not encrypted" warning |
+| Export as JSON | OS share sheet: `femmie-export-2026-12-06`, "JSON · 403 bytes", Copy, Save to Files |
+| Close the share sheet | Back on the export sheet, no error line; no `femmie-export*` file left in the app container |
+
+Not driven: CSV, the OS prompt before export with app lock on, the empty state, an actual save to Files.

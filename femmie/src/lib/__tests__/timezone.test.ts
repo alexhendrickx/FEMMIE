@@ -3,6 +3,7 @@ import {
   isSameLocalDay,
   localWallClockToUtc,
   localDaysBetween,
+  localTodayISO,
 } from '../timezone';
 
 describe('localDayISO', () => {
@@ -84,5 +85,20 @@ describe('localDaysBetween', () => {
     const late = Date.parse('2026-04-10T03:30:00Z'); // NY 2026-04-09 23:30 (EDT -4)
     const early = Date.parse('2026-04-10T04:30:00Z'); // NY 2026-04-10 00:30
     expect(localDaysBetween(late, early, 'America/New_York')).toBe(1);
+  });
+});
+
+describe('localTodayISO', () => {
+  test('uses the device calendar day, not UTC', () => {
+    const realTZ = process.env.TZ;
+    process.env.TZ = 'Europe/Brussels';
+    try {
+      // 00:30 local on 6 Dec is 23:30 UTC on 5 Dec.
+      expect(localTodayISO(new Date('2026-12-05T23:30:00Z'))).toBe('2026-12-06');
+      expect(localTodayISO(new Date('2026-12-06T22:59:00Z'))).toBe('2026-12-06');
+    } finally {
+      if (realTZ === undefined) delete process.env.TZ;
+    else process.env.TZ = realTZ;
+    }
   });
 });

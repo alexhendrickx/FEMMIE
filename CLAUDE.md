@@ -64,7 +64,7 @@ confirms the criteria. Plans land in `.claude/state/plans/` (git-ignored); specs
    and survives the iOS/Android/backend split.
 4. **DRY & zero dead code** — check for an existing store/service/component before adding
    one; remove what your change makes obsolete.
-5. **Design tokens** from `src/theme/colors.ts`; no hardcoded hex. **English** UI copy.
+5. **Design tokens** from `src/theme/colors.ts`; no hardcoded hex. **English** UI copy. Reuse a block from `docs/BUILDING-BLOCKS.md` before building UI (rules: `.claude/rules/ui.md`).
 6. **Mobile-first**; touch targets comfortable; respect the Today / You shell.
 7. **Definition of done:** `tsc --noEmit` clean, tests green, and the four senior questions — is it private/secure, is it
    efficient, does it break existing behaviour, are there tests?

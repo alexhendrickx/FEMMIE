@@ -138,54 +138,115 @@ export function averageCycleLength(starts: string[]): number {
   return lengths.reduce((a, b) => a + b, 0) / lengths.length;
 }
 
+// ─── Next-period prediction (range) ──────────────────────────────────────────
+// Spec: specs/range-prediction.md (D-029, D-031). The window runs from the shortest to the
+// longest of the recent cycles, so irregular and long cycles still get an honest range.
+
+/** How many recent cycle lengths the prediction looks at. */
+export const RECENT_CYCLES = 12;
+/** A cycle longer than this × the median is most likely a period that wasn't logged. */
+export const OUTLIER_FACTOR = 1.8;
+/** Shortest-to-longest spread (days) from which cycles count as irregular. Internal only. */
+export const IRREGULAR_SPREAD = 8;
+/** Half-width (days) of the window around the stated cycle length. */
+export const ESTIMATE_RADIUS = 4;
+/** A history window is never narrower than mostLikely ± this many days. */
+const MIN_RADIUS = 2;
+
+/** User-facing prediction lines, in one place for the NL and FR translations (D-029). */
+export const PREDICTION_COPY = {
+  empty: 'Log your period to see predictions',
+  next: 'Next period ~ {date}',
+  late: 'Period may be late',
+  estimateBasis: 'Based on the {n}-day cycle you set',
+  historyBasis: 'Based on your last {n} cycles ({min}–{max} days)',
+  irregularNote: 'Your cycles vary a lot, so this window is wide.',
+} as const;
+
+export function fillCopy(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? ''));
+}
+
+function median(sorted: number[]): number {
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
 /**
  * Day-one prediction from the user's STATED cycle length (onboarding decision #16),
- * used to bootstrap the ring before enough history exists for a statistical prediction.
- * Honestly flagged low confidence.
+ * used until there are 2 usable cycles. A stated length is a guess, so the window is
+ * wider (± ESTIMATE_RADIUS) and the confidence is low.
  */
 export function predictFromCycleLength(
   lastStart: string,
   cycleLength: number,
   _todayISO: string,
 ): Prediction {
-  const mostLikely = addDays(lastStart, Math.round(cycleLength));
+  const days = Math.round(cycleLength);
+  const mostLikely = addDays(lastStart, days);
   return {
     confidence: 'low',
+    kind: 'estimate',
     mostLikely,
-    windowStart: addDays(mostLikely, -2),
-    windowEnd: addDays(mostLikely, 2),
-    basis: `Based on your ${Math.round(cycleLength)}-day cycle`,
+    windowStart: addDays(mostLikely, -ESTIMATE_RADIUS),
+    windowEnd: addDays(mostLikely, ESTIMATE_RADIUS),
+    usedCycles: 0,
+    excludedCycles: 0,
+    spreadDays: 0,
+    irregular: false,
+    basis: fillCopy(PREDICTION_COPY.estimateBasis, { n: days }),
   };
 }
 
-export function predictNextPeriod(starts: string[], todayISO: string): Prediction {
-  const lengths = cycleLengths(starts);
+/**
+ * Prediction from the user's own history. Returns no window with fewer than 2 usable
+ * cycles; the caller then falls back to `predictFromCycleLength`.
+ */
+export function predictNextPeriod(starts: string[], _todayISO: string): Prediction {
+  const recent = cycleLengths(starts).slice(-RECENT_CYCLES);
+  const cutoff = recent.length > 0 ? median([...recent].sort((a, b) => a - b)) * OUTLIER_FACTOR : 0;
+  const kept = recent.filter((l) => l <= cutoff).sort((a, b) => a - b);
+  const excludedCycles = recent.length - kept.length;
 
-  if (lengths.length < 2) {
-    return { confidence: 'low', basis: 'Not enough cycles logged yet' };
+  if (kept.length < 2) {
+    return {
+      confidence: 'low',
+      kind: 'history',
+      usedCycles: kept.length,
+      excludedCycles,
+      spreadDays: 0,
+      irregular: false,
+      basis: 'Not enough cycles logged yet',
+    };
   }
 
-  const avg = lengths.reduce((a, b) => a + b, 0) / lengths.length;
-  const variance =
-    lengths.reduce((sum, l) => sum + (l - avg) ** 2, 0) / lengths.length;
-  const stddev = Math.sqrt(variance);
-
+  const shortest = kept[0];
+  const longest = kept[kept.length - 1];
+  const spreadDays = longest - shortest;
   const lastStart = starts[starts.length - 1];
-  const mostLikely = addDays(lastStart, Math.round(avg));
-  const windowRadius = Math.max(1, Math.round(stddev));
-  const windowStart = addDays(mostLikely, -windowRadius);
-  const windowEnd = addDays(mostLikely, windowRadius);
-
-  let confidence: Prediction['confidence'];
-  if (stddev > 5) {
-    confidence = 'low';
-  } else if (lengths.length >= 6 && stddev <= 3) {
-    confidence = 'high';
-  } else {
-    confidence = 'medium';
+  const mostLikely = addDays(lastStart, Math.round(median(kept)));
+  let windowStart = addDays(lastStart, shortest);
+  let windowEnd = addDays(lastStart, longest);
+  if (daysBetween(windowStart, windowEnd) + 1 < 2 * MIN_RADIUS + 1) {
+    windowStart = addDays(mostLikely, -MIN_RADIUS);
+    windowEnd = addDays(mostLikely, MIN_RADIUS);
   }
 
-  const basis = `Based on your last ${lengths.length} cycles · avg ${Math.round(avg)} days ±${windowRadius}`;
+  const confidence: Prediction['confidence'] =
+    kept.length >= 6 && spreadDays <= 6 ? 'high' : 'medium';
+  // kept.length is at least 2 here, so the plural is always right.
+  const basis = fillCopy(PREDICTION_COPY.historyBasis, { n: kept.length, min: shortest, max: longest });
 
-  return { confidence, mostLikely, windowStart, windowEnd, basis };
+  return {
+    confidence,
+    kind: 'history',
+    mostLikely,
+    windowStart,
+    windowEnd,
+    usedCycles: kept.length,
+    excludedCycles,
+    spreadDays,
+    irregular: spreadDays >= IRREGULAR_SPREAD,
+    basis,
+  };
 }

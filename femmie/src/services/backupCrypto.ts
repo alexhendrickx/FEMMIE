@@ -18,6 +18,7 @@ import * as SecureStore from 'expo-secure-store';
 import type { BackupRecord } from '../types/backup';
 import type { EncryptedPayload } from '../types/encryption';
 import { buildEnvelope, parseEnvelope } from '../lib/backupMerge';
+import { concatBytes, fromBase64, toBase64, toBase64Url, utf8Decode, utf8Encode } from '../lib/bytes';
 import { normalizeEmail } from '../lib/backupInput';
 import { RECOVERY_CODE_BYTES, decodeRecoveryCode, encodeRecoveryCode } from '../lib/recoveryCode';
 import { BACKUP_KEY_ITEM, ensureFreshInstallChecked } from './freshInstall';
@@ -79,27 +80,16 @@ export async function isBackupCryptoAvailable(): Promise<boolean> {
   }
 }
 
-const utf8 = (text: string): Uint8Array => new TextEncoder().encode(text);
+const utf8 = (text: string): Uint8Array => utf8Encode(text);
 
 /**
  * A plain Uint8Array that owns its memory. react-native-libsodium turns a view into an
- * ArrayBuffer with `slice().buffer`, which for a Buffer view is the WHOLE underlying
- * buffer, so every Buffer or `subarray` must be copied before it reaches libsodium.
+ * ArrayBuffer with `slice().buffer`, which for a subarray view is the WHOLE underlying
+ * buffer, so every `subarray` must be copied before it reaches libsodium.
  */
 const own = (bytes: Uint8Array): Uint8Array => new Uint8Array(bytes);
 
 const isAllZero = (bytes: Uint8Array): boolean => bytes.every((b) => b === 0);
-
-function b64url(bytes: Uint8Array): string {
-  return Buffer.from(bytes).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-function concat(a: Uint8Array, b: Uint8Array): Uint8Array {
-  const out = new Uint8Array(a.length + b.length);
-  out.set(a, 0);
-  out.set(b, a.length);
-  return out;
-}
 
 // ─── Password-derived keys ───────────────────────────────────────────────────
 
@@ -125,10 +115,10 @@ export async function deriveCredentials(email: string, password: string): Promis
   );
   const login = s.crypto_kdf_derive_from_key(KEY_BYTES, 1, 'fem-auth', master);
   const kek = s.crypto_kdf_derive_from_key(KEY_BYTES, 2, 'fem-wrap', master);
-  const loginSecret = b64url(login);
+  const loginSecret = toBase64Url(login);
   master.fill(0);
   login.fill(0);
-  return { loginSecret, kek, salt: Buffer.from(salt).toString('base64') };
+  return { loginSecret, kek, salt: toBase64(salt) };
 }
 
 // ─── Backup key and its wraps ────────────────────────────────────────────────
@@ -142,14 +132,14 @@ export async function wrapKey(key: Uint8Array, wrappingKey: Uint8Array): Promise
   const s = await loadSodium();
   const nonce = s.randombytes_buf(s.crypto_secretbox_NONCEBYTES);
   const box = s.crypto_secretbox_easy(key, nonce, wrappingKey);
-  return Buffer.concat([Buffer.from(nonce), Buffer.from(box)]).toString('base64');
+  return toBase64(concatBytes(nonce, box));
 }
 
 /** Returns null for a wrong key, a flipped byte or a malformed blob. */
 export async function unwrapKey(wrapped: string, wrappingKey: Uint8Array): Promise<Uint8Array | null> {
   const s = await loadSodium();
   try {
-    const combined = Buffer.from(wrapped, 'base64');
+    const combined = fromBase64(wrapped);
     const n = s.crypto_secretbox_NONCEBYTES;
     const key = s.crypto_secretbox_open_easy(own(combined.subarray(n)), own(combined.subarray(0, n)), wrappingKey);
     return key && key.length === KEY_BYTES ? key : null;
@@ -169,20 +159,20 @@ export async function recoveryKeyFromCode(code: string): Promise<Uint8Array | nu
   const bytes = decodeRecoveryCode(code);
   if (!bytes) return null;
   const s = await loadSodium();
-  return s.crypto_generichash(KEY_BYTES, concat(utf8(RECOVERY_PREFIX), bytes));
+  return s.crypto_generichash(KEY_BYTES, concatBytes(utf8(RECOVERY_PREFIX), bytes));
 }
 
 /** Names a BK without revealing it: base64url(BLAKE2b-16(message, key = BK)). */
 export async function keyId(bk: Uint8Array): Promise<string> {
   const s = await loadSodium();
-  return b64url(s.crypto_generichash(16, utf8(KEY_ID_MESSAGE), bk));
+  return toBase64Url(s.crypto_generichash(16, utf8(KEY_ID_MESSAGE), bk));
 }
 
 /** The server-visible row id: a keyed hash of the date, so the day stays hidden. */
 export async function rowId(bk: Uint8Array, date: string): Promise<string> {
   const s = await loadSodium();
   const rowKey = s.crypto_kdf_derive_from_key(KEY_BYTES, 1, 'fem-rows', bk);
-  const id = b64url(s.crypto_generichash(16, utf8(date), rowKey));
+  const id = toBase64Url(s.crypto_generichash(16, utf8(date), rowKey));
   rowKey.fill(0);
   return id;
 }
@@ -202,8 +192,8 @@ export async function encryptRecord(bk: Uint8Array, record: BackupRecord): Promi
   const nonce = s.randombytes_buf(s.crypto_secretbox_NONCEBYTES);
   const box = s.crypto_secretbox_easy(utf8(buildEnvelope(record)), nonce, bk);
   const payload: EncryptedPayload = {
-    ciphertext: Buffer.from(box).toString('base64'),
-    nonce: Buffer.from(nonce).toString('base64'),
+    ciphertext: toBase64(box),
+    nonce: toBase64(nonce),
     v: 1,
   };
   return { id: await rowId(bk, record.date), payload: JSON.stringify(payload) };
@@ -221,12 +211,12 @@ export async function decryptRow(bk: Uint8Array, row: EncryptedRow): Promise<Bac
       return null;
     }
     const plain = s.crypto_secretbox_open_easy(
-      own(Buffer.from(payload.ciphertext, 'base64')),
-      own(Buffer.from(payload.nonce, 'base64')),
+      own(fromBase64(payload.ciphertext)),
+      own(fromBase64(payload.nonce)),
       bk,
     );
     if (!plain) return null;
-    const record = parseEnvelope(new TextDecoder().decode(plain));
+    const record = parseEnvelope(utf8Decode(plain));
     if (!record || (await rowId(bk, record.date)) !== row.id) return null;
     return record;
   } catch {
@@ -247,7 +237,7 @@ export async function loadBackupKey(): Promise<Uint8Array | null> {
   await ensureFreshInstallChecked();
   const stored = await SecureStore.getItemAsync(BACKUP_KEY_ITEM);
   if (!stored) return null;
-  const key = own(Buffer.from(stored, 'base64'));
+  const key = own(fromBase64(stored));
   if (key.length !== KEY_BYTES || isAllZero(key)) return null;
   memoryKey = key;
   return own(key);
@@ -255,7 +245,7 @@ export async function loadBackupKey(): Promise<Uint8Array | null> {
 
 export async function storeBackupKey(bk: Uint8Array): Promise<void> {
   await ensureFreshInstallChecked();
-  await SecureStore.setItemAsync(BACKUP_KEY_ITEM, Buffer.from(bk).toString('base64'), {
+  await SecureStore.setItemAsync(BACKUP_KEY_ITEM, toBase64(bk), {
     keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
   });
   memoryKey = own(bk);

@@ -196,3 +196,25 @@ describe('tombstones and backup merge (persist v2)', () => {
     expect(mockMem.has('femmie-encryption')).toBe(false);
   });
 });
+
+describe('hasLoggedToday uses the local calendar day', () => {
+  const realTZ = process.env.TZ;
+  beforeEach(() => {
+    process.env.TZ = 'Europe/Brussels';
+    useLogStore.getState().clearAll();
+  });
+  afterEach(() => {
+    if (realTZ === undefined) delete process.env.TZ;
+    else process.env.TZ = realTZ;
+    jest.useRealTimers();
+  });
+
+  test('just after local midnight, a log for the local day counts as today', () => {
+    // 00:30 in Brussels on 6 Dec is still 5 Dec in UTC.
+    jest.useFakeTimers({ now: new Date('2026-12-05T23:30:00Z'), doNotFake: ['setTimeout', 'setImmediate'] });
+    useLogStore.setState({
+      logs: { '2026-12-06': { date: '2026-12-06', savedAt: '2026-12-05T23:30:00Z' } as never },
+    });
+    expect(useLogStore.getState().hasLoggedToday()).toBe(true);
+  });
+});

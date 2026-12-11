@@ -1,0 +1,18 @@
+<!-- @dsCard group="Content" height=230 subtitle="default" -->
+<style>
+html,body{margin:0;background:var(--background);font-family:var(--font-sans,-apple-system,system-ui,sans-serif);color:var(--text);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+.stage{display:flex;flex-wrap:wrap;gap:24px;padding:20px;align-items:flex-start}
+.state{display:flex;flex-direction:column;gap:8px;width:300px}
+.cap{font-size:12px;line-height:16px;color:var(--textSecondary)}
+button{font-family:inherit;cursor:pointer}
+.sw{position:relative;flex:none;width:51px;height:31px;border-radius:16px;background:var(--switchTrackOff)}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16)}
+.sw.on::after{left:22px}
+.ic{display:flex;flex-direction:column;gap:10px;background:var(--surface);border-radius:var(--radius-card);padding:14px 16px}
+.ic p{margin:0;font-size:13px;line-height:18px;color:var(--textSecondary)}
+.state{width:340px}
+</style>
+<div class="stage">
+<div class="state"><div class="cap">Default</div><div class="ic"><p>Your logs are encrypted on this phone before they are sent.</p><p>We can't read your backup, and we can't open it for you if you forget your password.</p><p>Apple Health data and app settings stay on this phone.</p></div></div>
+</div>
