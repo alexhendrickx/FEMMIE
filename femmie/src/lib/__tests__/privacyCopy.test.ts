@@ -88,7 +88,7 @@ describe('privacy claims stay consistent with the legacy sign-in (claims check r
     for (const s of STATES) {
       const t = privacyCopyText(s);
       expect(t).not.toMatch(/never your password/i);
-      if (s !== 'none') expect(t).toContain('Sign in the old way');
+      if (s !== 'none') expect(t).toContain(SIGN_IN_COPY.legacyLink);
     }
   });
 

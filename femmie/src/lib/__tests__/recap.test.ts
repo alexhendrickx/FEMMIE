@@ -188,6 +188,12 @@ describe('shareBand', () => {
     expect(new Set(out.slice(31, 59))).toEqual(new Set(['spring']));
     expect(new Set(out.slice(59))).toEqual(new Set([null]));
   });
+  it('a mid-year run of missed periods shows as empty, never as "between" (the gap itself is an open owner question)', () => {
+    const d = [...Array<'winter'>(31).fill('winter'), ...Array<'between'>(59).fill('between'), ...Array<'summer'>(275).fill('summer')];
+    const out = shareBand(d, year);
+    expect(out).not.toContain('between');
+    expect(new Set(out.slice(31, 90))).toEqual(new Set([null]));
+  });
   it('lets a real season win a month that is mostly "between"', () => {
     const march = [...Array<'between'>(25).fill('between'), ...Array<'summer'>(6).fill('summer')];
     const out = shareBand([...Array<null>(59).fill(null), ...march, ...Array<null>(365 - 90).fill(null)], year);

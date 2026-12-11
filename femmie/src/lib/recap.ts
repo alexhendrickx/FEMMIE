@@ -116,7 +116,8 @@ export function blurByMonth(days: readonly (SeasonId | null)[], year: number): (
 /**
  * The band the shared card draws (D-049, D-050): "between" days (a late or missing period) count as no
  * season, then the year is blurred to months. A month with no real season shows the empty track, the
- * same as the months before tracking began, so a shared image can't show a run of missed periods.
+ * same as the months before tracking began. This only stops "between" being named or coloured. A run of
+ * empty months after coloured ones still shows as a gap (open question for the owner, D-050).
  */
 export function shareBand(days: readonly (SeasonId | null)[], year: number): (SeasonId | null)[] {
   return blurByMonth(

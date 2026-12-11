@@ -3,6 +3,7 @@
  * every sentence stays true with backup on, paused and off. Pure.
  */
 import type { IconName } from '../types/icons';
+import { SIGN_IN_COPY } from './backupStatus';
 
 export type PrivacyState = 'none' | 'on' | 'paused';
 
@@ -87,7 +88,7 @@ const BACKUP_ROW: Record<PrivacyState, PrivacyRow> = {
  * only the login secret derived on the phone (`backupAccount.ts`). Claims check rows 4 and 12.
  */
 const SERVER_NEVER_SEES =
-  'Never your recovery code or a key it can use. It gets a sign-in code your phone makes from your password, not the password itself, unless you chose "Sign in the old way".';
+  `Never your recovery code or a key it can use. It gets a sign-in code your phone makes from your password, not the password itself, unless you chose "${SIGN_IN_COPY.legacyLink}".`;
 
 const SERVER_SEES: Record<PrivacyState, string[]> = {
   none: ['Nothing. Without backup, this phone sends our server nothing.'],

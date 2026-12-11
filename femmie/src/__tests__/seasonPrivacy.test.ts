@@ -60,6 +60,8 @@ describe('season card privacy', () => {
     const card = read('components/Season/RecapCard.tsx');
     expect(card).toMatch(/bandRects\(bandRuns\(shareBand\(days, year\)\)/);
     expect(card).not.toMatch(/blurByMonth|bandRuns\(days\b/);
+    expect(card.match(/bandRuns\(/g)).toHaveLength(1);
+    expect(card.match(/bandRects\(/g)).toHaveLength(1);
   });
 
   it('keeps the counts on the in-app screen, outside the capture', () => {
