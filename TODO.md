@@ -5,7 +5,7 @@ In order. The road to the first paying customer: `docs/ROAD-TO-REVENUE.md`. Deci
 ## 1. Now: test and merge what is built
 - [ ] Owner: install build 13 from TestFlight. Log something, close the app, reopen, the log is still there. Then the backup test (backup on, delete the app, reinstall, sign in, history is back) and the four checks in `femmie/specs/backup-finish.md` ("Owner test"). Don't test 10 or 11: they had the Hermes `Buffer` bug and saved nothing in Release. Note every screen that looks wrong (D-011)
 - [ ] Owner: merge PR #35 (`feat/backup-finish`) once build 13 passes
-- [ ] Owner: merge in this order (after each merge, the next PR's base must point at `main`; an agent moves it if GitHub does not): #35 backup finish, #39 Buffer fix, #40 local day, #36 gate 1 specs, #37 privacy claims, #38 range prediction, #41 handbook, #42 lock and export, #46 lock and export specs, #43 road to revenue, #44 legal check, #45 billing research, #47 doctor report spec, #48 Apple Health spec, then the redesign: #49 screens and flows doc, #50 tokens and Button, #51 icons, #52 daily log, #53 You, #54 Today, #55 Calendar, #56 tab bar, #57 shell polish, #58 grey ground and tokens, #59 fertile text, #60 muted grey, #61 native bar and sheets
+- [ ] Owner: merge in this order (after each merge, the next PR's base must point at `main`; an agent moves it if GitHub does not): #35 backup finish, #39 Buffer fix, #40 local day, #36 gate 1 specs, #37 privacy claims, #38 range prediction, #41 handbook, #42 lock and export, #46 lock and export specs, #43 road to revenue, #44 legal check, #45 billing research, #47 doctor report spec, #48 Apple Health spec, then the redesign: #49 screens and flows doc, #50 tokens and Button, #51 icons, #52 daily log, #53 You, #54 Today, #55 Calendar, #56 tab bar, #57 shell polish, #58 grey ground and tokens, #59 fertile text, #60 muted grey, #61 native bar and sheets, #62 dark mode, #63 season card spec, #64 season card
 - [ ] Build 14 from `main` after those merges: lock, export and range prediction included. Owner test: lock on, close, reopen, Face ID, Today; export JSON to Files; the range on Today
 
 ## 2. Gate 1: backup safe for strangers
@@ -37,7 +37,9 @@ In order. The road to the first paying customer: `docs/ROAD-TO-REVENUE.md`. Deci
 - [x] `textMuted` is #6B6B80, 4.66:1 on the grey (D-043, `fix/muted-grey-contrast`, 629 tests)
 - [x] Native iOS bar on Today, Calendar and You, native half sheets for Export and Wipe (D-044, D-045, #61, 648 tests). Owner device checks are in the #61 TODO.md
 - [ ] UX: on an iPhone SE the "Start today" button on Today sits below the fold (you scroll to it); consider moving it up
-- [ ] Then PR 10 dark mode (own spec)
+- [x] Dark mode (D-046, #62, 686 tests)
+- [x] Season card (D-047, D-048, #63 spec, #64 build, 840 tests)
+- [ ] Next: yearly recap (season card follow-up), then the doctor report (D-029, spec #47)
 - [ ] Build in this order, one PR each, through the handbook: 1 tokens and contrast, 2 button family, 3 icon set, 4 daily log (stepper stays), 5 Card + SettingsRow + You, 6 Today, 7 Calendar, 8 shell (tabs, Sheet, back link), 9 ground and token adoption, 10 dark mode (own spec)
 - [ ] Fix the code mismatches from `flows.md`: ring label says "Open today's log" but opens the Calendar; a Calendar row ignores the tapped date; "update" wipes the day's earlier answers
 
