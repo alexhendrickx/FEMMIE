@@ -91,7 +91,7 @@ export const darkColors: Record<ColorName, string> = {
 const NAMES = Object.keys(lightColors) as ColorName[];
 const isIOS = Platform.OS === 'ios';
 
-function token(light: string, dark: string): ColorValue {
+export function token(light: string, dark: string): ColorValue {
   return isIOS ? DynamicColorIOS({ light, dark }) : light;
 }
 

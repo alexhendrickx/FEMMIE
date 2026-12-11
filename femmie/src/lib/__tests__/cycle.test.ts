@@ -20,6 +20,9 @@ import {
   predictFromCycleLength,
   cyclePositionFor,
   averageCycleLength,
+  predictionFor,
+  addDays,
+  DEFAULT_CYCLE_LENGTH,
 } from '../cycle';
 import type { DailyLog } from '../../types/logging';
 
@@ -273,3 +276,17 @@ function daysSpan(p: { windowStart?: string; windowEnd?: string }): number {
   const b = Date.parse(`${p.windowEnd}T00:00:00Z`);
   return Math.round((b - a) / 86_400_000);
 }
+
+describe('predictionFor', () => {
+  it('falls back to the stated length with one logged period', () => {
+    const p = predictionFor(['2026-12-01'], '2026-12-10', 30);
+    expect(p.kind).toBe('estimate');
+    expect(p.mostLikely).toBe('2026-12-31');
+  });
+  it('uses DEFAULT_CYCLE_LENGTH when none is stated', () => {
+    expect(predictionFor(['2026-12-01'], '2026-12-10', 0).mostLikely).toBe(addDays('2026-12-01', DEFAULT_CYCLE_LENGTH));
+  });
+  it('returns the empty prediction with no period logged', () => {
+    expect(predictionFor([], '2026-12-10', 28).mostLikely).toBeUndefined();
+  });
+});

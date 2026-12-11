@@ -80,6 +80,7 @@ import { useLogStore } from '../../store/logStore';
 import { useHealthStore } from '../../store/healthStore';
 import { useBackupStore } from '../../store/backupStore';
 import { useAppLockStore } from '../../store/appLockStore';
+import { useSeasonStore } from '../../store/seasonStore';
 
 function seed(): void {
   useLogStore.getState().saveLog({ date: '2026-11-01', cycleDay: 1, entries: [] });
@@ -169,6 +170,14 @@ it('turns the app lock off and clears its stored setting (this phone only)', asy
   await deleteFromPhoneOnly();
   expect(useAppLockStore.getState().enabled).toBe(false);
   expect(mockMem.has('femmie-app-lock')).toBe(false);
+});
+
+it('forgets the last seen season and clears its stored value (the dot state is derived from her cycle)', async () => {
+  useSeasonStore.getState().markSeen('winter');
+  mockMem.set('femmie-season', '{"state":{"seen":"winter"}}');
+  await deleteFromPhoneOnly();
+  expect(useSeasonStore.getState().seen).toBeNull();
+  expect(mockMem.has('femmie-season')).toBe(false);
 });
 
 it('a failing device step after the server delete: still finishes and signs out', async () => {

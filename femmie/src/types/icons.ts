@@ -17,6 +17,8 @@ export const ICON_NAMES = [
   // Privacy and settings
   'key', 'phone', 'block', 'trash', 'warning', 'lock', 'cloud', 'cloudOff', 'cloudCheck',
   'heart', 'gear', 'person', 'calendar', 'share', 'bell',
+  // Season card
+  'leaf', 'text', 'quote',
   // Controls
   'chevron', 'back', 'check', 'close', 'dot',
 ] as const;
