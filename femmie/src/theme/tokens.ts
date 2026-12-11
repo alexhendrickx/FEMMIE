@@ -20,6 +20,8 @@ export const radius = {
   card: 14,
   cta: 16,
   panel: 20,
+  /** Top corners of a sheet. */
+  sheet: 22,
   /** Buttons (redesign). Grouped cards use `card`, also 14. */
   control: 14,
   /** Icon tiles in list rows. */
@@ -57,13 +59,6 @@ export const GROUPED_ROW_INSET = spacing.lg + TILE_SIZE + spacing.md;
 
 /** Smallest comfortable tap target, in points (Apple HIG, Material uses 48dp). */
 export const MIN_TAP_TARGET = 44;
-
-/**
- * Room the scenes keep at the bottom for the system tab bar. The native bar floats over the scene
- * and adds nothing to its safe area (react-native-bottom-tabs), so without this the last rows sit
- * under the bar. Measured on iOS 26 (bar top 83 pt above the screen edge) plus a small gap.
- */
-export const TAB_BAR_CLEARANCE = 88;
 
 export type Spacing = typeof spacing;
 export type Radius = typeof radius;

@@ -7,14 +7,14 @@ html,body{margin:0;background:var(--background);font-family:var(--font-sans,-app
 .cap{font-size:12px;line-height:16px;color:var(--textSecondary)}
 button{font-family:inherit;cursor:pointer}
 .wrap{position:relative;width:340px;height:320px;background:var(--overlay);overflow:hidden;border-radius:var(--radius-md)}
-.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:22px 22px 0 0;padding:12px 20px 44px;box-shadow:0 -4px 16px rgba(0,0,0,.12)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:22px 22px 0 0;padding:12px 20px 32px;box-shadow:0 -4px 16px rgba(0,0,0,.12)}
 .handle{width:36px;height:4px;border-radius:2px;background:var(--sheetHandle);margin:0 auto 20px}
 .t{margin:0 0 8px;font-size:20px;font-weight:700;color:var(--text)}
-.b{margin:0 0 20px;font-size:14px;line-height:20px;color:var(--textSecondary)}
-.acts{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.b{margin:0 0 16px;font-size:15px;line-height:21px;color:var(--textSecondary)}
+.acts{display:flex;flex-direction:column;gap:16px}
 .acts button{border:0;border-radius:14px;font-size:15px}
-.ok{padding:16px 0;background:var(--danger);color:var(--textLight);font-weight:700}
-.no{padding:14px 0;background:var(--border);color:var(--textSecondary);font-weight:600}
+.ok{min-height:50px;background:var(--danger);color:var(--textLight);font-weight:700}
+.no{min-height:50px;border:1.5px solid var(--border)!important;background:var(--surface);color:var(--text);font-weight:600}
 </style>
 <div class="stage">
 <div class="state"><div class="cap">Default</div><div class="wrap"><div class="sheet"><div class="handle"></div><p class="t">Delete everything?</p><p class="b">This removes all your data from this phone. It can't be undone.</p><div class="acts"><button class="ok">Delete everything</button><button class="no">Cancel</button></div></div></div></div>

@@ -104,20 +104,6 @@ export function ReadOnlyField({ label, value }: { label: string; value: string }
   );
 }
 
-export function BackLink({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
-  return (
-    <TouchableOpacity
-      style={styles.backLink}
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-    >
-      <Text style={styles.linkText}>{`‹ ${label}`}</Text>
-    </TouchableOpacity>
-  );
-}
-
 /**
  * The art. 9 consent row: a native switch, what it means, and a link to the policy. The
  * whole row toggles; the link sits below it so a screen reader can reach both.
@@ -214,5 +200,4 @@ const styles = StyleSheet.create({
   consentTitle: { fontSize: 15, fontWeight: '600', color: colors.text },
   consentLink: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   consentHint: { fontSize: 12, color: colors.textMuted, textAlign: 'center' },
-  backLink: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
 });

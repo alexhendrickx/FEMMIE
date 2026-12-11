@@ -5,6 +5,7 @@ import { useLogStore } from '../../store/logStore';
 import { startBackupWatch } from '../../services/backupAccount';
 import { startAutoBackup } from '../../services/backupSync';
 import { deleteExportLeftoversQuietly } from '../../services/exportCleanup';
+import { claimNotification } from '../../lib/notificationTap';
 
 interface AppEffectsProps {
   /** The user tapped the daily reminder notification. */
@@ -43,9 +44,15 @@ export function AppEffects({ onNotificationTap }: AppEffectsProps) {
     }
   }, [reminderEnabled]);
 
-  // Open the flow straight away when the user taps the notification (UX decision #11).
+  // Open the flow straight away when the user taps the notification (UX decision #11). A tap that
+  // launched the app, or arrived while the lock gate had the shell unmounted, is the last response:
+  // read it on mount. Each tap opens the flow once, however often the shell remounts.
   useEffect(() => {
-    const sub = Notifications.addNotificationResponseReceivedListener(onNotificationTap);
+    const last = Notifications.getLastNotificationResponse();
+    if (last && claimNotification(last)) onNotificationTap();
+    const sub = Notifications.addNotificationResponseReceivedListener((response) => {
+      if (claimNotification(response)) onNotificationTap();
+    });
     return () => sub.remove();
   }, [onNotificationTap]);
 

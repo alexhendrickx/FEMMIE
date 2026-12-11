@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../theme/colors';
 import { Button, LinkButton } from '../common/Button';
 import { MonthGrid } from '../common/MonthGrid';
@@ -15,8 +15,10 @@ export function Step3CycleDate({ onNext }: Props) {
   const [month, setMonth] = useState(() => monthOf(today));
   const [selected, setSelected] = useState<string | null>(null);
 
+  // The month grid is tall: on a small phone (iPhone SE) the buttons would fall off the screen,
+  // so the step scrolls, and on a tall phone the buttons still sit at the foot.
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.container}>
       <View style={styles.top}>
         <Text style={styles.title}>When did your last period start?</Text>
         <Text style={styles.body}>
@@ -39,12 +41,13 @@ export function Step3CycleDate({ onNext }: Props) {
 
         <LinkButton label="Skip for now" onPress={() => onNext(null)} />
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 24 },
+  scroll: { flex: 1 },
+  container: { flexGrow: 1, padding: 24 },
   top: { marginTop: 24, marginBottom: 16 },
   title: { fontSize: 26, fontWeight: '800', color: colors.text, marginBottom: 10, lineHeight: 32 },
   body: { fontSize: 14, color: colors.textSecondary, lineHeight: 20 },

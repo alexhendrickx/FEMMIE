@@ -12,6 +12,7 @@ import { SF_SYMBOLS, SVG_PATHS } from '../theme/iconGlyphs';
 import { CATEGORIES } from '../data/categories';
 import { HEALTH_DATA_TYPES } from '../health/dataTypes';
 import { privacyCopy } from '../lib/privacyCopy';
+import * as tokens from '../theme/tokens';
 
 const SRC = path.resolve(__dirname, '..');
 const APP = path.resolve(SRC, '..', 'App.tsx');
@@ -88,7 +89,7 @@ describe('hand-built buttons', () => {
   const BUTTON_STYLE = /^\s+\w*(?:Btn|Button): *\{/gm;
   const ALLOWED: Record<string, number> = {
     'components/Onboarding/Step4CycleLength.tsx': 1, // stepBtn: round minus and plus
-    'components/PrivacyScreen/WipeConfirmSheet.tsx': 2, // confirmBtn, cancelBtn
+    'components/PrivacyScreen/WipeConfirmSheet.tsx': 1, // confirmBtn: the solid red destructive confirm
   };
   it('adds no new button style outside common/', () => {
     expectRatchet(offenders(BUTTON_STYLE), ALLOWED);
@@ -191,6 +192,38 @@ describe('CycleRing', () => {
   });
 });
 
+describe('Sheet', () => {
+  // A Modal outside common/ is a hand-built sheet. DailyFlow is the full-screen log, not a sheet.
+  const ALLOWED: Record<string, number> = { 'components/DailyFlow/DailyFlow.tsx': 1 };
+  it('is the only place that opens a modal sheet', () => {
+    expectRatchet(offenders(/<Modal\b/g), ALLOWED);
+  });
+  it('is used by Export and the delete confirmation, as an iOS page sheet with the 22 pt radius', () => {
+    for (const f of ['You/ExportSheet', 'PrivacyScreen/WipeConfirmSheet']) {
+      const source = FILES.find((x) => rel(x.rel) === `components/${f}.tsx`)!.source;
+      expect(source).toMatch(/<Sheet\b/);
+    }
+    const sheet = FILES.find((f) => rel(f.rel) === 'components/common/Sheet.tsx')!.source;
+    expect(sheet).toMatch(/presentationStyle="pageSheet"/);
+    expect(sheet).toMatch(/radius\.sheet/);
+    expect(tokens.radius.sheet).toBe(22);
+  });
+});
+
+describe('BackLink', () => {
+  // A hand-built back control: the chevron text outside common/, or a back style key.
+  it('is the only place that draws "‹ Back"', () => {
+    expectRatchet(offenders(/‹/g), {});
+    expectRatchet(offenders(/^\s+(?:back|backLink|backText|headerAction)\w*: *\{/gm), {});
+  });
+  it('is used by the You pushed views, the onboarding restore and the Backup steps', () => {
+    for (const f of ['You/YouScreen', 'Onboarding/OnboardingScreen', 'Backup/CantUnlockStep', 'Backup/EnableBackupStep', 'Backup/RecoveryCodeEntryStep']) {
+      const source = FILES.find((x) => rel(x.rel) === `components/${f}.tsx`)!.source;
+      expect(source).toMatch(/<BackLink\b/);
+    }
+  });
+});
+
 describe('Stepper', () => {
   // A hand-built segmented progress bar: a style key such as `progressTrack` or `progressSeg`.
   const HAND_ROLLED = /^\s+progress(?:Seg|Track|Bar)\w*: *\{/gm;
@@ -283,13 +316,12 @@ describe('TabBar', () => {
   it('is not hand-built anywhere in the app', () => {
     expectRatchet(offenders(HAND_BUILT), {});
   });
-  it('is the native TabView, with Today, Calendar and You, inside the lock gate', () => {
+  it('is the native TabView, with Today, Calendar and You (the lock gate wraps it: __tests__/lockGate.test.tsx)', () => {
     const shell = FILES.find((f) => rel(f.rel) === 'components/Shell/AppShell.tsx')!.source;
     expect(shell).toMatch(/from 'react-native-bottom-tabs'/);
     expect(shell).toMatch(/<TabView\b/);
     for (const title of ['Today', 'Calendar', 'You']) expect(shell).toContain(`title: '${title}'`);
     const app = FILES.find((f) => rel(f.rel) === '../App.tsx')!.source;
-    expect(app.indexOf('<AppLockGate>')).toBeLessThan(app.indexOf('<AppGate />'));
     expect(app).toMatch(/<AppShell \/>/);
   });
   it('keeps the library pinned to one exact version and its config plugin', () => {

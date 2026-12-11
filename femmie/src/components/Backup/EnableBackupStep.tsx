@@ -11,7 +11,8 @@ import {
 } from '../../lib/backupFlow';
 import { canSubmitWithConsent } from '../../lib/backupConsent';
 import { ENABLE_COPY, FINISH_COPY } from '../../lib/backupStatus';
-import { BackLink, ConsentHint, ConsentRow, ErrorLine, Field, InfoCard, Lead, Notice, ReadOnlyField, Screen, Title } from './ui';
+import { ConsentHint, ConsentRow, ErrorLine, Field, InfoCard, Lead, Notice, ReadOnlyField, Screen, Title } from './ui';
+import { BackLink } from '../common/BackLink';
 import { Button, LinkButton } from '../common/Button';
 import { nextStep } from './nextStep';
 import { useBackupAction } from './useBackupAction';
@@ -71,7 +72,7 @@ export function EnableBackupStep({ mode, submitLabel, onNext, onHaveBackup, onBa
 
   return (
     <Screen>
-      {onBack && <BackLink label="Back" onPress={onBack} disabled={busy} />}
+      {onBack && <BackLink onPress={onBack} disabled={busy} />}
       <Title>{finish ? FINISH_COPY.title : ENABLE_COPY.title}</Title>
       {!finish && <Lead>{ENABLE_COPY.intro}</Lead>}
       {!finish && <InfoCard lines={ENABLE_COPY.points} />}

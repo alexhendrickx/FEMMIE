@@ -1,6 +1,6 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useContext, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import TabView from 'react-native-bottom-tabs';
+import TabView, { BottomTabBarHeightContext } from 'react-native-bottom-tabs';
 import { AppEffects } from './AppEffects';
 import { TodayScreen } from './TodayScreen';
 import { CalendarScreen } from '../Calendar';
@@ -14,8 +14,9 @@ import {
   cyclePhase,
 } from '../../lib/cycle';
 import { useLogStore } from '../../store/logStore';
+import { useTabStore } from '../../store/tabStore';
 import { colors } from '../../theme/colors';
-import { TAB_BAR_CLEARANCE } from '../../theme/tokens';
+import { tabBarClearance } from '../../lib/tabBar';
 
 const ROUTES = [
   { key: 'today', title: 'Today', focusedIcon: { sfSymbol: 'circle.circle' as const } },
@@ -30,7 +31,9 @@ const CALENDAR_INDEX = 1;
  * effects live in `AppEffects`, mounted here once. The lock gate wraps this whole component.
  */
 export function AppShell() {
-  const [index, setIndex] = useState(0);
+  // In a store, not state: the lock gate remounts this shell and the tab must survive that.
+  const index = useTabStore((s) => s.index);
+  const setIndex = useTabStore((s) => s.setIndex);
   const [flowOpen, setFlowOpen] = useState(false);
   const logs = useLogStore((s) => s.logs);
 
@@ -50,7 +53,7 @@ export function AppShell() {
         onIndexChange={setIndex}
         tabBarActiveTintColor={colors.actionFill}
         renderScene={({ route }) => (
-          <View style={styles.scene}>
+          <Scene>
             {route.key === 'today' ? (
               <TodayScreen onLog={openFlow} onOpenCalendar={() => setIndex(CALENDAR_INDEX)} />
             ) : route.key === 'calendar' ? (
@@ -58,7 +61,7 @@ export function AppShell() {
             ) : (
               <YouScreen />
             )}
-          </View>
+          </Scene>
         )}
       />
       <DailyFlow
@@ -74,6 +77,16 @@ export function AppShell() {
   );
 }
 
+/**
+ * One tab scene. The bar floats over it, so it keeps the bar's measured height as bottom padding
+ * (`lib/tabBar` holds the fallback for before the first measure). Rendered inside TabView, which
+ * provides the height.
+ */
+function Scene({ children }: { children: React.ReactNode }) {
+  const measured = useContext(BottomTabBarHeightContext);
+  return <View style={[styles.scene, { paddingBottom: tabBarClearance(measured) }]}>{children}</View>;
+}
+
 const styles = StyleSheet.create({
-  scene: { flex: 1, paddingBottom: TAB_BAR_CLEARANCE, backgroundColor: colors.background },
+  scene: { flex: 1, backgroundColor: colors.background },
 });

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { colors } from '../../theme/colors';
+import { spacing } from '../../theme/tokens';
+import { BackLink } from '../common/BackLink';
 import { Stepper } from '../common/Stepper';
 import { BackupFlow } from '../Backup';
 import { ONBOARDING_STEPS, afterRestore, type OnboardingStep } from '../../lib/onboarding';
@@ -42,16 +44,7 @@ export function OnboardingScreen({ onComplete, onRestored }: Props) {
   if (restoring) {
     return (
       <View style={styles.container}>
-        <TouchableOpacity
-          style={styles.back}
-          onPress={leaveRestore}
-          disabled={restoreBusy}
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-          accessibilityState={{ disabled: restoreBusy }}
-        >
-          <Text style={[styles.backText, restoreBusy && styles.backDisabled]}>‹ Back</Text>
-        </TouchableOpacity>
+        <BackLink onPress={leaveRestore} disabled={restoreBusy} style={styles.restoreLink} />
         <BackupFlow
           initial={{ kind: 'signIn' }}
           onExit={leaveRestore}
@@ -91,16 +84,5 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  back: {
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    alignSelf: 'flex-start',
-  },
-  backText: {
-    fontSize: 16,
-    color: colors.textSecondary,
-  },
-  backDisabled: {
-    opacity: 0.4,
-  },
+  restoreLink: { marginHorizontal: spacing.xl },
 });

@@ -4,7 +4,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { HealthIntegrationScreen } from '../HealthIntegration/HealthIntegrationScreen';
@@ -14,6 +13,7 @@ import { SettingsScreen } from './SettingsScreen';
 import type { BackupStep } from '../../lib/backupFlow';
 import { colors } from '../../theme/colors';
 import { fontSize, spacing } from '../../theme/tokens';
+import { BackLink } from '../common/BackLink';
 import { Card } from '../common/Card';
 import { SettingsRow, type TileColor } from '../common/SettingsRow';
 import type { IconName } from '../../types/icons';
@@ -79,15 +79,7 @@ export function YouScreen() {
         </View>
       ) : (
         <View style={styles.header}>
-          <TouchableOpacity
-            onPress={handleBack}
-            disabled={flowBusy}
-            accessibilityRole="button"
-            accessibilityLabel="Back"
-            accessibilityState={{ disabled: flowBusy }}
-          >
-            <Text style={styles.headerAction}>‹ Back</Text>
-          </TouchableOpacity>
+          <BackLink onPress={handleBack} disabled={flowBusy} />
           <Text style={styles.headerTitle} accessibilityRole="header">{TITLES[view]}</Text>
           <View style={styles.headerSpacer} />
         </View>
@@ -134,7 +126,6 @@ const styles = StyleSheet.create({
   headerSpacer: { width: 44 },
   largeHeader: { paddingHorizontal: spacing.xl, paddingTop: spacing.sm },
   largeTitle: { fontSize: fontSize.largeTitle, fontWeight: '800', color: colors.text },
-  headerAction: { fontSize: 16, fontWeight: '600', color: colors.periodConfirmed },
   headerTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
   list: { flex: 1 },
   listContent: { padding: 20 },

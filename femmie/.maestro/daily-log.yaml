@@ -11,6 +11,10 @@ appId: com.femmie.app
     visible: "Continue"
     timeout: 60000
 - tapOn: "Continue"
+# Small phones (iPhone SE) scroll to the buttons.
+- scrollUntilVisible:
+    element: "Skip for now"
+    direction: DOWN
 - tapOn: "Skip for now"
 - assertVisible: "How long is your cycle?"
 - tapOn: "Done"
@@ -19,6 +23,9 @@ appId: com.femmie.app
     timeout: 30000
 
 # Back on the first step closes the flow.
+- scrollUntilVisible:
+    element: "Start today"
+    direction: DOWN
 - tapOn: "Start today"
 - assertVisible: "Step 1 of 5"
 - assertVisible: "How's today?"
@@ -27,6 +34,9 @@ appId: com.femmie.app
 - assertVisible: "Start today"
 
 # Back keeps the answer, Close discards everything.
+- scrollUntilVisible:
+    element: "Start today"
+    direction: DOWN
 - tapOn: "Start today"
 - tapOn: "Good"
 - assertVisible: "How's your energy?"
@@ -37,6 +47,9 @@ appId: com.femmie.app
 - assertVisible: "Start today"
 
 # The full run.
+- scrollUntilVisible:
+    element: "Start today"
+    direction: DOWN
 - tapOn: "Start today"
 - assertVisible: "How's today?"
 - tapOn: "Good"
