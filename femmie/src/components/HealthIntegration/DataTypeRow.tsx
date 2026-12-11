@@ -1,6 +1,6 @@
 import React, { memo } from 'react';
 import { View, Text, Switch, StyleSheet } from 'react-native';
-import { colors } from '../../theme/colors';
+import { colors, withAlpha } from '../../theme/colors';
 import { spacing, fontSize, radius } from '../../theme/tokens';
 import type { HealthDataType } from '../../types/health';
 import { Icon } from '../common/Icon';
@@ -53,7 +53,7 @@ export const DataTypeRow = memo(function DataTypeRow({
       <Switch
         value={!paused}
         onValueChange={(enabled) => onToggle(dataType.id, enabled)}
-        trackColor={{ false: colors.border, true: colors.periodConfirmed + '60' }}
+        trackColor={{ false: colors.border, true: withAlpha('periodConfirmed', 0.38) }}
         thumbColor={!paused ? colors.periodConfirmed : colors.textDisabled}
         accessibilityRole="switch"
         accessibilityLabel={`${paused ? 'Enable' : 'Disable'} ${dataType.label} sync`}
@@ -96,10 +96,10 @@ const styles = StyleSheet.create({
     paddingVertical: 1,
   },
   dirRead: {
-    backgroundColor: colors.fertile + '20',
+    backgroundColor: withAlpha('fertile', 0.125),
   },
   dirWrite: {
-    backgroundColor: colors.periodConfirmed + '18',
+    backgroundColor: withAlpha('periodConfirmed', 0.09),
   },
   dirText: {
     fontSize: fontSize.caption,

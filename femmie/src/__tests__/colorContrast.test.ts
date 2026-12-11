@@ -1,8 +1,8 @@
 /**
- * WCAG contrast for the call-to-action fill (D-038). Pure maths on the theme colours.
- * Normal text needs 4.5:1.
+ * WCAG contrast on both palettes (D-038, D-046). Pure maths on the plain hex palettes.
+ * Normal text needs 4.5:1, large text and graphics 3:1.
  */
-import { colors } from '../theme/colors';
+import { lightColors, darkColors, ColorName } from '../theme/colors';
 
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -17,68 +17,85 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-describe('daily log contrast', () => {
-  it('keeps the eyebrow (link) and the picked chip text readable at 4.5:1', () => {
-    expect(contrast(colors.link, colors.background)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(colors.link, colors.noticeBackground)).toBeGreaterThanOrEqual(4.5);
+const mix = (fg: string, alpha: number, bg: string) =>
+  '#' + [1, 3, 5].map((i) => Math.round(parseInt(fg.slice(i, i + 2), 16) * alpha + parseInt(bg.slice(i, i + 2), 16) * (1 - alpha)).toString(16).padStart(2, '0')).join('');
+
+describe('palettes', () => {
+  it('give every token a light and a dark value (same key sets)', () => {
+    expect(Object.keys(darkColors).sort()).toEqual(Object.keys(lightColors).sort());
+    for (const [name, v] of [...Object.entries(lightColors), ...Object.entries(darkColors)]) {
+      expect({ name, ok: typeof v === 'string' && v.length > 0 }).toEqual({ name, ok: true });
+    }
   });
-  it('keeps secondary copy and the question readable on the ground', () => {
-    expect(contrast(colors.textSecondary, colors.background)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(colors.text, colors.surface)).toBeGreaterThanOrEqual(4.5);
+  it('uses #000000 ground and #1C1C1E surface in dark (iOS grouped lists)', () => {
+    expect(darkColors.background).toBe('#000000');
+    expect(darkColors.surface).toBe('#1C1C1E');
   });
 });
 
-describe('call-to-action contrast', () => {
-  it('white text on the action fill passes 4.5:1', () => {
-    expect(contrast(colors.textLight, colors.actionFill)).toBeGreaterThanOrEqual(4.5);
-  });
-  it('keeps the action fill equal to the link colour', () => {
-    expect(colors.actionFill).toBe(colors.link);
-  });
-  it('documents why the period pink is not a button fill', () => {
-    expect(contrast(colors.textLight, colors.periodConfirmed)).toBeLessThan(4.5);
-  });
-});
+describe.each([
+  ['light', lightColors],
+  ['dark', darkColors],
+] as const)('%s palette contrast', (scheme, c: Record<ColorName, string>) => {
+  const text = ['text', 'textSecondary', 'link', 'danger', 'success', 'fertileText', 'textMuted'] as const;
 
-describe('icon tile contrast', () => {
-  const tiles = ['tileRed', 'tileBlue', 'tileGrey', 'tileIndigo', 'tileGreen', 'tileOrange'] as const;
-  it.each(tiles)('white glyph on %s passes 3:1 (graphics)', (name) => {
-    expect(contrast(colors.textLight, colors[name])).toBeGreaterThanOrEqual(3);
-  });
-});
-
-describe('ground contrast (redesign PR 9, ground #F2F2F7)', () => {
-  it('keeps fertileText readable on the fertile tints', () => {
-    const tint = (alpha: number, bg: string) =>
-      '#' + [1, 3, 5].map((i) => Math.round(parseInt(colors.fertile.slice(i, i + 2), 16) * alpha + parseInt(bg.slice(i, i + 2), 16) * (1 - alpha)).toString(16).padStart(2, '0')).join('');
-    expect(contrast(colors.fertileText, tint(0x20 / 255, colors.surface))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(colors.fertileText, tint(0x15 / 255, colors.background))).toBeGreaterThanOrEqual(4.5);
-  });
-  const text = ['text', 'textSecondary', 'link', 'danger', 'success', 'fertileText'] as const;
   it.each(text)('%s text on the ground passes 4.5:1', (name) => {
-    expect(contrast(colors[name], colors.background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(c[name], c.background)).toBeGreaterThanOrEqual(4.5);
   });
-  it.each(text)('%s text on a white surface passes 4.5:1', (name) => {
-    expect(contrast(colors[name], colors.surface)).toBeGreaterThanOrEqual(4.5);
+  it.each(text)('%s text on the surface passes 4.5:1', (name) => {
+    expect(contrast(c[name], c.surface)).toBeGreaterThanOrEqual(4.5);
   });
   it('keeps the link and the error readable on the notice fill', () => {
-    expect(contrast(colors.link, colors.noticeBackground)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(colors.danger, colors.noticeBackground)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(c.link, c.noticeBackground)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(c.danger, c.noticeBackground)).toBeGreaterThanOrEqual(4.5);
+  });
+  it('keeps fertileText readable on the fertile tints', () => {
+    expect(contrast(c.fertileText, mix(c.fertile, 0x20 / 255, c.surface))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(c.fertileText, mix(c.fertile, 0x15 / 255, c.background))).toBeGreaterThanOrEqual(4.5);
+    if (scheme === 'dark') expect(contrast(c.fertileText, c.fertileAccent)).toBeGreaterThanOrEqual(4.5); // dark accent is a fill under text; in light it is a calendar tint only
+  });
+  it('keeps the status colours readable on the surface', () => {
+    expect(contrast(c.warning, c.surface)).toBeGreaterThanOrEqual(4.5);
+  });
+  it('keeps white text on the action fill at 4.5:1', () => {
+    expect(contrast(c.textLight, c.actionFill)).toBeGreaterThanOrEqual(4.5);
+  });
+  it('keeps the action fill visible as a shape (3:1 on the ground in light, 3:1 on the surface in dark)', () => {
+    expect(contrast(c.actionFill, scheme === 'dark' ? c.surface : c.background)).toBeGreaterThanOrEqual(3);
+  });
+  it('documents why the period pink is not a button fill', () => {
+    expect(contrast(c.textLight, c.periodConfirmed)).toBeLessThan(4.5);
   });
   it('keeps the lock wordmark (large bold text, brand pink) at 3:1 on the ground', () => {
-    expect(contrast(colors.periodConfirmed, colors.background)).toBeGreaterThanOrEqual(3);
+    expect(contrast(c.periodConfirmed, c.background)).toBeGreaterThanOrEqual(3);
   });
-  it('keeps muted text (section labels, captions) at 4.5:1 on the ground and white', () => {
-    expect(contrast(colors.textMuted, colors.background)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(colors.textMuted, colors.surface)).toBeGreaterThanOrEqual(4.5);
+  it('keeps muted text lighter than secondary text in contrast, so the hierarchy stays', () => {
+    expect(contrast(c.textMuted, c.surface)).toBeLessThan(contrast(c.textSecondary, c.surface));
   });
-  it('keeps muted text lighter than secondary text, so the hierarchy stays', () => {
-    expect(contrast(colors.textMuted, colors.surface)).toBeLessThan(contrast(colors.textSecondary, colors.surface));
+  it('keeps disabled below muted, so a disabled day reads as disabled', () => {
+    expect(contrast(c.textDisabled, c.surface)).toBeLessThan(contrast(c.textMuted, c.surface));
   });
-  it('keeps disabled lighter than muted, so a disabled day reads as disabled', () => {
-    expect(contrast(colors.textDisabled, colors.surface)).toBeLessThan(contrast(colors.textMuted, colors.surface));
+  it('keeps the checkbox outline (graphics) at 3:1 on the surface', () => {
+    expect(contrast(c.textSecondary, c.surface)).toBeGreaterThanOrEqual(3);
   });
-  it('keeps the checkbox outline (graphics) at 3:1 on white', () => {
-    expect(contrast(colors.textSecondary, colors.surface)).toBeGreaterThanOrEqual(3);
+  it.each(['tileRed', 'tileBlue', 'tileGrey', 'tileIndigo', 'tileGreen', 'tileOrange'] as const)(
+    'white glyph on %s passes 3:1 (graphics) and the tile stands off the surface at 3:1',
+    (name) => {
+      expect(contrast(c.textLight, c[name])).toBeGreaterThanOrEqual(3);
+      expect(contrast(c[name], c.surface)).toBeGreaterThanOrEqual(3);
+    },
+  );
+  it('keeps the notice fill distinct from the ground', () => {
+    expect(c.noticeBackground).not.toBe(c.background);
+  });
+});
+
+describe('dark-only decisions (D-046)', () => {
+  it('keeps the button fill brand pink in dark and lightens only the link', () => {
+    expect(darkColors.actionFill).toBe(lightColors.actionFill);
+    expect(darkColors.link).toBe('#EE7C93');
+  });
+  it('keeps actionFill equal to link in light', () => {
+    expect(lightColors.actionFill).toBe(lightColors.link);
   });
 });

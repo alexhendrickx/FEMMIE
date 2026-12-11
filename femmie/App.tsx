@@ -66,7 +66,7 @@ function AppGate() {
 export default function App() {
   return (
     <GestureHandlerRootView style={styles.root}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <AuthProvider>
         <AppLockGate>
           <AppGate />

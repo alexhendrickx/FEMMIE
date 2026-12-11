@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ColorValue, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { colors } from '../../theme/colors';
 import { fontSize, spacing, radius } from '../../theme/tokens';
@@ -14,14 +14,14 @@ const MARKER_RADIUS = 11;
 /** The big number follows Dynamic Type up to this multiple, so it stays inside the ring. */
 const NUMBER_MAX_SCALE = 1.2;
 
-const PHASE_COLOR: Record<CyclePhase, string> = {
+const PHASE_COLOR: Record<CyclePhase, ColorValue> = {
   period: colors.periodConfirmed,
   follicular: colors.today,
   fertile: colors.fertile,
   luteal: colors.textSecondary,
 };
 
-const ARC_COLOR: Record<RingArcKind, string> = {
+const ARC_COLOR: Record<RingArcKind, ColorValue> = {
   period: colors.periodConfirmed,
   fertile: colors.fertile,
   expected: colors.periodPredicted,

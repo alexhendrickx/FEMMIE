@@ -31,6 +31,7 @@ export const COLOR_USAGE = {
   switchTrackOff: 'Switch track, off.',
   sheetHandle: 'Bottom sheet grab handle.',
   overlay: 'Dim layer behind a sheet or modal.',
+  warning: 'Status colour for a refused permission (audit log).',
   shadow: 'Shadow colour for cards and sheets.',
 }
 export const SPACING_USAGE = {

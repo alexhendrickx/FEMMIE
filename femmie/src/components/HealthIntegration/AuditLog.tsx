@@ -1,6 +1,6 @@
 import React, { memo } from 'react';
 import { View, Text, FlatList, StyleSheet } from 'react-native';
-import { colors } from '../../theme/colors';
+import { colors, withAlpha, ColorName } from '../../theme/colors';
 import { spacing, fontSize, radius } from '../../theme/tokens';
 import { DATA_TYPE_MAP } from '../../health/dataTypes';
 import type { SyncEvent } from '../../types/health';
@@ -10,11 +10,11 @@ interface AuditLogProps {
   events: SyncEvent[];
 }
 
-const STATUS_COLOR: Record<string, string> = {
-  success:          '#4CAF80',
-  skipped:          colors.textMuted,
-  error:            '#E57373',
-  permission_denied: '#FF9800',
+const STATUS_COLOR: Record<string, ColorName> = {
+  success:          'success',
+  skipped:          'textMuted',
+  error:            'danger',
+  permission_denied: 'warning',
 };
 
 const STATUS_LABEL: Record<string, string> = {
@@ -54,7 +54,7 @@ export const AuditLog = memo(function AuditLog({ events }: AuditLogProps) {
 
 function AuditRow({ event }: { event: SyncEvent }) {
   const dataType = DATA_TYPE_MAP.get(event.dataTypeId);
-  const color = STATUS_COLOR[event.status] ?? colors.textMuted;
+  const name = STATUS_COLOR[event.status] ?? 'textMuted';
 
   return (
     <View style={styles.row}>
@@ -69,14 +69,14 @@ function AuditRow({ event }: { event: SyncEvent }) {
             </Text>
           </Text>
           {event.errorMessage ? (
-            <Text style={[styles.meta, { color }]}>{event.errorMessage}</Text>
+            <Text style={[styles.meta, { color: colors[name] }]}>{event.errorMessage}</Text>
           ) : (
             <Text style={styles.meta}>{formatTimestamp(event.timestamp)}</Text>
           )}
         </View>
       </View>
-      <View style={[styles.statusBadge, { backgroundColor: color + '20' }]}>
-        <Text style={[styles.statusText, { color }]}>{STATUS_LABEL[event.status]}</Text>
+      <View style={[styles.statusBadge, { backgroundColor: withAlpha(name, 0.125) }]}>
+        <Text style={[styles.statusText, { color: colors[name] }]}>{STATUS_LABEL[event.status]}</Text>
       </View>
     </View>
   );

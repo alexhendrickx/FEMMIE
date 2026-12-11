@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, View } from 'react-native';
+import { ColorValue, Platform, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { SymbolView } from 'expo-symbols';
 import { colors } from '../../theme/colors';
@@ -11,7 +11,7 @@ interface IconProps {
   /** Width and height in points. */
   size?: number;
   /** Any colour from `colors`. */
-  color?: string;
+  color?: ColorValue;
 }
 
 /**

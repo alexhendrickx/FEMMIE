@@ -12,7 +12,7 @@ import { AuditLog } from './AuditLog';
 import { READ_TYPES, WRITE_TYPES } from '../../health/dataTypes';
 import { requestPermissions, syncReadType, platformLabel } from '../../health/healthBridge';
 import { useHealthStore } from '../../store/healthStore';
-import { colors } from '../../theme/colors';
+import { colors, withAlpha } from '../../theme/colors';
 import { spacing, fontSize, radius } from '../../theme/tokens';
 import { Button } from '../common/Button';
 import { Card } from '../common/Card';
@@ -234,12 +234,12 @@ const styles = StyleSheet.create({
   },
   // Banner
   banner: {
-    backgroundColor: colors.fertile + '15',
+    backgroundColor: withAlpha('fertile', 0.08),
     borderRadius: radius.card,
     padding: spacing.lg,
     marginBottom: spacing.xl,
     borderWidth: 1,
-    borderColor: colors.fertile + '30',
+    borderColor: withAlpha('fertile', 0.19),
   },
   bannerUnavailable: {
     backgroundColor: colors.border,
