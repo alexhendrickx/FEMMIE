@@ -79,3 +79,13 @@ export function localDaysBetween(earlier: Date | number, later: Date | number, t
   const [by, bm, bd] = b.split('-').map(Number);
   return Math.round((Date.UTC(by, bm - 1, bd) - Date.UTC(ay, am - 1, ad)) / 86400000);
 }
+
+/**
+ * Today's date as YYYY-MM-DD in the device's own time zone. Logs are keyed by the
+ * day the user lives in, so never derive "today" from `toISOString()` (UTC).
+ */
+export function localTodayISO(now: Date = new Date()): string {
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${now.getFullYear()}-${m}-${d}`;
+}
