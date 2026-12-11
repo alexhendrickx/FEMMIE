@@ -215,7 +215,7 @@ Scrolling page of sections, each a `SectionLabel` (regular) over a grouped `Card
 | Privacy | "App lock", hint "Ask for Face ID when you open Femmie" (method varies), switch, lock icon on `tileBlue` | `SettingsRow` |
 | Notifications | "Daily reminder", "A gentle nudge at 21:30 each evening", switch, moon icon on `tileIndigo` | `SettingsRow` |
 | Home | "Mute phase content", "Hides the Today's outlook card and its cycle-phase notes", switch, no-entry icon on `tileOrange` | `SettingsRow` |
-| Your data | "Export my data", "Save a copy of your logs", chart icon on `tileGreen`, chevron | `SettingsRow` |
+| Your data | "Export my data", "Save a copy of your logs", chart icon on `tileGreen`, chevron; then "Doctor report", "A PDF for your appointment", chart icon on `tileBlue`, chevron | `SettingsRow` (two rows in one grouped `Card`) |
 
 - **App lock:** both on and off first run the OS prompt (Face ID, Touch ID or passcode); cancel leaves the switch where it was. The switch is disabled until the lock info loads, and when the device has no passcode and the lock is off (the hint then says why).
 - **Daily reminder:** on asks for notification permission and schedules a daily 21:30 notification "How was your day?" / "Take a moment to log how you felt today."; off cancels it. A denied permission leaves the switch on without a schedule.
@@ -225,6 +225,12 @@ Scrolling page of sections, each a `SectionLabel` (regular) over a grouped `Card
 A `Sheet` (native form sheet sized to its content, grabber, title "Export your data") over Settings; swipe down or Cancel closes it. Swipe down does nothing while a file is being made. Body: `Notice` "The file is not encrypted. Anyone who gets it can read your cycle data. Share it only with people and places you trust."; "It is created on this phone and never sent to Femmie."; "Included: your daily logs and your cycle length. Not included: your backup, your account and your keys."; `Button` "Export as JSON", `Button` secondary "Export as CSV", `LinkButton` "Cancel".
 - **States:** empty ("Nothing to export yet.", both buttons disabled); busy (buttons disabled, CSV shows a spinner, Cancel disabled); error `ErrorLine` "Couldn't create the file. Try again."
 - **Result:** the OS share sheet with `femmie-export-YYYY-MM-DD`; the file is deleted afterwards and on cold start.
+
+### 6.2b Doctor report (`components/You/DoctorReportSheet.tsx`)
+A `Sheet` over Settings, title "Doctor report", built like Export from existing blocks (no new block, so no handbook card). Body: "A PDF of your periods, cycle lengths, and what you logged. It is created on this phone and never sent to Femmie."; a wrapping row of four `OptionCard` chips (Last 3 months, Last 6 months selected by default, Last 12 months, All time); a preview line ("9 periods, 8 cycles", "1 period, no full cycle yet", "No periods in this range.", or "Nothing to report yet." on an empty store); `Notice` with the unencrypted-file warning; the "Included / Not included" line; `ErrorLine`; `Button` "Create PDF" (primary, "Creating..." while busy, disabled with no logs) and `LinkButton` "Cancel". The range is not remembered.
+- **Result:** the OS share sheet with `femmie-report-YYYY-MM-DD.pdf` (A4, light colours always); the file is deleted afterwards and by the next cleanup. With app lock on, the OS prompt comes first.
+- **PDF content:** header (title, range, date made), summary line (2 or more cycles), periods table (start, length, cycle length, long-cycle footnote, "estimated" mark), expected next period (D-031 range and basis), flow per period, symptom summary per logged category. Built in `lib/doctorReport` and `lib/doctorReportHtml`; printed by `services/doctorReport` with `expo-print`.
+- **Blocks:** `Sheet`, `OptionCard` (chip), `Notice`, `ErrorLine`, `Button`, `LinkButton`.
 
 ### 6.3 Privacy (`components/PrivacyScreen/PrivacyScreen.tsx`)
 Scrolling page: title "Your privacy" and an intro; sections "What Femmie stores" (info rows with an `Icon`), "Where it lives" (info rows and a pill with a lock `Icon` and "Encryption active", or a warning `Icon` and "Encryption key not loaded"), "What our server sees" (lines depend on backup state), "Legal access to your data", "Delete your data". All text comes from `lib/privacyCopy.ts`, per backup state (`none`, `on`, `paused`).
@@ -253,6 +259,9 @@ Then sections "Reading from <platform>" and "Writing to <platform>", each a list
 | 5 | Mute outlook | Settings | tap "Mute phase content" | Today's outlook card disappears on Today |
 | 6 | Export | Settings | tap "Export my data" | "Export your data" with the unencrypted warning |
 | 7 | Export JSON | Export | tap "Export as JSON" | OS share sheet "femmie-export-..." |
+| 7b | Doctor report | Settings | tap "Doctor report" | Sheet "Doctor report", "Last 6 months" selected, warning, "Create PDF" |
+| 7c | Range | Doctor report | tap "Last 12 months" | chip selected, preview "9 periods, 8 cycles" (demo data) |
+| 7d | Create | Doctor report | tap "Create PDF" | OS share sheet "femmie-report-..." |
 | 8 | Privacy | You list | tap `Privacy` | "Your privacy" |
 | 9 | Delete | Privacy | tap `Delete all my data`, then "Delete everything" | wipe runs, app returns to onboarding |
 | 10 | Health | You list | tap `Health` | "Health & Fitness" |
@@ -353,18 +362,18 @@ Backup calls hit the real Supabase project. Run these against the test backend (
 
 | Block (card) | Used by |
 |---|---|
-| `Button` (primary) | Onboarding 1 to 3, Today, DailyFlow (symptoms, done), Export, LockScreen |
+| `Button` (primary) | Onboarding 1 to 3, Today, DailyFlow (symptoms, done), Export, Doctor report, LockScreen |
 | `Stepper` | Onboarding (variant onboarding), DailyFlow header (variant log) |
 | `OptionCard` | DailyFlow (cards and chips) |
 | `Icon` | Onboarding 1, MonthGrid nav, You list, Privacy, Health, Backup S1, DailyFlow (every answer icon) |
 | `SectionLabel` | Settings, Privacy, Health |
-| `SettingsRow` | Settings (App lock, Daily reminder, Mute phase content, Export my data), the You list |
+| `SettingsRow` | Settings (App lock, Daily reminder, Mute phase content, Export my data, Doctor report), the You list |
 | `LockScreen` | AppLockGate (lock and shield) |
 | `Button` (secondary, danger, busy), `LinkButton` | Backup S2 to S8, Export (CSV, Cancel), Onboarding 1 and 2 (Restore from backup, Skip for now), Health (Sync now, Grant access), Privacy (Delete all my data) |
 | `Field`, `ReadOnlyField`, `ConsentRow`, `Notice`, `ErrorLine`, `InfoCard` | Backup S2 to S8, Export |
 | `BackLink` | onboarding restore and the Backup steps inside onboarding (You uses the system back) |
 | `NativeStack` | Today, Calendar, You and its pushed views, Backup steps in You, `Sheet` host |
-| `Sheet` | Export, `WipeConfirmSheet` |
+| `Sheet` | Export, Doctor report, `WipeConfirmSheet` |
 | `Card` | Privacy (plain), Health (rows), Settings and the You list (grouped), the Calendar day rows (grouped) |
 | `MonthGrid` | Onboarding 2 (pick), Calendar (display) |
 | `WipeConfirmSheet` | Privacy |
