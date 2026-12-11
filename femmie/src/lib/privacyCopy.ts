@@ -53,7 +53,7 @@ const STORES: PrivacyRow[] = [
   {
     icon: 'key',
     label: 'Backup key',
-    desc: "Only if you turn on backup. A second key that locks your backup. It leaves this phone only after it is locked with your password and with your recovery code, so we can't use it.",
+    desc: "Only if you turn on backup. A second key that locks your backup. It leaves this phone only after it is locked with your password, and with your recovery code if you create one, so we can't use it.",
   },
 ];
 

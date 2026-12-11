@@ -10,6 +10,14 @@ import * as privacyModule from '../privacyCopy';
 const STATES: PrivacyState[] = ['none', 'on', 'paused'];
 
 describe('privacyCopy', () => {
+  it('the backup key row treats the recovery code as optional (D-006, claims check #18)', () => {
+    for (const s of STATES) {
+      const t = privacyCopyText(s);
+      expect(t).not.toContain('locked with your password and with your recovery code');
+      if (t.includes('Backup key')) expect(t).toContain('recovery code if you create one');
+    }
+  });
+
   it('on and paused never say nothing is uploaded or that data is only on this phone', () => {
     for (const s of ['on', 'paused'] as const) {
       const t = privacyCopyText(s);

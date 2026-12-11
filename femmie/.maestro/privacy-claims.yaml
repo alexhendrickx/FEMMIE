@@ -1,0 +1,27 @@
+appId: com.femmie.app
+---
+# Claims check #18 (D-006): the Privacy screen says the recovery code is optional.
+# No network call: onboarding is skipped locally and nothing is submitted.
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 60000
+- tapOn: "Continue"
+- tapOn: "Skip for now"
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "Open profile"
+    timeout: 15000
+- waitForAnimationToEnd
+- tapOn: "Open profile"
+- extendedWaitUntil:
+    visible: "Privacy"
+    timeout: 15000
+- tapOn: "Privacy"
+- scrollUntilVisible:
+    element: "Backup key"
+- assertVisible: ".*with your recovery code if you create one.*"
+- assertNotVisible: ".*with your password and with your recovery code.*"
+- takeScreenshot: privacy-backup-key
