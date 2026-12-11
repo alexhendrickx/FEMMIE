@@ -270,6 +270,6 @@ const styles = StyleSheet.create({
   sectionAction: {
     fontSize: fontSize.small,
     fontWeight: '600',
-    color: colors.fertile,
+    color: colors.fertileText,
   },
 });

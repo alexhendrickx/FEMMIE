@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
   insightLabel: {
     fontSize: fontSize.caption,
     fontWeight: '600',
-    color: colors.fertile,
+    color: colors.fertileText,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     marginBottom: spacing.sm,

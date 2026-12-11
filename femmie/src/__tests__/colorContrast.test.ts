@@ -48,7 +48,13 @@ describe('icon tile contrast', () => {
 });
 
 describe('ground contrast (redesign PR 9, ground #F2F2F7)', () => {
-  const text = ['text', 'textSecondary', 'link', 'danger', 'success'] as const;
+  it('keeps fertileText readable on the fertile tints', () => {
+    const tint = (alpha: number, bg: string) =>
+      '#' + [1, 3, 5].map((i) => Math.round(parseInt(colors.fertile.slice(i, i + 2), 16) * alpha + parseInt(bg.slice(i, i + 2), 16) * (1 - alpha)).toString(16).padStart(2, '0')).join('');
+    expect(contrast(colors.fertileText, tint(0x20 / 255, colors.surface))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(colors.fertileText, tint(0x15 / 255, colors.background))).toBeGreaterThanOrEqual(4.5);
+  });
+  const text = ['text', 'textSecondary', 'link', 'danger', 'success', 'fertileText'] as const;
   it.each(text)('%s text on the ground passes 4.5:1', (name) => {
     expect(contrast(colors[name], colors.background)).toBeGreaterThanOrEqual(4.5);
   });

@@ -4,8 +4,9 @@
 export const COLOR_USAGE = {
   periodConfirmed: 'Brand pink: ring, calendar, confirmed period, active pill and chip. Not a button fill: white on it is 3.58:1.',
   periodPredicted: 'Predicted period days. Same value as periodConfirmed today.',
-  fertile: 'Fertile window, read badges, section actions. Information, never an action.',
+  fertile: 'Fertile window, read badges, section actions as dots and fills. Information, never an action. Never text: use fertileText.',
   fertileAccent: 'Soft fertile tint.',
+  fertileText: 'Fertile-family text (labels, badges). Use instead of fertile whenever it is text.',
   today: 'Today marker.',
   text: 'Primary text.',
   textLight: 'Text on a filled button (primary and danger).',
