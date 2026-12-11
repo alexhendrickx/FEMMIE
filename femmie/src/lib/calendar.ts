@@ -3,7 +3,9 @@ import type { DayData, DayState } from '../types/calendar';
 import {
   extractPeriodStarts,
   averageCycleLength,
+  cycleLengths,
   predictNextPeriod,
+  predictFromCycleLength,
   cyclePhase,
 } from './cycle';
 
@@ -32,7 +34,12 @@ const PRIORITY: Record<Exclude<DayState, null>, number> = {
   fertile: 1,
 };
 
-export function buildCalendarDays(logs: DailyLog[], todayISO: string): DayData[] {
+/**
+ * `statedLength` is the cycle length the user set in onboarding. Like the Today ring, the calendar
+ * uses it for the fertile window and the expected window until there is history to take over,
+ * so the two never disagree on day one. Without it, thin history gives no expected window.
+ */
+export function buildCalendarDays(logs: DailyLog[], todayISO: string, statedLength?: number): DayData[] {
   const state = new Map<string, Exclude<DayState, null>>();
   const set = (date: string, s: Exclude<DayState, null>) => {
     const cur = state.get(date);
@@ -46,7 +53,8 @@ export function buildCalendarDays(logs: DailyLog[], todayISO: string): DayData[]
 
   const starts = extractPeriodStarts(logs);
   if (starts.length > 0) {
-    const avg = Math.round(averageCycleLength(starts));
+    const hasHistory = cycleLengths(starts).length > 0;
+    const avg = Math.round(!hasHistory && statedLength ? statedLength : averageCycleLength(starts));
     const lastStart = starts[starts.length - 1];
 
     // Fertile window of the current (open) cycle, from the phase model.
@@ -55,7 +63,11 @@ export function buildCalendarDays(logs: DailyLog[], todayISO: string): DayData[]
     }
 
     // Predicted next period: the uncertainty window around the most-likely start.
-    const prediction = predictNextPeriod(starts, todayISO);
+    const history = predictNextPeriod(starts, todayISO);
+    const prediction =
+      history.mostLikely === undefined && statedLength
+        ? predictFromCycleLength(lastStart, statedLength, todayISO)
+        : history;
     if (prediction.windowStart && prediction.windowEnd) {
       for (const date of daysInclusive(prediction.windowStart, prediction.windowEnd)) {
         set(date, 'predicted');
