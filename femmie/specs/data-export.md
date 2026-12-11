@@ -39,7 +39,7 @@ Days sorted by date ascending. `estimated` is the `seeded` flag, present only wh
 2. Opens the confirm screen (a sheet, same pattern as `YouSheet`). Content: title "Export your data", the warning, two buttons: "Export as JSON" (primary), "Export as CSV" (secondary), and "Cancel".
 3. If the app lock is on, the OS asks for Face ID or passcode first (same `appLockAuth` service). Cancel returns to the confirm screen.
 4. The file is built and written to the cache directory (not Documents, so no iCloud backup), then the system share sheet opens (`expo-sharing`: iOS share sheet, Android chooser). The user picks Files, AirDrop, Mail and so on. Femmie does not choose the destination.
-5. When the share sheet closes (any outcome), Femmie deletes the file. Leftovers from a crash are deleted at the start of the next export.
+5. When the share sheet closes (any outcome), Femmie deletes the file: on iOS at once, on Android when she comes back to Femmie or after 60 seconds, whichever is first (D-051), because the receiving app may still be reading it. Leftovers from a crash are deleted at cold start and at the start of the next export.
 6. No success toast needed on iOS: the share sheet is the confirmation. If the call throws: "Couldn't create the file. Try again."
 
 ### Copy
@@ -75,7 +75,7 @@ Both are Expo SDK 57 packages, same maintainer as the current Expo deps, no netw
 5. Empty store: the row opens the sheet, both buttons disabled, hint shown.
 6. File name matches `femmie-export-YYYY-MM-DD.(json|csv)` in the device's local date.
 7. With lock on, a cancelled auth builds no file and opens no share sheet.
-8. The share sheet opens (iOS device and Android emulator driven). The file is gone from the cache after the sheet closes.
+8. The share sheet opens (iOS device and Android emulator driven). The file is gone from the cache after the sheet closes (iOS), or after the return to Femmie or 60 seconds (Android).
 9. Airplane mode: export still works. No network call is made (assert no `fetch` in the service).
 10. `tsc --noEmit` clean, `npm test` green, builders fully unit tested.
 

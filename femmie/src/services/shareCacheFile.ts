@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import type { File } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { withAuthSuspended } from './appLockAuth';
@@ -6,7 +6,7 @@ import { withAuthSuspended } from './appLockAuth';
 /**
  * The one way a file leaves the phone: written to the cache directory (never Documents, so iCloud
  * never backs it up), handed to the share sheet, and deleted again on every exit path: a failed
- * write, sharing unavailable, or a share sheet that rejects. Never uploads, never logs contents.
+ * write, sharing unavailable, a share sheet that rejects, and after a share (on Android shortly after). Never uploads, never logs contents.
  * @throws when the file cannot be written or shared (the caller shows its fixed error line).
  */
 export async function shareCacheFile(
@@ -23,9 +23,30 @@ export async function shareCacheFile(
     deleteQuietly(file);
     throw e;
   }
-  // Android: shareAsync can resolve before the receiving app has read the file, so it stays until
-  // the next cleanup (cold start, next share, data wipe). iOS copies the file while the sheet is up.
+  // iOS copies the file while the sheet is up, so it goes now. Android: shareAsync can resolve before
+  // the receiving app has read the file, so it goes on her next return to Femmie or after
+  // ANDROID_SHARE_GRACE_MS, whichever comes first (D-051). Cold start, the next share and a wipe
+  // still clean up anything a killed app left behind.
   if (Platform.OS !== 'android') deleteQuietly(file);
+  else deleteSoon(file);
+}
+
+/** How long a receiving Android app gets to read the shared file while Femmie stays open. */
+export const ANDROID_SHARE_GRACE_MS = 60_000;
+
+function deleteSoon(file: File): void {
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    sub.remove();
+    deleteQuietly(file);
+  };
+  const sub = AppState.addEventListener('change', (state) => {
+    if (state === 'active') finish();
+  });
+  const timer = setTimeout(finish, ANDROID_SHARE_GRACE_MS);
 }
 
 function deleteQuietly(file: File): void {

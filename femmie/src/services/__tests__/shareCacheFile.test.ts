@@ -12,9 +12,9 @@ jest.mock('../appLockAuth', () => ({
   withAuthSuspended: async (fn: () => Promise<unknown>) => fn(),
 }));
 
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import type { File } from 'expo-file-system';
-import { shareCacheFile } from '../shareCacheFile';
+import { ANDROID_SHARE_GRACE_MS, shareCacheFile } from '../shareCacheFile';
 
 const URI = 'file:///cache/x.txt';
 let writeFails = false;
@@ -71,10 +71,43 @@ it('deletes the file when the share sheet rejects', async () => {
 });
 
 describe('Android', () => {
-  beforeEach(() => Object.defineProperty(Platform, 'OS', { value: 'android' }));
-  it('keeps the file after a successful share', async () => {
+  let listener: ((s: string) => void) | undefined;
+  const remove = jest.fn();
+  beforeEach(() => {
+    Object.defineProperty(Platform, 'OS', { value: 'android' });
+    jest.useFakeTimers();
+    listener = undefined;
+    remove.mockClear();
+    jest.spyOn(AppState, 'addEventListener').mockImplementation(((_: string, fn: (s: string) => void) => {
+      listener = fn;
+      return { remove };
+    }) as never);
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
+  it('keeps the file right after a successful share (the receiving app may still be reading it)', async () => {
     await shareCacheFile(file, 'x', OPTS);
     expect(mockFiles.size).toBe(1);
+  });
+  it('deletes the file when she comes back to Femmie (D-051)', async () => {
+    await shareCacheFile(file, 'x', OPTS);
+    listener?.('background');
+    expect(mockFiles.size).toBe(1);
+    listener?.('active');
+    expect(mockFiles.size).toBe(0);
+    expect(remove).toHaveBeenCalledTimes(1);
+  });
+  it('deletes the file after the grace period while Femmie stays open', async () => {
+    await shareCacheFile(file, 'x', OPTS);
+    jest.advanceTimersByTime(ANDROID_SHARE_GRACE_MS - 1);
+    expect(mockFiles.size).toBe(1);
+    jest.advanceTimersByTime(1);
+    expect(mockFiles.size).toBe(0);
+    expect(remove).toHaveBeenCalledTimes(1);
+    listener?.('active');
+    expect(remove).toHaveBeenCalledTimes(1);
   });
   it('still deletes the file when the share fails', async () => {
     mockShare.mockRejectedValue(new Error('x'));

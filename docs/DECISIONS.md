@@ -22,10 +22,10 @@ D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015
 questions in `femmie/specs/encrypted-backup.md` after PR #31 had already put the backup on `main`.
 
 ### D-051 · Merge round follow-ups from the 2026-12-11 review · 2026-12-11
-- **Decision:** (1) The two false Privacy-screen claims are fixed on `main` before any build goes outside the team: the server line no longer says "Never your password" (the legacy sign-in sends it, D-025), and the key row names the Keychain and the Keystore. (2) The Android export file is deleted on the next foreground instead of the next cold start; this lands on `main` after the doctor report (#65), because that PR moves the share code. (3) Build 14 is made from `main` right after #65 merges, and the iPhone checks in `docs/merge-order-2026-12-11.md` run on it.
+- **Decision:** (1) The two false Privacy-screen claims are fixed on `main` before any build goes outside the team: the server line no longer says "Never your password" (the legacy sign-in sends it, D-025), and the key row names the Keychain and the Keystore. (2) On Android a shared file (export, doctor report, season card, recap) is deleted when she comes back to Femmie or after 60 seconds, whichever is first, instead of at the next cold start (`services/shareCacheFile.ts`). (3) Build 14 is made from `main` right after #65 merges, and the iPhone checks in `docs/merge-order-2026-12-11.md` run on it.
 - **Why:** An Opus review of #37, #42 and #66 found these. Femmie has no Android build out, so (2) exposes no user yet.
 - **Options considered:** fix on `main` (chosen); fix inside the stacked PRs (would mean re-pushing every PR above them).
-- **Applies to:** `femmie/src/lib/privacyCopy.ts`, the export share code, `docs/merge-order-2026-12-11.md`
+- **Applies to:** `femmie/src/lib/privacyCopy.ts`, `femmie/src/services/shareCacheFile.ts`, `docs/merge-order-2026-12-11.md`
 - **Decided by:** owner
 - **Status:** Active
 
