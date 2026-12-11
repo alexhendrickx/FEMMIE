@@ -7,14 +7,14 @@ import { renderReportHtml } from '../lib/doctorReportHtml';
 import { useLogStore } from '../store/logStore';
 import { isLockOn } from '../store/appLockStore';
 import { lightColors } from '../theme/colors';
-import { authenticate } from './appLockAuth';
+import { authenticate, withAuthSuspended } from './appLockAuth';
 import { deleteExportLeftoversQuietly } from './exportCleanup';
 import { shareCacheFile } from './shareCacheFile';
 
 /**
  * The doctor report leaves the phone as a PDF the user chooses where to send (specs/doctor-report.md).
  * It is built in memory from the decrypted store, printed on the phone by the OS, written to the cache
- * directory only and deleted when the share sheet closes (see `shareCacheFile`). Never uploads, never
+ * directory only (the print file is deleted at once) and deleted when the share sheet closes (see `shareCacheFile`). Never uploads, never
  * logs: a failure surfaces as one fixed line in the sheet.
  */
 export type ReportOutcome = 'shared' | 'cancelled';
@@ -38,21 +38,23 @@ export async function createDoctorReport(kind: RangeKind): Promise<ReportOutcome
   const model = buildReportModel(logs, CATEGORIES, reportRange(kind, today), today, cycleLengthPref);
   const html = renderReportHtml(model, lightColors);
 
-  // expo-print writes under its own random name; we take the bytes and delete that file straight away.
-  const printed = await Print.printToFileAsync({ html, ...PAGE, base64: true });
-  try {
+  // The whole print-and-share runs with the shield suspended, so printing or the share sheet opening
+  // never trips the app lock halfway (the OS prompt above already proved who is holding the phone).
+  await withAuthSuspended(async () => {
+    // expo-print writes a plaintext PDF under `<cache>/Print/<uuid>.pdf`. We keep its base64 and delete
+    // that file before the share sheet opens, so only our own named copy (removed by `shareCacheFile`) is left.
+    const printed = await Print.printToFileAsync({ html, ...PAGE, base64: true });
+    try {
+      new File(printed.uri).delete();
+    } catch {
+      // The cold-start cleanup and the data wipe remove the `Print` directory.
+    }
     if (!printed.base64) throw new Error('print returned no data');
     await shareCacheFile(new File(Paths.cache, reportFileName(now)), fromBase64(printed.base64), {
       mimeType: 'application/pdf',
       UTI: 'com.adobe.pdf',
       dialogTitle: 'Your doctor report',
     });
-  } finally {
-    try {
-      new File(printed.uri).delete();
-    } catch {
-      // The next cleanup finds nothing to delete in the report namespace; the OS clears its own temp area.
-    }
-  }
+  });
   return 'shared';
 }

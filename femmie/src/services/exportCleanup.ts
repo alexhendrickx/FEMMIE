@@ -1,4 +1,4 @@
-import { File, Paths } from 'expo-file-system';
+import { Directory, File, Paths } from 'expo-file-system';
 import { REPORT_FILE_PREFIX } from '../lib/doctorReport';
 import { CARD_FILE_NAME } from '../lib/seasonCard';
 
@@ -24,6 +24,13 @@ export function deleteExportLeftovers(): void {
     } catch {
       failed = true;
     }
+  }
+  // expo-print's own plaintext PDFs live in `<cache>/Print/`; the directory holds nothing else of ours.
+  try {
+    const printDir = new Directory(Paths.cache, 'Print');
+    if (printDir.exists) printDir.delete();
+  } catch {
+    failed = true;
   }
   if (failed) throw new Error('export leftovers could not be deleted');
 }

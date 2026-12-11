@@ -1,6 +1,7 @@
 const mockFiles = new Map<string, string>();
 const mockOps: string[] = [];
 let mockCacheList: unknown[] = [];
+let mockPrintDirExists = false;
 
 jest.mock('expo-file-system', () => {
   class File {
@@ -8,7 +9,7 @@ jest.mock('expo-file-system', () => {
     uri: string;
     constructor(dir: { uri: string } | string, name?: string) {
       this.name = name ?? String(dir).split('/').pop()!;
-      this.uri = `file:///cache/${this.name}`;
+      this.uri = typeof dir === 'string' && dir.startsWith('file://') ? dir : `file:///cache/${this.name}`;
     }
     get exists() {
       return mockFiles.has(this.uri);
@@ -26,7 +27,16 @@ jest.mock('expo-file-system', () => {
       mockFiles.delete(this.uri);
     }
   }
-  return { File, Paths: { cache: { uri: 'file:///cache/', list: () => mockCacheList } } };
+  class Directory {
+    get exists() {
+      return mockPrintDirExists;
+    }
+    delete() {
+      mockOps.push('deleteDir:Print');
+      mockPrintDirExists = false;
+    }
+  }
+  return { File, Directory, Paths: { cache: { uri: 'file:///cache/', list: () => mockCacheList } } };
 });
 
 const mockPrint = jest.fn();
@@ -63,12 +73,13 @@ import { useAppLockStore } from '../../store/appLockStore';
 import { toBase64 } from '../../lib/bytes';
 
 const PDF = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d]); // %PDF-
-const PRINTED_URI = 'file:///cache/abc.pdf';
+const PRINTED_URI = 'file:///cache/Print/abc.pdf';
 
 beforeEach(() => {
   mockFiles.clear();
   mockOps.length = 0;
   mockCacheList = [];
+  mockPrintDirExists = false;
   mockShare.mockReset().mockResolvedValue(undefined);
   mockAuth.mockReset();
   mockPrint.mockReset().mockImplementation(async () => {
@@ -95,6 +106,43 @@ it('prints A4 from HTML, writes the named PDF to the cache, shares it, then dele
     expect.objectContaining({ mimeType: 'application/pdf' }),
   );
   expect(mockFiles.size).toBe(0);
+});
+
+it('deletes the plaintext print file before the share sheet opens', async () => {
+  let printFileThere: boolean | undefined;
+  mockShare.mockImplementation(async () => void (printFileThere = mockFiles.has(PRINTED_URI)));
+  await createDoctorReport('6m');
+  expect(printFileThere).toBe(false);
+  expect(mockOps.indexOf('delete:abc.pdf')).toBeLessThan(mockOps.indexOf('write'));
+});
+
+it('throws, shares nothing and leaves no print file when print returns no data', async () => {
+  mockPrint.mockImplementation(async () => {
+    mockFiles.set(PRINTED_URI, 'pdf');
+    return { uri: PRINTED_URI, numberOfPages: 1 };
+  });
+  await expect(createDoctorReport('6m')).rejects.toThrow('print returned no data');
+  expect(mockShare).not.toHaveBeenCalled();
+  expect(mockFiles.size).toBe(0);
+});
+
+it('runs print and share inside one suspended-auth window', async () => {
+  const appLockAuth = require('../appLockAuth');
+  const spy = jest.spyOn(appLockAuth, 'withAuthSuspended').mockImplementation(async (fn: unknown) => {
+    mockOps.push('suspend');
+    return (fn as () => Promise<unknown>)();
+  });
+  await createDoctorReport('6m');
+  expect(mockOps.indexOf('suspend')).toBeGreaterThanOrEqual(0);
+  expect(mockOps.indexOf('suspend')).toBeLessThan(mockOps.indexOf('print'));
+  spy.mockRestore();
+});
+
+it('cleanup removes the cache Print directory', () => {
+  mockPrintDirExists = true;
+  deleteExportLeftovers();
+  expect(mockOps).toContain('deleteDir:Print');
+  expect(mockPrintDirExists).toBe(false);
 });
 
 it('prints the report of the store, without tombstones', async () => {
