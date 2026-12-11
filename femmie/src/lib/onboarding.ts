@@ -16,3 +16,13 @@ export function shouldShowOnboarding({
 }): boolean {
   return hydrated && !onboardingDone;
 }
+
+/**
+ * D-007 / D-012: where onboarding goes when "Restore from backup" ends. Backup on with at
+ * least one day restored goes straight to Today; anything else (an empty backup, S8
+ * "start over", or Back) asks the two cycle questions. S8 "Not now" returns to the welcome
+ * step without this rule (D-013).
+ */
+export function afterRestore({ backupOn, dayCount }: { backupOn: boolean; dayCount: number }): 'done' | 'questions' {
+  return backupOn && dayCount > 0 ? 'done' : 'questions';
+}
