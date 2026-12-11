@@ -104,6 +104,7 @@ export function SignInStep({ onNext, onBusyChange }: Props) {
             compact
             disabled={!canSubmitWithConsent(canSubmitSignIn(email, password, busy), consent.on)}
           />
+          <Text style={[styles.legacyPrompt, styles.legacyNote]}>{SIGN_IN_COPY.legacyNote}</Text>
         </View>
       )}
     </Screen>
@@ -129,6 +130,7 @@ export function RestoredStep({ days, onDone }: { days: number; onDone: () => voi
 const styles = StyleSheet.create({
   legacy: { alignItems: 'center', gap: 0 },
   legacyPrompt: { fontSize: fontSize.small, color: colors.textSecondary },
+  legacyNote: { textAlign: 'center' },
   done: { backgroundColor: colors.surface, borderRadius: radius.card, padding: spacing.lg, gap: spacing.xs },
   doneTitle: { fontSize: fontSize.row, fontWeight: '700', color: colors.text },
   doneBody: { fontSize: fontSize.small, color: colors.textSecondary },
