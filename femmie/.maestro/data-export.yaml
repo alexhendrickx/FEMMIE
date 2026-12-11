@@ -1,0 +1,38 @@
+appId: com.femmie.app
+---
+# specs/data-export.md: onboarding with a period start → Settings → Export my data → warning →
+# Export as JSON → the OS share sheet. The file never leaves the simulator.
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 60000
+- tapOn: "Continue"
+# The first of this month is always selectable; it seeds one log, so there is data to export.
+- tapOn:
+    text: "\\d{4}-\\d{2}-01"
+    index: 0
+- tapOn: "Next →"
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "Open profile"
+    timeout: 20000
+- tapOn: "Open profile"
+- tapOn: "Settings"
+- tapOn: "Export my data"
+- assertVisible: "Export your data"
+- assertVisible: "The file is not encrypted.*"
+- takeScreenshot: 20-export-warning
+- tapOn: "Export as JSON"
+# The OS share sheet, with the file named after today.
+- extendedWaitUntil:
+    visible: "femmie-export-\\d{4}-\\d{2}-\\d{2}"
+    timeout: 15000
+- assertVisible: "Save to Files"
+- takeScreenshot: 21-share-sheet
+# The share sheet's X (top right of the sheet). iOS 26 no longer exposes `header.closeButton`.
+- tapOn:
+    point: "93%,50%"
+- assertVisible: "Export your data"
+- assertNotVisible: "Couldn't create the file. Try again."

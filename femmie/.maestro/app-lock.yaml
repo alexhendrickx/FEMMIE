@@ -1,0 +1,53 @@
+appId: com.femmie.app
+---
+# specs/app-lock.md: onboarding → Settings → App lock on → relaunch → lock screen → Face ID → app.
+# Face ID comes from outside the flow (Maestro cannot post simulator notifications):
+#   SIM=<udid> .maestro/scripts/run-app-lock.sh [screenshot dir]
+# It holds the match back after the relaunch until 12-locked exists.
+# No network call: nothing is submitted, so production is never touched.
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 60000
+- tapOn: "Continue"
+- tapOn: "Skip for now"
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "Open profile"
+    timeout: 20000
+- tapOn: "Open profile"
+- tapOn: "Settings"
+- assertVisible: "App lock"
+- takeScreenshot: 10-settings-lock-off
+# The switch reports its value as text: "0" off, "1" on.
+- tapOn:
+    text: "0"
+    rightOf: "App lock"
+# First use of Face ID asks for permission once.
+- tapOn:
+    text: "Allow|OK"
+    optional: true
+# On only once the OS prompt has succeeded.
+- extendedWaitUntil:
+    visible:
+      text: "1"
+      rightOf: "App lock"
+    timeout: 20000
+- takeScreenshot: 11-settings-lock-on
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Femmie is locked"
+    timeout: 30000
+- assertNotVisible: "Open profile"
+- takeScreenshot: 12-locked
+- extendedWaitUntil:
+    notVisible: "Femmie is locked"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "Open profile"
+    timeout: 30000
+- assertNotVisible: "Femmie is locked"
+- takeScreenshot: 13-unlocked

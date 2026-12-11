@@ -2,8 +2,9 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../theme/colors';
 import type { Prediction } from '../../types/cycle';
+import { PREDICTION_COPY, fillCopy } from '../../lib/cycle';
 
-export type CycleSummaryState = 'empty' | 'low' | 'normal' | 'overdue';
+export type CycleSummaryState = 'empty' | 'normal' | 'overdue';
 
 interface PredictionLineProps {
   state: CycleSummaryState;
@@ -17,21 +18,17 @@ function formatShortDate(iso: string): string {
 
 export function PredictionLine({ state, prediction }: PredictionLineProps) {
   if (state === 'empty') {
-    return <Text style={styles.line}>Log your period to see predictions</Text>;
+    return <Text style={styles.line}>{PREDICTION_COPY.empty}</Text>;
   }
 
-  if (state === 'low') {
-    return <Text style={styles.line}>Low confidence — keep logging</Text>;
-  }
-
-  // 'normal' and 'overdue' are only reached when predictNextPeriod returned a window
-  // (>= 2 cycles, confidence not 'low') — windowStart/windowEnd/mostLikely are guaranteed set.
+  // 'normal' and 'overdue' are only reached with a period start, and then the prediction
+  // always has a window (history or stated-length estimate), so these fields are set.
   const rangeLabel = `${formatShortDate(prediction.windowStart as string)}–${formatShortDate(prediction.windowEnd as string)}`;
 
   if (state === 'overdue') {
     return (
       <View>
-        <Text style={[styles.line, styles.muted]}>Period may be late</Text>
+        <Text style={[styles.line, styles.muted]}>{PREDICTION_COPY.late}</Text>
         <Text style={styles.subLine}>{rangeLabel}</Text>
       </View>
     );
@@ -39,8 +36,11 @@ export function PredictionLine({ state, prediction }: PredictionLineProps) {
 
   return (
     <View>
-      <Text style={styles.line}>Next period ~ {formatShortDate(prediction.mostLikely as string)}</Text>
+      <Text style={styles.line}>
+        {fillCopy(PREDICTION_COPY.next, { date: formatShortDate(prediction.mostLikely as string) })}
+      </Text>
       <Text style={styles.subLine}>{rangeLabel}</Text>
+      {prediction.irregular && <Text style={styles.subLine}>{PREDICTION_COPY.irregularNote}</Text>}
       <Text style={styles.basis}>{prediction.basis}</Text>
     </View>
   );

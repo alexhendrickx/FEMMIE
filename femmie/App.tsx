@@ -11,6 +11,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as Notifications from 'expo-notifications';
 import { scheduleBedtimeReminder } from './src/utils/notifications';
 
+import { AppLockGate } from './src/components/AppLock';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { OnboardingScreen } from './src/components/Onboarding';
 import { CycleSummary } from './src/components/CycleRing';
@@ -20,6 +21,7 @@ import { YouSheet } from './src/components/You';
 import { CalendarModal } from './src/components/Calendar';
 import { useLogStore, isLogStoreHydrationSettled, onLogStoreHydrationSettled } from './src/store/logStore';
 import { colors } from './src/theme/colors';
+import { PrimaryButton } from './src/components/common/PrimaryButton';
 import {
   extractPeriodStarts,
   currentCycleDay,
@@ -30,6 +32,7 @@ import { todayISO } from './src/components/CycleCalendar/utils';
 import { shouldShowOnboarding } from './src/lib/onboarding';
 import { startBackupWatch } from './src/services/backupAccount';
 import { startAutoBackup } from './src/services/backupSync';
+import { deleteExportLeftoversQuietly } from './src/services/exportCleanup';
 
 // ── Main app (shown after onboarding) ───────────────────────────────────────────────
 function MainApp() {
@@ -50,6 +53,11 @@ function MainApp() {
       stopWatch();
       stopAuto();
     };
+  }, []);
+
+  // A killed app can leave a readable export file in the cache; remove it on every cold start.
+  useEffect(() => {
+    deleteExportLeftoversQuietly();
   }, []);
 
   // Keep the daily reminder scheduled, and open the flow straight away when the user
@@ -94,16 +102,13 @@ function MainApp() {
           <TodayOutlookCard />
 
           <View style={styles.bottomBar}>
-            <TouchableOpacity
-              style={styles.fab}
+            <PrimaryButton
+              label={alreadyLogged ? '✓  Logged — update' : '＋  Start today'}
               onPress={() => setFlowOpen(true)}
-              accessibilityRole="button"
               accessibilityLabel={alreadyLogged ? 'Update today' : 'Start today'}
-            >
-              <Text style={styles.fabText}>
-                {alreadyLogged ? '✓  Logged — update' : '＋  Start today'}
-              </Text>
-            </TouchableOpacity>
+              shadow
+              style={styles.fab}
+            />
           </View>
         </View>
 
@@ -181,7 +186,9 @@ export default function App() {
     <GestureHandlerRootView style={styles.root}>
       <StatusBar style="dark" />
       <AuthProvider>
-        <AppGate />
+        <AppLockGate>
+          <AppGate />
+        </AppLockGate>
       </AuthProvider>
     </GestureHandlerRootView>
   );
@@ -229,20 +236,5 @@ const styles = StyleSheet.create({
     right: 20,
     gap: 4,
   },
-  fab: {
-    backgroundColor: colors.periodConfirmed,
-    borderRadius: 16,
-    paddingVertical: 17,
-    alignItems: 'center',
-    shadowColor: colors.periodConfirmed,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 6,
-  },
-  fabText: {
-    color: colors.textLight,
-    fontSize: 16,
-    fontWeight: '700',
-  },
+  fab: { paddingVertical: 17 },
 });
