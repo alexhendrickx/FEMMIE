@@ -1,0 +1,94 @@
+appId: com.femmie.app
+---
+# specs/season-card.md "Where it appears" 3 and flows.md section 12 steps 7 to 10: the yearly recap.
+# The row only exists inside 20 Dec to 31 Jan and for a year with 60 logged days, and the UI cannot log
+# past days, so a fresh account cannot reach it. On a fresh account this flow asserts the negative (steps
+# 10) and stops. On a build whose store holds 60 logged days inside the window, or a debug build with the
+# rule loosened, it drives the whole recap. The share sheet is dismissed: nothing leaves the simulator.
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 60000
+- tapOn: "Continue"
+# The first of this month seeds one period start, so a season exists.
+- tapOn:
+    text: "\\d{4}-\\d{2}-01"
+    index: 0
+- tapOn: "Next →"
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "Start today|Update today"
+    timeout: 30000
+
+# Log today, so the year has one logged day (a seeded placeholder does not count).
+- scrollUntilVisible:
+    element: "Start today"
+    direction: DOWN
+- scroll
+- tapOn: "Start today"
+- tapOn: "Good"
+- tapOn: "Okay"
+- tapOn: "Great"
+- tapOn: "Cramps"
+- tapOn: "Next"
+- assertVisible: "Logged for today"
+- tapOn: "Done"
+
+# 10. One logged day: no recap row in You, and none in Settings, "Your data".
+- tapOn: "You"
+- takeScreenshot: recap-00-you
+- runFlow:
+    when:
+      notVisible: "Your year in seasons"
+    commands:
+      - tapOn: "Settings"
+      - scroll
+      - assertVisible: "Export my data"
+      - assertNotVisible: "Your year in seasons"
+      - takeScreenshot: recap-00-settings-no-row
+
+# 7. With a qualifying year the row is in You and opens the recap.
+- runFlow:
+    when:
+      visible: "Your year in seasons"
+    commands:
+      - takeScreenshot: recap-01-you-row
+      - tapOn: "Your year in seasons"
+      - assertVisible: "Share..."
+      - assertVisible: "Year card: .*"
+      - assertVisible: "This page stays on your phone."
+      - assertVisible: "Made on your phone. No dates, no numbers."
+      - assertVisible: "Days logged.*"
+      - takeScreenshot: recap-02-recap
+      # 8. Share draws the card, saves a temp file and opens the share sheet.
+      - tapOn: "Share..."
+      - extendedWaitUntil:
+          visible: "femmie-recap"
+          timeout: 20000
+      - takeScreenshot: recap-03-share-sheet
+      # The share sheet's X (top right of the sheet).
+      - tapOn:
+          point: "93%,50%"
+      - assertVisible: "Share..."
+      - assertNotVisible: "Couldn't create the image. Try again."
+      # 9. The one link out: the doctor report sheet.
+      - scrollUntilVisible:
+          element: "Make a doctor report"
+          direction: DOWN
+      - tapOn: "Make a doctor report"
+      - assertVisible: "Create PDF"
+      - takeScreenshot: recap-04-doctor-report
+      - tapOn: "Cancel"
+      - assertNotVisible: "Create PDF"
+      # Back to You, then the same recap from Settings, "Your data".
+      - tapOn: "You"
+      - tapOn: "Settings"
+      - scroll
+      - scrollUntilVisible:
+          element: "Your year in seasons"
+          direction: DOWN
+      - takeScreenshot: recap-05-settings-row
+      - tapOn: "Your year in seasons"
+      - assertVisible: "Year card: .*"
