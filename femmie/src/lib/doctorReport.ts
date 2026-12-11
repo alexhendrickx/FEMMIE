@@ -5,7 +5,7 @@
  * second implementation of them.
  */
 import type { Prediction } from '../types/cycle';
-import type { Category, DailyLog } from '../types/logging';
+import type { Category, DailyLog, EntryValue } from '../types/logging';
 import {
   MAX_INTRA_PERIOD_GAP,
   OUTLIER_FACTOR,
@@ -199,7 +199,7 @@ function buildSymptoms(logs: DailyLog[], categories: readonly Category[]): Sympt
       const flags = values.filter((v): v is boolean => typeof v === 'boolean');
       if (flags.length) lines.push({ kind: 'boolean', label, days: flags.length, yes: flags.filter(Boolean).length });
     } else if (category.inputType === 'mood') {
-      const moods = values.filter((v): v is string => typeof v === 'string');
+      const moods = values.filter((v): v is Extract<EntryValue, string> => typeof v === 'string');
       const levels = MOOD_ORDER.map((level) => ({ level: level as string, count: moods.filter((m) => m === level).length })).filter((l) => l.count > 0);
       if (levels.length) lines.push({ kind: 'mood', label, days: moods.length, levels });
     } else {

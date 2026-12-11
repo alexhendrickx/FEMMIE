@@ -49,7 +49,8 @@ export const REPORT_COPY = {
   flowLevels: { spotting: 'spotting', light: 'light', medium: 'medium', heavy: 'heavy', very_heavy: 'very heavy' } as Record<string, string>,
 } as const;
 
-export type ReportCopy = typeof REPORT_COPY;
+type CopyKey = keyof typeof REPORT_COPY;
+export type ReportCopy = Record<Exclude<CopyKey, 'flowLevels'>, string> & { flowLevels: Record<string, string> };
 
 /** HTML-escapes text for element content and attribute values. */
 export function esc(value: string | number): string {
