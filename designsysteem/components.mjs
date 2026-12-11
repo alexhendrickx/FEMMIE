@@ -61,7 +61,7 @@ export const COMPONENTS = [
   { name: 'BackLink', dir: 'BackLink', state: 'Samenvoegen', file: 'components/Backup/ui.tsx',
     variants: 'default',
     summary: 'Back link, at least 44 pt tall.',
-    note: 'One of three back links with three styles (onboarding back, YouSheet header). Merge in plan step 3.' },
+    note: 'One of three back links with three styles (onboarding back, YouScreen header). Merge in plan step 3.' },
   { name: 'WipeConfirmSheet', dir: 'WipeConfirmSheet', state: 'Live', file: 'components/PrivacyScreen/WipeConfirmSheet.tsx',
     variants: 'default',
     summary: 'Bottom sheet that confirms deleting all data. The reference for the four Modal-based sheets.',

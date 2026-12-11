@@ -29,6 +29,7 @@
     "expo-symbols": "~57.0.3",
     "react": "19.2.3",
     "react-native": "0.86.3",
+    "react-native-bottom-tabs": "1.5.1",
     "react-native-gesture-handler": "~2.32.0",
     "react-native-health": "^1.19.0",
     "react-native-health-connect": "^4.1.3",

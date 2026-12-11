@@ -23,7 +23,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** The confirm sheet for "Export my data". A pageSheet like YouSheet; the OS share sheet does the rest. */
+/** The confirm sheet for "Export my data". A pageSheet over the You tab; the OS share sheet does the rest. */
 export function ExportSheet({ visible, onClose }: Props) {
   const hasData = useLogStore((s) => hasExportableData(s.logs));
   const [busy, setBusy] = useState(false);

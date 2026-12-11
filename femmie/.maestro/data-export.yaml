@@ -16,10 +16,14 @@ appId: com.femmie.app
 - tapOn: "Next →"
 - tapOn: "Done"
 - extendedWaitUntil:
-    visible: "Open profile"
+    visible: "Start today|Update today"
     timeout: 20000
-- tapOn: "Open profile"
+# The You tab of the system tab bar.
+- tapOn: "You"
 - tapOn: "Settings"
+# The row sits below the fold, behind the tab bar, until the page is scrolled: Maestro already
+# counts it as visible there, so scroll first.
+- scroll
 - tapOn: "Export my data"
 - assertVisible: "Export your data"
 - assertVisible: "The file is not encrypted.*"

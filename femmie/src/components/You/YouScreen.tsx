@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Modal,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -14,16 +13,12 @@ import { BackupFlow } from '../Backup';
 import { SettingsScreen } from './SettingsScreen';
 import type { BackupStep } from '../../lib/backupFlow';
 import { colors } from '../../theme/colors';
+import { fontSize, spacing } from '../../theme/tokens';
 import { Card } from '../common/Card';
 import { SettingsRow, type TileColor } from '../common/SettingsRow';
 import type { IconName } from '../../types/icons';
 
 type YouView = 'list' | 'health' | 'privacy' | 'settings' | 'backup';
-
-interface YouSheetProps {
-  visible: boolean;
-  onClose: () => void;
-}
 
 const ROW_DEFS: { id: Exclude<YouView, 'list'>; icon: IconName; tile: TileColor; label: string }[] = [
   { id: 'health', icon: 'heart', tile: 'tileRed', label: 'Health' },
@@ -47,7 +42,12 @@ const BACK_TO: Record<Exclude<YouView, 'list'>, YouView> = {
   backup: 'settings',
 };
 
-export function YouSheet({ visible, onClose }: YouSheetProps) {
+/**
+ * The You tab: the list of Health, Privacy and Settings, with each opening as a pushed view
+ * inside the tab (internal view state, iOS back control). The tab keeps its view while the user
+ * switches tabs.
+ */
+export function YouScreen() {
   const [view, setView] = useState<YouView>('list');
   const [backupStep, setBackupStep] = useState<BackupStep | null>(null);
   const [flowBusy, setFlowBusy] = useState(false);
@@ -65,13 +65,6 @@ export function YouSheet({ visible, onClose }: YouSheetProps) {
     setView('backup');
   };
 
-  const handleClose = () => {
-    if (flowBusy) return;
-    setBackupStep(null);
-    setView('list');
-    onClose();
-  };
-
   const handleBack = () => {
     if (flowBusy || view === 'list') return;
     if (view === 'backup') leaveBackup();
@@ -79,63 +72,50 @@ export function YouSheet({ visible, onClose }: YouSheetProps) {
   };
 
   return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      presentationStyle="pageSheet"
-      onRequestClose={handleClose}
-    >
-      <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe}>
+      {view === 'list' ? (
+        <View style={styles.largeHeader}>
+          <Text style={styles.largeTitle} accessibilityRole="header">{TITLES.list}</Text>
+        </View>
+      ) : (
         <View style={styles.header}>
-          {view !== 'list' ? (
-            <TouchableOpacity
-              onPress={handleBack}
-              disabled={flowBusy}
-              accessibilityRole="button"
-              accessibilityLabel="Back"
-              accessibilityState={{ disabled: flowBusy }}
-            >
-              <Text style={styles.headerAction}>‹ Back</Text>
-            </TouchableOpacity>
-          ) : (
-            <View style={styles.headerSpacer} />
-          )}
-          <Text style={styles.headerTitle}>{TITLES[view]}</Text>
           <TouchableOpacity
-            onPress={handleClose}
+            onPress={handleBack}
             disabled={flowBusy}
             accessibilityRole="button"
-            accessibilityLabel="Close"
+            accessibilityLabel="Back"
             accessibilityState={{ disabled: flowBusy }}
           >
-            <Text style={styles.headerAction}>×</Text>
+            <Text style={styles.headerAction}>‹ Back</Text>
           </TouchableOpacity>
+          <Text style={styles.headerTitle} accessibilityRole="header">{TITLES[view]}</Text>
+          <View style={styles.headerSpacer} />
         </View>
+      )}
 
-        {view === 'list' && (
-          <ScrollView style={styles.list} contentContainerStyle={styles.listContent}>
-            <Card variant="grouped">
-              {ROW_DEFS.map((row) => (
-                <SettingsRow
-                  key={row.id}
-                  icon={row.icon}
-                  tile={row.tile}
-                  label={row.label}
-                  onPress={() => setView(row.id)}
-                />
-              ))}
-            </Card>
-          </ScrollView>
-        )}
+      {view === 'list' && (
+        <ScrollView style={styles.list} contentContainerStyle={styles.listContent}>
+          <Card variant="grouped">
+            {ROW_DEFS.map((row) => (
+              <SettingsRow
+                key={row.id}
+                icon={row.icon}
+                tile={row.tile}
+                label={row.label}
+                onPress={() => setView(row.id)}
+              />
+            ))}
+          </Card>
+        </ScrollView>
+      )}
 
-        {view === 'health' && <HealthIntegrationScreen />}
-        {view === 'privacy' && <PrivacyScreen />}
-        {view === 'settings' && <SettingsScreen onOpenBackup={openBackup} />}
-        {view === 'backup' && backupStep && (
-          <BackupFlow key={flowKey} initial={backupStep} onExit={leaveBackup} onBusyChange={setFlowBusy} />
-        )}
-      </SafeAreaView>
-    </Modal>
+      {view === 'health' && <HealthIntegrationScreen />}
+      {view === 'privacy' && <PrivacyScreen />}
+      {view === 'settings' && <SettingsScreen onOpenBackup={openBackup} />}
+      {view === 'backup' && backupStep && (
+        <BackupFlow key={flowKey} initial={backupStep} onExit={leaveBackup} onBusyChange={setFlowBusy} />
+      )}
+    </SafeAreaView>
   );
 }
 
@@ -152,6 +132,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   headerSpacer: { width: 44 },
+  largeHeader: { paddingHorizontal: spacing.xl, paddingTop: spacing.sm },
+  largeTitle: { fontSize: fontSize.largeTitle, fontWeight: '800', color: colors.text },
   headerAction: { fontSize: 16, fontWeight: '600', color: colors.periodConfirmed },
   headerTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
   list: { flex: 1 },

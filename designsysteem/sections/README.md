@@ -21,7 +21,7 @@ This page is generated from `designsysteem/` in the femmie-app repo (decision D-
 - **Type:** the system font (SF Pro on iOS, Roboto on Android), so Dynamic Type works, plus a monospace for the recovery code. Sizes from the Text group.
 - **Touch:** every tap target is at least `tap-target-min` (44 pt).
 - **Theme:** light only for now. A dark theme is a later decision.
-- **Shell:** two tabs, Today and You.
+- **Shell:** three tabs, Today, Calendar and You, in the system tab bar (`react-native-bottom-tabs`, pinned, D-036). Never hand-build a tab bar. DailyFlow, Export and the wipe confirm are modals over the tabs.
 
 The token scale is new: new and extracted components use it, older screens still carry literal values (see Inventaris and Plan).
 
