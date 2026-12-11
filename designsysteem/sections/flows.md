@@ -125,33 +125,33 @@ The range spec (`feat/range-prediction`, D-031) rewrites this component and `Cyc
 
 `components/DailyFlow/DailyFlow.tsx`, full-screen modal (slide up, not a page sheet). Rules in `lib/dailyFlow.ts` (pure, tested). This is the Duolingo-like ritual the owner wants to keep.
 
-**Frame (every step):** header row with a back chevron "‹" (label "Back"), a segmented progress bar (one 6 pt segment per step, filled up to and including the current step, pink on `border`), and a "✕" (label "Close"). Body below, scrollable, 20 pt side padding.
+**Frame (every step):** the `Stepper` block, variant `log`: a back chevron `Icon` (label "Back"), a segmented progress bar (one 6 pt segment per step including the done step, filled up to and including the current step, `actionFill` on `border`, role progress bar) and a close `Icon` (label "Close"). Below it, scrollable with 20 pt side padding: the eyebrow "Step N of M" (15/600, `link`; M is the real step count, 5 or 6 on a likely period day), the question (30/800, left-aligned) and a one-line hint ("Pick the one that fits best." for single choice, "Tap all that apply." for symptoms). The done step has no eyebrow.
 
 **Step order** (`buildFlowSteps`): `mood, energy, sleep, symptoms, insight`; on a likely period day `flow` is added in front, so six steps. The progress bar counts the insight step.
 
 **Behaviour:**
 - Single-choice steps (flow, mood, energy, sleep) save the answer to local state and advance on tap. There is no skip and no "Next" button on them; the only ways forward are an answer or leaving.
 - Back goes one step; on the first step Back closes. Answers stay when going back.
-- Nothing is saved until "Done" on the last step. "✕", Back on the first step or the system back discards everything.
+- Nothing is saved until "Done" on the last step. Close, Back on the first step or the system back discards everything.
 - "Done" saves one `DailyLog` for today with `saveLog`, which replaces the whole day. A re-log ("Logged — update") starts with empty answers, so an update overwrites earlier entries of that day.
-- No haptics, no animation between steps.
+- A light selection haptic fires on every pick and on every chip toggle; a success haptic fires when the done step shows (also under Reduce Motion). A picked card stays on screen for 250 ms and then the step advances; taps during those 250 ms are ignored, and Back or Close during them cancels the advance. No animation between steps.
 
 **Steps**
 
 | Step | Question | Options | Look | Saved as |
 |---|---|---|---|---|
-| flow (period days only) | "Period flow today?" | Light, Medium, Heavy, No flow | four full-width pills, 20 pt padding; picked = pink fill, white text, "✓  " prefix | `menstrual_flow` = light/medium/heavy; "No flow" saves nothing |
-| mood | "How's today?" | Great 😄, Good 🙂, Okay 😐, Low 😟, Rough 😢 | five square cards in a row, emoji 30 pt, label 11 pt; picked = blue-tint fill, pink border | `mood` = great, good, okay, low, bad |
-| energy | "How's your energy?" | Empty 🪫, Low 😮‍💨, Okay 😌, Good 🙂, High ⚡ | same cards as mood | `energy` 1 to 5 |
-| sleep | "How did you sleep?" | Poor 😣, Meh 😕, Okay 😐, Good 😴, Great 😌 | same cards as mood | `sleep_quality` 1 to 5 |
-| symptoms | "Anything else?" | Cramps, Headache, Bloating, Fatigue, Spotting, Clots (emoji icon each) | wrapping chips; picked = pink fill, "✓" replaces the icon | each picked id saved (scales as 3, booleans as true) |
-| insight | none | none | pink round check, "Logged for today", card "Insight of the day" with the insight or "Keep logging and your personal patterns will start to appear here.", "See you tomorrow 🌙", `Button` "Done" | triggers the save |
+| flow (period days only) | "Period flow today?" | Light, Medium, Heavy, No flow | four `OptionCard`s (drop icons with 0, 1, 2 levels and a slashed drop) | `menstrual_flow` = light/medium/heavy; "No flow" saves nothing |
+| mood | "How's today?" | Great, Good, Okay, Low, Rough | five `OptionCard`s in a column (face icons) | `mood` = great, good, okay, low, bad |
+| energy | "How's your energy?" | Empty, Low, Okay, Good, High | same cards, battery icons (five levels) | `energy` 1 to 5 |
+| sleep | "How did you sleep?" | Poor, Meh, Okay, Good, Great | same cards, one moon icon (the label tells the levels apart) | `sleep_quality` 1 to 5 |
+| symptoms | "Anything else?" | Cramps, Headache, Bloating, Fatigue, Spotting, Clots | wrapping text-only `OptionCard` chips, 44 pt; picked = tint fill and action border | each picked id saved (scales as 3, booleans as true) |
+| insight | none | none | a check that draws itself inside a ring (600 ms, static under Reduce Motion), "Logged for today" (30/800), "Day N of your cycle." when the cycle day is known, card "Insight of the day" with the insight or "Keep logging and your personal patterns will start to appear here.", "See you tomorrow", `Button` "Done" | triggers the save |
 
 The symptoms step has a `Button`: "All good" when nothing is picked, "Next" otherwise. It is the only way to skip a question, and it only skips this one.
 
-**Blocks:** `Button` (symptoms, done). Hand-built: header, progress bar, option cards, pills, chips, insight card, check. Emoji everywhere (handbook says no emoji as icons; see Mismatches).
+**Blocks:** `Stepper` (log), `OptionCard` (card and chip), `Icon`, `Button` (symptoms, done). Hand-built: insight card (waits for `Card`, plan step 2) and the done check (`LoggedCheck`, React Native `Animated` on SVG, no reanimated). No emoji.
 
-**Accessibility:** each option is a button with its label; chips have `selected` state. Option text is fixed at 11 to 17 pt; the question is 26/700.
+**Accessibility:** each option is a button with its label and a `selected` state; the question and the done title are headers; the progress bar is one element labelled "Progress". Cards and chips grow with Dynamic Type (minimum heights, no fixed text heights).
 
 **States:** no empty, loading or error state. The insight comes from `insightOfTheDay` (today's outlook first, then the strongest correlation), computed before the save; null gives the default line.
 
@@ -159,7 +159,7 @@ The symptoms step has a `Button`: "All good" when nothing is picked, "Next" othe
 
 | # | Step | Screen | User action | Result |
 |---|---|---|---|---|
-| 1 | Start | Today | tap `Start today` | Question "How's today?", progress 1 of 5 |
+| 1 | Start | Today | tap `Start today` | Eyebrow "Step 1 of 5", question "How's today?", one of five segments filled |
 | 2 | Mood | mood | tap `Good` | Advances to "How's your energy?" |
 | 3 | Energy | energy | tap `Okay` | "How did you sleep?" |
 | 4 | Sleep | sleep | tap `Great` | "Anything else?" |
@@ -322,8 +322,9 @@ Backup calls hit the real Supabase project. Run these against the test backend (
 | Block (card) | Used by |
 |---|---|
 | `Button` (primary) | Onboarding 1 to 3, Today, DailyFlow (symptoms, done), Export, LockScreen |
-| `Stepper` | Onboarding |
-| `Icon` | Onboarding 1, Today avatar, Agenda chips, You list, Privacy, Health, Backup S1, DailyFlow symptom chips |
+| `Stepper` | Onboarding (variant onboarding), DailyFlow header (variant log) |
+| `OptionCard` | DailyFlow (cards and chips) |
+| `Icon` | Onboarding 1, Today avatar, Agenda chips, You list, Privacy, Health, Backup S1, DailyFlow (every answer icon) |
 | `SectionLabel` | Settings, Privacy, Health |
 | `SettingsToggleRow` | Settings (App lock, Daily reminder, Mute phase content) |
 | `SettingsLinkRow` | Settings (Export my data) |
@@ -332,13 +333,13 @@ Backup calls hit the real Supabase project. Run these against the test backend (
 | `Field`, `ReadOnlyField`, `ConsentRow`, `Notice`, `ErrorLine`, `InfoCard`, `BackLink` | Backup S2 to S8, Export |
 | `sectionCard` | Privacy, Health |
 | `WipeConfirmSheet` | Privacy |
-| none yet (hand-built) | Today ring and outlook card, Agenda, DailyFlow cards (mood, energy, sleep, flow still use emoji until PR 4), You list, Health rows, Backup S1 card |
+| none yet (hand-built) | Today ring and outlook card, Agenda, You list, Health rows, Backup S1 card |
 
 ## Mismatches found while reading the code
 
 1. The README and the project CLAUDE.md say "two tabs, Today and You". The code has no tabs: Today plus a You sheet. CLAUDE.md also names React Native 0.79 and Expo 53; `package.json` has 0.86 and Expo 57.
 2. "Light only" holds: no screen reads the colour scheme.
-3. "No icon set yet, no emoji as icons" was broken by the code. Redesign PR 3 added `Icon` (D-037) and moved onboarding, the Today avatar, Agenda chips, You list, Privacy and Health onto it, and `BackupSection`'s inline cloud into it. DailyFlow still holds the last emoji until redesign PR 4; the emoji ratchet in `designGuard.test.ts` counts them.
+3. "No icon set yet, no emoji as icons" was broken by the code. Redesign PR 3 added `Icon` (D-037) and moved onboarding, the Today avatar, Agenda chips, You list, Privacy and Health onto it, and `BackupSection`'s inline cloud into it. DailyFlow followed in redesign PR 4; the emoji ratchet in `designGuard.test.ts` is at 0.
 4. The ring's label says "Open today's log" but opens the Calendar.
 5. A Calendar row ignores the tapped date and opens today's log.
 6. "Logged — update" starts with empty answers and replaces the whole day.

@@ -1,0 +1,57 @@
+appId: com.femmie.app
+---
+# Daily log (flows.md section 5, non-period day): five answers, the done step, Back, Close.
+# Local data only: no network call is made, so production is never touched.
+# A picked answer shows for 250 ms before the step moves on, so every tap that follows a pick
+# first waits for the next question. "Good" and "Okay" label cards on several steps.
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 60000
+- tapOn: "Continue"
+- tapOn: "Skip for now"
+- assertVisible: "How long is your cycle?"
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "Start today"
+    timeout: 30000
+
+# Back on the first step closes the flow.
+- tapOn: "Start today"
+- assertVisible: "Step 1 of 5"
+- assertVisible: "How's today?"
+- takeScreenshot: daily-log-01-mood
+- tapOn: "Back"
+- assertVisible: "Start today"
+
+# Back keeps the answer, Close discards everything.
+- tapOn: "Start today"
+- tapOn: "Good"
+- assertVisible: "How's your energy?"
+- assertVisible: "Step 2 of 5"
+- tapOn: "Back"
+- assertVisible: "How's today?"
+- tapOn: "Close"
+- assertVisible: "Start today"
+
+# The full run.
+- tapOn: "Start today"
+- assertVisible: "How's today?"
+- tapOn: "Good"
+- assertVisible: "How's your energy?"
+- takeScreenshot: daily-log-02-energy
+- tapOn: "Okay"
+- assertVisible: "How did you sleep?"
+- takeScreenshot: daily-log-03-sleep
+- tapOn: "Great"
+- assertVisible: "Anything else?"
+- tapOn: "Cramps"
+- takeScreenshot: daily-log-04-symptoms
+- assertVisible: "Next"
+- tapOn: "Next"
+- assertVisible: "Logged for today"
+- takeScreenshot: daily-log-05-done
+- tapOn: "Done"
+- assertVisible: "Update today"

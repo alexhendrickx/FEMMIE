@@ -1,19 +1,15 @@
-import React, { useMemo, useState } from 'react';
-import {
-  Modal,
-  SafeAreaView,
-  View,
-  Text,
-  Pressable,
-  StyleSheet,
-  ScrollView,
-} from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Modal, SafeAreaView, View, Text, StyleSheet, ScrollView } from 'react-native';
 import { colors } from '../../theme/colors';
+import { fontSize, radius, spacing } from '../../theme/tokens';
 import { Button } from '../common/Button';
-import { Icon } from '../common/Icon';
+import { OptionCard } from '../common/OptionCard';
+import { Stepper } from '../common/Stepper';
 import { CATEGORY_MAP } from '../../data/categories';
 import { useLogStore } from '../../store/logStore';
-import type { DailyLog, MoodValue, FlowValue, ScaleValue } from '../../types/logging';
+import { hapticSelect, hapticSuccess } from '../../services/haptics';
+import type { MoodValue, FlowValue, ScaleValue } from '../../types/logging';
+import type { IconName } from '../../types/icons';
 import {
   buildFlowSteps,
   assembleEntries,
@@ -21,37 +17,51 @@ import {
   emptyAnswers,
   RITUAL_SYMPTOM_IDS,
   type FlowAnswers,
+  type FlowStepId,
 } from '../../lib/dailyFlow';
+import { LoggedCheck } from './LoggedCheck';
 
-const MOODS: { value: MoodValue; emoji: string; label: string }[] = [
-  { value: 'great', emoji: '😄', label: 'Great' },
-  { value: 'good', emoji: '🙂', label: 'Good' },
-  { value: 'okay', emoji: '😐', label: 'Okay' },
-  { value: 'low', emoji: '😟', label: 'Low' },
-  { value: 'bad', emoji: '😢', label: 'Rough' },
+/** How long a picked answer stays on screen before the step moves on. */
+const ADVANCE_MS = 250;
+const HINT_SINGLE = 'Pick the one that fits best.';
+const HINT_MULTI = 'Tap all that apply.';
+
+interface Option<V> {
+  value: V;
+  icon: IconName;
+  label: string;
+}
+
+const MOODS: Option<MoodValue>[] = [
+  { value: 'great', icon: 'moodGreat', label: 'Great' },
+  { value: 'good', icon: 'moodGood', label: 'Good' },
+  { value: 'okay', icon: 'moodOkay', label: 'Okay' },
+  { value: 'low', icon: 'moodLow', label: 'Low' },
+  { value: 'bad', icon: 'moodBad', label: 'Rough' },
 ];
 
-const FLOWS: { value: FlowValue | 'none'; label: string }[] = [
-  { value: 'light', label: 'Light' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'heavy', label: 'Heavy' },
-  { value: 'none', label: 'No flow' },
+const FLOWS: Option<FlowValue | 'none'>[] = [
+  { value: 'light', icon: 'flowLight', label: 'Light' },
+  { value: 'medium', icon: 'flowMedium', label: 'Medium' },
+  { value: 'heavy', icon: 'flowHeavy', label: 'Heavy' },
+  { value: 'none', icon: 'flowNone', label: 'No flow' },
 ];
 
-const ENERGY: { value: ScaleValue; emoji: string; label: string }[] = [
-  { value: 1, emoji: '🪫', label: 'Empty' },
-  { value: 2, emoji: '😮‍💨', label: 'Low' },
-  { value: 3, emoji: '😌', label: 'Okay' },
-  { value: 4, emoji: '🙂', label: 'Good' },
-  { value: 5, emoji: '⚡', label: 'High' },
+const ENERGY: Option<ScaleValue>[] = [
+  { value: 1, icon: 'energyEmpty', label: 'Empty' },
+  { value: 2, icon: 'energyLow', label: 'Low' },
+  { value: 3, icon: 'energyOkay', label: 'Okay' },
+  { value: 4, icon: 'energyGood', label: 'Good' },
+  { value: 5, icon: 'energyHigh', label: 'High' },
 ];
 
-const SLEEP: { value: ScaleValue; emoji: string; label: string }[] = [
-  { value: 1, emoji: '😣', label: 'Poor' },
-  { value: 2, emoji: '😕', label: 'Meh' },
-  { value: 3, emoji: '😐', label: 'Okay' },
-  { value: 4, emoji: '😴', label: 'Good' },
-  { value: 5, emoji: '😌', label: 'Great' },
+// One moon for every level: the label tells the five answers apart.
+const SLEEP: Option<ScaleValue>[] = [
+  { value: 1, icon: 'sleep', label: 'Poor' },
+  { value: 2, icon: 'sleep', label: 'Meh' },
+  { value: 3, icon: 'sleep', label: 'Okay' },
+  { value: 4, icon: 'sleep', label: 'Good' },
+  { value: 5, icon: 'sleep', label: 'Great' },
 ];
 
 interface DailyFlowProps {
@@ -77,6 +87,8 @@ export function DailyFlow({
   const steps = useMemo(() => buildFlowSteps({ isLikelyPeriod }), [isLikelyPeriod]);
   const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState<FlowAnswers>(emptyAnswers);
+  // The pending 250 ms advance after a single-choice tap; at most one at a time.
+  const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Insight is computed from history BEFORE today's entry is saved.
   const insight = useMemo(
@@ -84,7 +96,15 @@ export function DailyFlow({
     [logs, date],
   );
 
+  function cancelAdvance() {
+    if (advanceTimer.current) clearTimeout(advanceTimer.current);
+    advanceTimer.current = null;
+  }
+
+  useEffect(() => cancelAdvance, []);
+
   function reset() {
+    cancelAdvance();
     setStepIndex(0);
     setAnswers(emptyAnswers());
   }
@@ -99,8 +119,25 @@ export function DailyFlow({
   }
 
   function back() {
+    cancelAdvance();
     if (stepIndex === 0) close();
     else setStepIndex((i) => i - 1);
+  }
+
+  /** Single choice: save the answer, show it picked for a moment, then move on. Taps in between are ignored. */
+  function pick(update: (a: FlowAnswers) => FlowAnswers) {
+    if (advanceTimer.current) return;
+    hapticSelect();
+    setAnswers(update);
+    advanceTimer.current = setTimeout(() => {
+      advanceTimer.current = null;
+      next();
+    }, ADVANCE_MS);
+  }
+
+  function toggleSymptom(id: string) {
+    hapticSelect();
+    setAnswers((a) => ({ ...a, symptoms: { ...a.symptoms, [id]: !a.symptoms[id] } }));
   }
 
   function finish() {
@@ -115,84 +152,38 @@ export function DailyFlow({
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={close}>
       <SafeAreaView style={styles.safe}>
-        {/* Header: close + progress */}
-        <View style={styles.header}>
-          <Pressable onPress={back} hitSlop={12} accessibilityRole="button" accessibilityLabel="Back">
-            <Text style={styles.back}>‹</Text>
-          </Pressable>
-          <View style={styles.progressTrack}>
-            {steps.map((s, i) => (
-              <View
-                key={s}
-                style={[styles.progressSeg, i <= stepIndex && styles.progressSegActive]}
-              />
-            ))}
-          </View>
-          <Pressable onPress={close} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close">
-            <Text style={styles.close}>✕</Text>
-          </Pressable>
-        </View>
+        <Stepper variant="log" total={steps.length} current={stepIndex + 1} onBack={back} onClose={close} />
 
         <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
+          {step !== 'insight' && (
+            <StepHeader
+              eyebrow={`Step ${stepIndex + 1} of ${steps.length}`}
+              question={QUESTIONS[step]}
+              hint={step === 'symptoms' ? HINT_MULTI : HINT_SINGLE}
+            />
+          )}
+
           {step === 'mood' && (
-            <StepMood
-              value={answers.mood}
-              onPick={(mood) => {
-                setAnswers((a) => ({ ...a, mood }));
-                next();
-              }}
-            />
+            <Choices options={MOODS} value={answers.mood} onPick={(mood) => pick((a) => ({ ...a, mood }))} />
           )}
-
           {step === 'flow' && (
-            <StepFlow
-              value={answers.flow}
-              onPick={(flow) => {
-                setAnswers((a) => ({ ...a, flow }));
-                next();
-              }}
-            />
+            <Choices options={FLOWS} value={answers.flow} onPick={(flow) => pick((a) => ({ ...a, flow }))} />
           )}
-
           {step === 'energy' && (
-            <StepScale
-              question="How's your energy?"
-              options={ENERGY}
-              value={answers.energy}
-              onPick={(energy) => {
-                setAnswers((a) => ({ ...a, energy }));
-                next();
-              }}
-            />
+            <Choices options={ENERGY} value={answers.energy} onPick={(energy) => pick((a) => ({ ...a, energy }))} />
           )}
-
           {step === 'sleep' && (
-            <StepScale
-              question="How did you sleep?"
-              options={SLEEP}
-              value={answers.sleep}
-              onPick={(sleep) => {
-                setAnswers((a) => ({ ...a, sleep }));
-                next();
-              }}
-            />
+            <Choices options={SLEEP} value={answers.sleep} onPick={(sleep) => pick((a) => ({ ...a, sleep }))} />
           )}
-
           {step === 'symptoms' && (
             <StepSymptoms
               ids={RITUAL_SYMPTOM_IDS}
               selected={answers.symptoms}
-              onToggle={(id) =>
-                setAnswers((a) => ({
-                  ...a,
-                  symptoms: { ...a.symptoms, [id]: !a.symptoms[id] },
-                }))
-              }
+              onToggle={toggleSymptom}
               onNext={next}
             />
           )}
-
-          {step === 'insight' && <StepInsight insight={insight} onDone={finish} />}
+          {step === 'insight' && <StepInsight insight={insight} cycleDay={cycleDay} onDone={finish} />}
         </ScrollView>
       </SafeAreaView>
     </Modal>
@@ -201,95 +192,47 @@ export function DailyFlow({
 
 // ── Steps ─────────────────────────────────────────────────────────────────────
 
-function StepMood({ value, onPick }: { value?: MoodValue; onPick: (m: MoodValue) => void }) {
+const QUESTIONS: Record<Exclude<FlowStepId, 'insight'>, string> = {
+  flow: 'Period flow today?',
+  mood: "How's today?",
+  energy: "How's your energy?",
+  sleep: 'How did you sleep?',
+  symptoms: 'Anything else?',
+};
+
+function StepHeader({ eyebrow, question, hint }: { eyebrow: string; question: string; hint: string }) {
   return (
-    <View>
-      <Text style={styles.question}>How's today?</Text>
-      <View style={styles.moodRow}>
-        {MOODS.map((m) => {
-          const active = value === m.value;
-          return (
-            <Pressable
-              key={m.value}
-              onPress={() => onPick(m.value)}
-              style={[styles.moodItem, active && styles.moodItemActive]}
-              accessibilityRole="button"
-              accessibilityLabel={m.label}
-            >
-              <Text style={styles.moodEmoji}>{m.emoji}</Text>
-              <Text style={styles.moodLabel}>{m.label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
+    <View style={styles.stepHeader}>
+      <Text style={styles.eyebrow}>{eyebrow}</Text>
+      <Text style={styles.question} accessibilityRole="header">
+        {question}
+      </Text>
+      <Text style={styles.hint}>{hint}</Text>
     </View>
   );
 }
 
-function StepScale({
-  question,
+/** A column of large answer cards for one single-choice step. */
+function Choices<V extends string | number>({
   options,
   value,
   onPick,
 }: {
-  question: string;
-  options: { value: ScaleValue; emoji: string; label: string }[];
-  value?: ScaleValue;
-  onPick: (v: ScaleValue) => void;
+  options: Option<V>[];
+  value?: V;
+  onPick: (v: V) => void;
 }) {
   return (
-    <View>
-      <Text style={styles.question}>{question}</Text>
-      <View style={styles.moodRow}>
-        {options.map((o) => {
-          const active = value === o.value;
-          return (
-            <Pressable
-              key={o.value}
-              onPress={() => onPick(o.value)}
-              style={[styles.moodItem, active && styles.moodItemActive]}
-              accessibilityRole="button"
-              accessibilityLabel={o.label}
-            >
-              <Text style={styles.moodEmoji}>{o.emoji}</Text>
-              <Text style={styles.moodLabel}>{o.label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-    </View>
-  );
-}
-
-function StepFlow({
-  value,
-  onPick,
-}: {
-  value?: FlowValue | 'none';
-  onPick: (f: FlowValue | 'none') => void;
-}) {
-  return (
-    <View>
-      <Text style={styles.question}>Period flow today?</Text>
-      <View style={styles.pillColumn}>
-        {FLOWS.map((f) => {
-          const active = value === f.value;
-          return (
-            <Pressable
-              key={f.value}
-              onPress={() => onPick(f.value)}
-              style={[styles.bigPill, active && styles.bigPillActive]}
-              accessibilityRole="button"
-              accessibilityLabel={f.label}
-            >
-              <Text style={[styles.bigPillText, active && styles.bigPillTextActive]}>
-                {active ? '✓  ' : ''}
-                {f.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+    <View style={styles.choices}>
+      {options.map((o) => (
+        <OptionCard
+          key={o.value}
+          label={o.label}
+          icon={o.icon}
+          selected={value === o.value}
+          onPress={() => onPick(o.value)}
+        />
+      ))}
     </View>
   );
 }
@@ -308,26 +251,18 @@ function StepSymptoms({
   const anySelected = Object.values(selected).some(Boolean);
   return (
     <View>
-      <Text style={styles.question}>Anything else?</Text>
-      <View style={styles.symptomGrid}>
+      <View style={styles.chips}>
         {ids.map((id) => {
           const cat = CATEGORY_MAP.get(id);
           if (!cat) return null;
-          const active = !!selected[id];
           return (
-            <Pressable
+            <OptionCard
               key={id}
+              variant="chip"
+              label={cat.label}
+              selected={!!selected[id]}
               onPress={() => onToggle(id)}
-              style={[styles.symptomChip, active && styles.symptomChipActive]}
-              accessibilityRole="button"
-              accessibilityState={{ selected: active }}
-              accessibilityLabel={cat.label}
-            >
-              <Icon name={active ? 'check' : cat.icon} size={16} color={active ? colors.textLight : colors.text} />
-              <Text style={[styles.symptomLabel, active && styles.symptomLabelActive]}>
-                {cat.label}
-              </Text>
-            </Pressable>
+            />
           );
         })}
       </View>
@@ -336,18 +271,32 @@ function StepSymptoms({
   );
 }
 
-function StepInsight({ insight, onDone }: { insight: string | null; onDone: () => void }) {
+function StepInsight({
+  insight,
+  cycleDay,
+  onDone,
+}: {
+  insight: string | null;
+  cycleDay: number | null;
+  onDone: () => void;
+}) {
+  useEffect(() => {
+    hapticSuccess();
+  }, []);
   return (
     <View style={styles.insightWrap}>
-      <Text style={styles.check}>✓</Text>
-      <Text style={styles.insightTitle}>Logged for today</Text>
+      <LoggedCheck />
+      <Text style={styles.insightTitle} accessibilityRole="header">
+        Logged for today
+      </Text>
+      {cycleDay !== null ? <Text style={styles.cycleDay}>Day {cycleDay} of your cycle.</Text> : null}
       <View style={styles.insightCard}>
         <Text style={styles.insightLabel}>Insight of the day</Text>
         <Text style={styles.insightText}>
           {insight ?? 'Keep logging and your personal patterns will start to appear here.'}
         </Text>
       </View>
-      <Text style={styles.seeYou}>See you tomorrow 🌙</Text>
+      <Text style={styles.seeYou}>See you tomorrow</Text>
       <Button label="Done" onPress={onDone} style={styles.cta} />
     </View>
   );
@@ -355,102 +304,33 @@ function StepInsight({ insight, onDone }: { insight: string | null; onDone: () =
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    gap: 12,
-  },
-  back: { fontSize: 30, color: colors.textSecondary, width: 24, lineHeight: 32 },
-  close: { fontSize: 18, color: colors.textMuted, width: 24, textAlign: 'right' },
-  progressTrack: { flex: 1, flexDirection: 'row', gap: 6 },
-  progressSeg: {
-    flex: 1,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.border,
-  },
-  progressSegActive: { backgroundColor: colors.periodConfirmed },
-  body: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 40, flexGrow: 1 },
-  question: {
-    fontSize: 26,
-    fontWeight: '700',
-    color: colors.text,
-    textAlign: 'center',
-    marginBottom: 28,
-  },
+  body: { paddingHorizontal: spacing.xl, paddingTop: spacing.xxl, paddingBottom: 40, flexGrow: 1 },
+  stepHeader: { gap: 6, marginBottom: spacing.xl },
+  eyebrow: { fontSize: fontSize.body, fontWeight: '600', color: colors.link },
+  question: { fontSize: fontSize.question, fontWeight: '800', color: colors.text },
+  hint: { fontSize: fontSize.body, color: colors.textSecondary },
+  choices: { gap: 10 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
 
-  // Mood
-  moodRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  moodItem: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 14,
-    marginHorizontal: 3,
-    borderRadius: 16,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  moodItemActive: { borderColor: colors.periodConfirmed, backgroundColor: colors.fertileAccent },
-  moodEmoji: { fontSize: 30 },
-  moodLabel: { fontSize: 11, color: colors.textSecondary, marginTop: 6 },
-
-  // Flow
-  pillColumn: { gap: 12 },
-  bigPill: {
-    paddingVertical: 20,
-    borderRadius: 16,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-  },
-  bigPillActive: { backgroundColor: colors.periodConfirmed, borderColor: colors.periodConfirmed },
-  bigPillText: { fontSize: 17, fontWeight: '600', color: colors.text },
-  bigPillTextActive: { color: colors.textLight },
-
-  // Symptoms
-  symptomGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' },
-  symptomChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 24,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  symptomChipActive: { backgroundColor: colors.periodConfirmed, borderColor: colors.periodConfirmed },
-  symptomLabel: { fontSize: 15, color: colors.text },
-  symptomLabelActive: { color: colors.textLight, fontWeight: '600' },
-
-  // Insight
+  // Done
   insightWrap: { alignItems: 'center', flexGrow: 1, justifyContent: 'center' },
-  check: {
-    fontSize: 40,
-    color: colors.textLight,
-    width: 72,
-    height: 72,
-    lineHeight: 72,
+  insightTitle: {
+    fontSize: fontSize.question,
+    fontWeight: '800',
+    color: colors.text,
+    marginTop: spacing.lg,
     textAlign: 'center',
-    borderRadius: 36,
-    overflow: 'hidden',
-    backgroundColor: colors.periodConfirmed,
-    marginBottom: 20,
   },
-  insightTitle: { fontSize: 22, fontWeight: '700', color: colors.text, marginBottom: 20 },
+  cycleDay: { fontSize: fontSize.row, color: colors.textSecondary, marginTop: spacing.sm, textAlign: 'center' },
   insightCard: {
     width: '100%',
     backgroundColor: colors.surface,
-    borderRadius: 16,
+    borderRadius: radius.cta,
     borderWidth: 1,
     borderColor: colors.border,
     padding: 18,
-    marginBottom: 24,
+    marginTop: spacing.xxl,
+    marginBottom: spacing.xxl,
   },
   insightLabel: {
     fontSize: 12,
@@ -461,7 +341,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   insightText: { fontSize: 16, color: colors.text, lineHeight: 23 },
-  seeYou: { fontSize: 15, color: colors.textSecondary, marginBottom: 28 },
+  seeYou: { fontSize: fontSize.body, color: colors.textSecondary, marginBottom: 28 },
 
   // Shared
   cta: { marginTop: 28, alignSelf: 'stretch' },

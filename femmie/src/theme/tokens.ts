@@ -45,6 +45,8 @@ export const fontSize = {
   option: 18,
   /** Large title at the top of a tab. */
   largeTitle: 34,
+  /** The question on a daily-log step and its done title. */
+  question: 30,
 } as const;
 
 /** Smallest comfortable tap target, in points (Apple HIG, Material uses 48dp). */

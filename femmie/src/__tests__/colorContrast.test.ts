@@ -17,6 +17,17 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+describe('daily log contrast', () => {
+  it('keeps the eyebrow (link) and the picked chip text readable at 4.5:1', () => {
+    expect(contrast(colors.link, colors.background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(colors.link, colors.noticeBackground)).toBeGreaterThanOrEqual(4.5);
+  });
+  it('keeps secondary copy and the question readable on the ground', () => {
+    expect(contrast(colors.textSecondary, colors.background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(colors.text, colors.surface)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
 describe('call-to-action contrast', () => {
   it('white text on the action fill passes 4.5:1', () => {
     expect(contrast(colors.textLight, colors.actionFill)).toBeGreaterThanOrEqual(4.5);
