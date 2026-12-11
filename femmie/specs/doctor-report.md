@@ -23,7 +23,7 @@ All values come from `logStore` and `src/lib/cycle.ts`. Nothing is added that sh
 5. **Flow:** only if logged. Per period: heaviest flow logged, number of days with each flow level, clots yes/no days.
 6. **Symptoms:** only categories she logged in range. One line each: label, days logged, and how many days were rated 4 or 5 (scales), or days marked yes (booleans). Mood as counts per level. Sleep, energy, and other lifestyle categories follow the same rule. No averages across categories, no scores.
 7. **Estimated days:** a day with `seeded: true` (onboarding's stated last period) is marked "estimated" in the periods table.
-8. **Disclaimer (last line, every page footer):** "Made by Femmie from what the user logged. It describes her entries and is not medical advice or a diagnosis."
+8. **Disclaimer (the last line of the PDF):** "Made by Femmie from what the user logged. It describes her entries and is not medical advice or a diagnosis."
 
 Never in the report: free-text advice, "normal" or "abnormal", condition names, ovulation or fertility claims, PCOS or other flags, comparison with averages of other people, the account email, keys.
 
@@ -78,7 +78,7 @@ You tab, Settings, section "Your data": row "Doctor report" directly under "Expo
 - [ ] With 0 or 1 cycles the range is the stated-length estimate plus or minus 4 days and the summary line is absent.
 - [ ] Categories never logged in the range do not appear in the HTML at all.
 - [ ] A log with an unknown `categoryId` is skipped without a crash.
-- [ ] The HTML contains the disclaimer once per page footer and none of: "normal", "abnormal", "diagnos" outside the disclaimer, "PCOS", "ovulat", "fertile".
+- [ ] The HTML contains the disclaimer once, as the last line (iOS prints `position: fixed` footers once, not per page) and none of: "normal", "abnormal", "diagnos" outside the disclaimer, "PCOS", "ovulat", "fertile".
 - [ ] The HTML contains no `http`, `<script>`, `<link` or `@import`, and escapes `<`, `&` and quotes in every value.
 - [ ] `reportFileName` gives `femmie-report-YYYY-MM-DD.pdf` in the device's local date.
 - [ ] Range kinds 3, 6, 12 months and all time select the right periods; a period starting on the first day is included.
@@ -97,7 +97,7 @@ You tab, Settings, section "Your data": row "Doctor report" directly under "Expo
 - **One cycle:** one period row, no cycle length, no summary line, estimate with plus or minus 4 days and the basis "Based on the N-day cycle you set".
 - **Irregular cycles (spread 8 days or more):** the range is shown as is, with the existing note "Your cycles vary a lot, so this window is wide." No "irregular" label in the PDF.
 - **Cycles over 60 days:** kept (this is the gap in Clue's report). Over 1.8 times the median they get the footnote only.
-- **Very long history:** All time over 5 years is 60+ periods. The periods table paginates (CSS `page-break-inside: avoid` on rows, header repeats via `thead`), the symptoms section stays one block. Cap at 10 pages; beyond that the sheet suggests a shorter range. Built in memory, a few hundred KB of HTML.
+- **Very long history:** All time over 5 years is 60+ periods. The periods table paginates (CSS `page-break-inside: avoid` on rows, header repeats via `thead`), the symptoms section stays one block. A 10-page cap with a suggestion to pick a shorter range is a follow-up, not v1. Built in memory, a few hundred KB of HTML.
 - **Backdated or edited logs:** the report reads the store at the moment of tapping; nothing is cached.
 - **Seeded estimate only:** one period row marked "estimated".
 - **Time zone:** dates are the stored `YYYY-MM-DD` strings; "date made" uses the device's local date.

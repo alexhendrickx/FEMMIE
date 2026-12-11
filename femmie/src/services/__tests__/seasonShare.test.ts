@@ -26,7 +26,11 @@ jest.mock('expo-file-system', () => {
       mockFiles.delete(this.uri);
     }
   }
-  return { File, Paths: { cache: { uri: 'file:///cache/', list: () => mockCacheList } } };
+  class Directory {
+    exists = false;
+    delete() {}
+  }
+  return { File, Directory, Paths: { cache: { uri: 'file:///cache/', list: () => mockCacheList } } };
 });
 
 const mockShare = jest.fn();

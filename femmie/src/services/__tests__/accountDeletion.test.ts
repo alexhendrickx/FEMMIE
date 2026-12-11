@@ -52,6 +52,7 @@ jest.mock('../encryption', () => ({
 }));
 const mockCache: Array<{ name: string }> = [];
 let mockDeleteFails = false;
+let mockPrintDir = false;
 jest.mock('expo-file-system', () => {
   class File {
     name: string;
@@ -64,7 +65,16 @@ jest.mock('expo-file-system', () => {
       if (i >= 0) mockCache.splice(i, 1);
     }
   }
-  return { File, Paths: { cache: { list: () => [...mockCache] } } };
+  class Directory {
+    get exists() {
+      return mockPrintDir;
+    }
+    delete() {
+      if (mockDeleteFails) throw new Error('busy');
+      mockPrintDir = false;
+    }
+  }
+  return { File, Directory, Paths: { cache: { list: () => [...mockCache] } } };
 });
 jest.mock('../../utils/notifications', () => ({
   cancelBedtimeReminder: jest.fn(async () => void mockCalls.push('cancelReminder')),
@@ -104,6 +114,7 @@ beforeAll(async () => {
 beforeEach(() => {
   mockDeleteFails = false;
   mockCache.length = 0;
+  mockPrintDir = false;
   server.reset();
   mockKeychain.clear();
   mockCalls.length = 0;
@@ -376,6 +387,12 @@ describe('plaintext export leftovers', () => {
     addCache('femmie-export-2026-12-01.json');
     await deleteFromPhoneOnly();
     expect(mockCache).toEqual([]);
+  });
+
+  it('the wipe removes the expo-print cache directory (plaintext PDFs)', async () => {
+    mockPrintDir = true;
+    await deleteFromPhoneOnly();
+    expect(mockPrintDir).toBe(false);
   });
 
   it('a cleanup failure does not stop the other steps; the wipe reports LocalWipeError', async () => {

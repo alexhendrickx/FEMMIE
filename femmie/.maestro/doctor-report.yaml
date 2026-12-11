@@ -1,0 +1,126 @@
+appId: com.femmie.app
+env:
+  PREVIEW: "1 period, no full cycle yet"
+---
+# specs/doctor-report.md flow table: Settings row, range chips, preview line, share sheet, empty store.
+# The PDF is made on the phone and the share sheet is dismissed: nothing leaves the simulator.
+# The history screens cannot log past days, so onboarding seeds one period and the preview reads
+# "1 period, no full cycle yet". A run on a build with eight cycles in the store (see the spec's demo data) passes
+#   maestro test -e PREVIEW="9 periods, 8 cycles" .maestro/doctor-report.yaml
+# Steps 5 (app lock on) and 7 (temp file gone) need Face ID and a look at the cache: driven by hand.
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 60000
+- tapOn: "Continue"
+# The first of this month is always selectable; it seeds one period start.
+- tapOn:
+    text: "\\d{4}-\\d{2}-01"
+    index: 0
+- tapOn: "Next →"
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "Start today|Update today"
+    timeout: 20000
+
+# Log today (mood, energy, sleep, cramps) so the PDF has a symptoms section to read.
+- scrollUntilVisible:
+    element: "Start today"
+    direction: DOWN
+- scroll
+- tapOn: "Start today"
+- tapOn: "Good"
+- assertVisible: "How's your energy?"
+- tapOn: "Okay"
+- assertVisible: "How did you sleep?"
+- tapOn: "Great"
+- assertVisible: "Anything else?"
+- tapOn: "Cramps"
+- tapOn: "Next"
+- assertVisible: "Logged for today"
+- tapOn: "Done"
+- assertVisible: "Update today"
+
+# 1. The two rows of "Your data".
+- tapOn: "You"
+- tapOn: "Settings"
+- scroll
+- assertVisible: "Export my data"
+- assertVisible: "Doctor report"
+# The hint is the row's accessibility hint, so it is read on the screenshot, not asserted.
+- takeScreenshot: doctor-00-row
+
+# 2. The sheet: "Last 6 months" is the default.
+- tapOn: "Doctor report"
+- assertVisible: "A PDF of your periods, cycle lengths, and what you logged.*"
+- assertVisible: "The file is not encrypted.*"
+- assertVisible: "Create PDF"
+- assertVisible: "Cancel"
+- assertVisible:
+    text: "Last 6 months"
+    selected: true
+- takeScreenshot: doctor-01-sheet
+
+# 3. Another range: the chip is selected and the preview line follows.
+- tapOn: "Last 12 months"
+- assertVisible:
+    text: "Last 12 months"
+    selected: true
+- assertVisible:
+    text: "Last 6 months"
+    selected: false
+- assertVisible: "${PREVIEW}"
+- takeScreenshot: doctor-02-range-12-months
+
+# 6. The PDF is made and the OS share sheet opens with the dated file name.
+- tapOn: "Create PDF"
+- extendedWaitUntil:
+    visible: "femmie-report-\\d{4}-\\d{2}-\\d{2}"
+    timeout: 30000
+- takeScreenshot: doctor-03-share-sheet
+# The share sheet's X (top right of the sheet).
+- tapOn:
+    point: "93%,50%"
+- assertVisible: "Create PDF"
+- assertNotVisible: "Couldn't create the PDF. Try again."
+
+# The sheet keeps no state: after Cancel it opens on the default again.
+- tapOn: "Cancel"
+- assertNotVisible: "Create PDF"
+- tapOn: "Doctor report"
+- assertVisible:
+    text: "Last 6 months"
+    selected: true
+# Swipe down from the title: this sheet is tall, so the data-export swipe start would land on its body.
+- swipe:
+    start: 50%, 33%
+    end: 50%, 98%
+- assertNotVisible: "Create PDF"
+
+# 8. An empty store: the button is off and the sheet says so.
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 60000
+- tapOn: "Continue"
+- scrollUntilVisible:
+    element: "Skip for now"
+    direction: DOWN
+- tapOn: "Skip for now"
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "Start today"
+    timeout: 20000
+- tapOn: "You"
+- tapOn: "Settings"
+- scroll
+- tapOn: "Doctor report"
+- assertVisible: "Nothing to report yet."
+- assertVisible:
+    text: "Create PDF"
+    enabled: false
+- takeScreenshot: doctor-04-empty

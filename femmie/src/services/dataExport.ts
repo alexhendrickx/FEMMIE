@@ -3,7 +3,7 @@ import { CATEGORIES } from '../data/categories';
 import { buildExportCsv, buildExportJson, exportFileName, type ExportKind } from '../lib/exportData';
 import { useLogStore } from '../store/logStore';
 import { isLockOn } from '../store/appLockStore';
-import { authenticate } from './appLockAuth';
+import { authenticate, withAuthSuspended } from './appLockAuth';
 import { deleteExportLeftoversQuietly } from './exportCleanup';
 import { shareCacheFile } from './shareCacheFile';
 
@@ -35,9 +35,12 @@ export async function exportData(kind: ExportKind): Promise<ExportOutcome> {
   const content =
     kind === 'json' ? buildExportJson({ logs, cycleLengthPref }, now) : buildExportCsv(logs, CATEGORIES);
 
-  await shareCacheFile(new File(Paths.cache, exportFileName(kind, now)), content, {
-    ...TYPES[kind],
-    dialogTitle: 'Export your data',
-  });
+  // Suspended for the whole write-and-share, so the share sheet never opens over the lock screen.
+  await withAuthSuspended(() =>
+    shareCacheFile(new File(Paths.cache, exportFileName(kind, now)), content, {
+      ...TYPES[kind],
+      dialogTitle: 'Export your data',
+    }),
+  );
   return 'shared';
 }

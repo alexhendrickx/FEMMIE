@@ -26,7 +26,11 @@ jest.mock('expo-file-system', () => {
       mockFiles.delete(this.uri);
     }
   }
-  return { File, Paths: { cache: { uri: 'file:///cache/', list: () => mockCacheList } } };
+  class Directory {
+    exists = false;
+    delete() {}
+  }
+  return { File, Directory, Paths: { cache: { uri: 'file:///cache/', list: () => mockCacheList } } };
 });
 
 const mockShare = jest.fn();
@@ -81,6 +85,19 @@ it('writes the file, shares it, then deletes it', async () => {
   expect(mockShare).toHaveBeenCalledWith(expect.stringMatching(/femmie-export-\d{4}-\d{2}-\d{2}\.json$/), expect.anything());
   expect(mockFiles.size).toBe(0);
   expect(mockOps.at(-1)).toMatch(/^delete:/);
+});
+
+it('keeps the shield suspended around the whole write-and-share', async () => {
+  const spy = jest
+    .spyOn(require('../appLockAuth'), 'withAuthSuspended')
+    .mockImplementation(async (fn: unknown) => {
+      mockOps.push('suspend');
+      return (fn as () => Promise<unknown>)();
+    });
+  await exportData('json');
+  expect(mockOps.indexOf('suspend')).toBeGreaterThanOrEqual(0);
+  expect(mockOps.indexOf('suspend')).toBeLessThan(mockOps.indexOf('create'));
+  spy.mockRestore();
 });
 
 it('deletes leftovers from a crashed export first', async () => {
