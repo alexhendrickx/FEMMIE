@@ -6,7 +6,7 @@ import {
   type PrivacyState,
 } from '../privacyCopy';
 import * as privacyModule from '../privacyCopy';
-import { SIGN_IN_COPY } from '../backupStatus';
+import { ENABLE_COPY, SIGN_IN_COPY } from '../backupStatus';
 
 const STATES: PrivacyState[] = ['none', 'on', 'paused'];
 
@@ -90,6 +90,11 @@ describe('privacy claims stay consistent with the legacy sign-in (claims check r
       expect(t).not.toMatch(/never your password/i);
       if (s !== 'none') expect(t).toContain(SIGN_IN_COPY.legacyLink);
     }
+  });
+
+  it('the backup password helper never claims the password stays on the phone, and names the legacy link', () => {
+    expect(ENABLE_COPY.passwordHelper).not.toMatch(/never leaves/i);
+    expect(ENABLE_COPY.passwordHelper).toContain(SIGN_IN_COPY.legacyLink);
   });
 
   it('names both key stores, not only the iOS Keychain', () => {

@@ -179,25 +179,42 @@ describe('recapSummary (private, in-app only)', () => {
 
 describe('shareBand', () => {
   const year = 2026;
-  it('never draws "between": a month of missed periods is the empty track', () => {
-    const between = Array<'between'>(365 - 59).fill('between');
-    const out = shareBand([...Array<'winter'>(31).fill('winter'), ...Array<'spring'>(28).fill('spring'), ...between], year);
+  const run = <T extends string | null>(n: number, v: T) => Array<T>(n).fill(v);
+  it('never draws "between": a gap at the end takes the season before it', () => {
+    const out = shareBand([...run(31, 'winter'), ...run(28, 'spring'), ...run(365 - 59, 'between')], year);
     expect(out).toHaveLength(365);
     expect(out).not.toContain('between');
+    expect(out).not.toContain(null);
     expect(new Set(out.slice(0, 31))).toEqual(new Set(['winter']));
-    expect(new Set(out.slice(31, 59))).toEqual(new Set(['spring']));
-    expect(new Set(out.slice(59))).toEqual(new Set([null]));
+    expect(new Set(out.slice(31))).toEqual(new Set(['spring']));
   });
-  it('a mid-year run of missed periods shows as empty, never as "between" (the gap itself is an open owner question)', () => {
-    const d = [...Array<'winter'>(31).fill('winter'), ...Array<'between'>(59).fill('between'), ...Array<'summer'>(275).fill('summer')];
+  it('a mid-year gap takes the season before it', () => {
+    const out = shareBand([...run(31, 'winter'), ...run(59, 'between'), ...run(275, 'summer')], year);
+    expect(out).not.toContain(null);
+    expect(new Set(out.slice(31, 90))).toEqual(new Set(['winter']));
+    expect(new Set(out.slice(90))).toEqual(new Set(['summer']));
+  });
+  it('a gap at the start takes the season after it', () => {
+    const out = shareBand([...run(59, null), ...run(306, 'autumn')], year);
+    expect(new Set(out)).toEqual(new Set(['autumn']));
+  });
+  it('two gaps each take the season before them; a leading one the season after', () => {
+    const d = [...run(31, null), ...run(28, 'spring'), ...run(31, 'between'), ...run(30, 'summer'), ...run(31, null), ...run(214, 'between')];
     const out = shareBand(d, year);
-    expect(out).not.toContain('between');
-    expect(new Set(out.slice(31, 90))).toEqual(new Set([null]));
+    expect(out).not.toContain(null);
+    expect(new Set(out.slice(0, 59))).toEqual(new Set(['spring']));
+    expect(new Set(out.slice(59, 90))).toEqual(new Set(['spring']));
+    expect(new Set(out.slice(90, 120))).toEqual(new Set(['summer']));
+    expect(new Set(out.slice(120))).toEqual(new Set(['summer']));
+  });
+  it('a year with no season at all stays empty', () => {
+    expect(new Set(shareBand([...run(365, null)], year))).toEqual(new Set([null]));
+    expect(new Set(shareBand([...run(365, 'between')], year))).toEqual(new Set([null]));
   });
   it('lets a real season win a month that is mostly "between"', () => {
     const march = [...Array<'between'>(25).fill('between'), ...Array<'summer'>(6).fill('summer')];
     const out = shareBand([...Array<null>(59).fill(null), ...march, ...Array<null>(365 - 90).fill(null)], year);
-    expect(new Set(out.slice(59, 90))).toEqual(new Set(['summer']));
+    expect(new Set(out)).toEqual(new Set(['summer']));
   });
   it('still blurs to months', () => {
     const a = [...Array<'winter'>(5).fill('winter'), ...Array<'spring'>(26).fill('spring'), ...Array<null>(334).fill(null)];

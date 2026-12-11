@@ -108,7 +108,7 @@ Entry point: You → Settings → **Backup** section (replaces "Account"). The f
   - "Your logs are encrypted on this phone before they are sent."
   - "We can't read your backup. Resetting your password by email does not unlock it."
   - "Apple Health data and app settings stay on this phone."
-- Fields: "Email", "Password" (helper: "At least 10 characters. Your password never leaves this phone."), "Repeat password"
+- Fields: "Email", "Password" (helper: "At least 10 characters. Your phone turns it into a sign-in code, and we never get the password itself, unless you choose \"Sign in the old way\"."), "Repeat password"
 - Notice above the button: "If you forget your password, only your recovery code can unlock your backup. You get it on the next screen."
 - Button: "Turn on backup". While working: "Securing your backup…"
 - Link: "I already have a backup"

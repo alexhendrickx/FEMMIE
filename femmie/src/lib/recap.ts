@@ -115,15 +115,22 @@ export function blurByMonth(days: readonly (SeasonId | null)[], year: number): (
 
 /**
  * The band the shared card draws (D-049, D-050): "between" days (a late or missing period) count as no
- * season, then the year is blurred to months. A month with no real season shows the empty track, the
- * same as the months before tracking began. This only stops "between" being named or coloured. A run of
- * empty months after coloured ones still shows as a gap (open question for the owner, D-050).
+ * season, the year is blurred to months, then every empty stretch takes a neighbour's season. A gap
+ * in the middle or at the end takes the season before it, a gap at the start takes the season after
+ * it, so the card never shows a gap, which could only mean missed periods. A year with no season at
+ * all stays empty (assumption: nothing to carry over, and the card is not offered without data).
  */
 export function shareBand(days: readonly (SeasonId | null)[], year: number): (SeasonId | null)[] {
-  return blurByMonth(
+  const blurred = blurByMonth(
     days.map((s) => (s === 'between' ? null : s)),
     year,
   );
+  const firstIdx = blurred.findIndex((s) => s !== null);
+  if (firstIdx === -1) return blurred;
+  const out = [...blurred];
+  for (let i = 0; i < firstIdx; i += 1) out[i] = blurred[firstIdx];
+  for (let i = firstIdx; i < out.length; i += 1) if (out[i] === null) out[i] = out[i - 1];
+  return out;
 }
 
 export interface BandRun {
