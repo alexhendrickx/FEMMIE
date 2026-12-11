@@ -1,0 +1,37 @@
+appId: com.femmie.app
+---
+# Regression for the Hermes Release `ReferenceError: Buffer` bug: no device key was
+# created, nothing persisted, and every relaunch started at onboarding.
+# Local data only: no network call is made, so production is never touched.
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 60000
+- tapOn: "Continue"
+- assertVisible: "When did your last period start?"
+- tapOn: "Skip for now"
+- assertVisible: "How long is your cycle?"
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "Start today"
+    timeout: 30000
+- takeScreenshot: 01-today-after-onboarding
+- tapOn: "Start today"
+- tapOn: "Good"
+- tapOn: "Good"
+- tapOn: "Good"
+- tapOn: "Cramps"
+- tapOn: "Next"
+- assertVisible: "Logged for today"
+- takeScreenshot: 02-logged
+- tapOn: "Done"
+- assertVisible: "Update today"
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Update today"
+    timeout: 30000
+- assertNotVisible: "Continue"
+- takeScreenshot: 03-after-relaunch

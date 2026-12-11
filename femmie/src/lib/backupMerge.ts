@@ -2,6 +2,7 @@
  * Pure rules for the encrypted backup: the plaintext envelope, last-write-wins merge,
  * the onboarding-seed rule and the dirty-day selection. No crypto, no network, no store.
  */
+import { utf8Encode } from './bytes';
 import type { DailyLog } from '../types/logging';
 import type { BackupRecord } from '../types/backup';
 
@@ -21,7 +22,7 @@ export interface LocalBackupState {
 const DATE_SHAPE = /^\d{4}-\d{2}-\d{2}$/;
 
 function utf8Length(text: string): number {
-  return new TextEncoder().encode(text).length;
+  return utf8Encode(text).length;
 }
 
 /** The JSON that gets encrypted, padded so its length does not show how much was logged. */
