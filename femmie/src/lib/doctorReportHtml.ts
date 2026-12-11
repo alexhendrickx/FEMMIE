@@ -83,7 +83,7 @@ function symptomText(copy: ReportCopy, line: SymptomLine): string {
     case 'boolean':
       return fill(copy.boolean, { days: dayCount(copy, line.days), yes: line.yes });
     case 'mood':
-      return fill(copy.mood, { days: dayCount(copy, line.days), levels: line.levels.map((l) => `${l.level} ${l.count}`).join(', ') });
+      return fill(copy.mood, { days: dayCount(copy, line.days), levels: line.levels.map((l) => `${l.count} ${l.level}`).join(', ') });
     case 'count':
       return fill(copy.count, { days: dayCount(copy, line.days) });
   }
