@@ -2,6 +2,12 @@
 
 Repo `alexhendrickx/FEMMIE`. This session started at 12:15 to plan the merge round for #35 to #66. While it worked, the round was already running: by 12:35, #35 to #57 were merged in the `TODO.md` order. #43 and #46 were merged after a conflict was resolved on their branches. This note covers what is left and what the review found. It merged and pushed nothing.
 
+**Update 12:40:** the round is finished. #58 to #66 are merged too, so all of #35 to #66 are on `main`, #66 included, before the hold below took effect. The owner chose the recommendations (D-050, D-051). They are built on two branches off `main`:
+- `fix/review-2026-12-11` fixes the password claim, names both key stores, and deletes the Android share file on return or after 60 s.
+- `fix/recap-band-privacy` makes the shared recap draw missed periods as empty, with a guard test.
+
+The rest of this note is the plan as written at 12:35.
+
 **Short version:**
 
 1. Merge #58, #59 and #60. Fix one conflict in #58 first.
