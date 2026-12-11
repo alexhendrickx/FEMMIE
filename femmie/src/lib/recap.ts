@@ -1,0 +1,139 @@
+import { addDays, extractPeriodStarts, isIsoDate } from './cycle';
+import { SEASON_IDS, seasonFor, type SeasonId } from './season';
+import type { DailyLog } from '../types/logging';
+
+/**
+ * The yearly recap (specs/season-card.md, "Where it appears" 3, D-048). Pure: no react-native.
+ * Dates are `YYYY-MM-DD` strings on the device's local calendar, never `Date` getters.
+ */
+
+/** A year needs this many logged days before a recap is offered (a thinner year says too little). */
+export const RECAP_MIN_DAYS = 60;
+
+/** The You row shows from 20 December until 31 January (month-day, local). */
+export const RECAP_WINDOW = { from: '12-20', to: '01-31' } as const;
+
+export const RECAP_COPY = {
+  row: 'Your year in seasons',
+  rowHint: 'Look back on your year',
+  screenTitle: 'Your year',
+  cardLine: 'A year of listening in.',
+  private: 'This page stays on your phone.',
+  share: 'Share...',
+  shareNote: 'Made on your phone. No dates, no numbers.',
+  outside: 'Once shared, the image is outside Femmie.',
+  error: "Couldn't create the image. Try again.",
+  report: 'Make a doctor report',
+} as const;
+
+export function isLeapYear(year: number): boolean {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
+export function daysInYear(year: number): number {
+  return isLeapYear(year) ? 366 : 365;
+}
+
+const pad4 = (year: number) => String(year).padStart(4, '0');
+
+/** The year whose recap shows today, or null outside the window. 20 to 31 December: this year; January: last year. */
+export function recapWindowYear(today: string): number | null {
+  if (!isIsoDate(today)) return null;
+  const monthDay = today.slice(5);
+  const year = Number(today.slice(0, 4));
+  if (monthDay >= RECAP_WINDOW.from) return year;
+  if (monthDay <= RECAP_WINDOW.to) return year - 1;
+  return null;
+}
+
+/** Days with a log in `year`. The one log onboarding seeds for the stated last period is a placeholder, not a logged day. */
+export function loggedDaysInYear(logs: Record<string, Pick<DailyLog, 'seeded'>>, year: number): number {
+  const prefix = `${pad4(year)}-`;
+  let n = 0;
+  for (const date of Object.keys(logs)) {
+    if (date.startsWith(prefix) && isIsoDate(date) && logs[date].seeded !== true) n += 1;
+  }
+  return n;
+}
+
+export function yearQualifies(logs: Record<string, Pick<DailyLog, 'seeded'>>, year: number): boolean {
+  return loggedDaysInYear(logs, year) >= RECAP_MIN_DAYS;
+}
+
+/** Every year with a recap to offer, newest first. */
+export function qualifyingYears(logs: Record<string, Pick<DailyLog, 'seeded'>>): number[] {
+  const years = new Set<number>();
+  for (const date of Object.keys(logs)) {
+    if (isIsoDate(date)) years.add(Number(date.slice(0, 4)));
+  }
+  return [...years].filter((y) => yearQualifies(logs, y)).sort((a, b) => b - a);
+}
+
+/** The year the You row opens today, or null: inside the window and only for a year that qualifies. */
+export function recapYouYear(logs: Record<string, Pick<DailyLog, 'seeded'>>, today: string): number | null {
+  const year = recapWindowYear(today);
+  return year !== null && yearQualifies(logs, year) ? year : null;
+}
+
+/**
+ * The season of each day of `year` (index 0 is 1 January), or null for a day before her first period.
+ * Each day is judged as it was that day: only the period starts on or before it are known, the same
+ * input the Today row had then.
+ */
+export function seasonsOfYear(starts: string[], year: number, cycleLengthPref: number): (SeasonId | null)[] {
+  const first = `${pad4(year)}-01-01`;
+  const out: (SeasonId | null)[] = [];
+  let known = 0;
+  for (let i = 0; i < daysInYear(year); i += 1) {
+    const day = addDays(first, i);
+    while (known < starts.length && starts[known] <= day) known += 1;
+    out.push(seasonFor({ starts: starts.slice(0, known), today: day, cycleLengthPref }));
+  }
+  return out;
+}
+
+export interface BandRun {
+  season: SeasonId | null;
+  /** Day index of the first day, 0 = 1 January. */
+  from: number;
+  length: number;
+}
+
+/** The days folded into runs of the same season: what the band draws. */
+export function bandRuns(days: readonly (SeasonId | null)[]): BandRun[] {
+  const runs: BandRun[] = [];
+  days.forEach((season, i) => {
+    const last = runs[runs.length - 1];
+    if (last && last.season === season) last.length += 1;
+    else runs.push({ season, from: i, length: 1 });
+  });
+  return runs;
+}
+
+export interface RecapSummary {
+  loggedDays: number;
+  /** Periods that started in the year. */
+  cycles: number;
+  /** Days in each season. */
+  seasonDays: Record<SeasonId, number>;
+}
+
+/** The counts for the private in-app recap. Never drawn on the shared card. */
+export function recapSummary(logs: Record<string, DailyLog>, year: number, cycleLengthPref: number): RecapSummary {
+  const starts = extractPeriodStarts(Object.values(logs));
+  const prefix = `${pad4(year)}-`;
+  const seasonDays = Object.fromEntries(SEASON_IDS.map((s) => [s, 0])) as Record<SeasonId, number>;
+  for (const season of seasonsOfYear(starts, year, cycleLengthPref)) {
+    if (season) seasonDays[season] += 1;
+  }
+  return {
+    loggedDays: loggedDaysInYear(logs, year),
+    cycles: starts.filter((s) => s.startsWith(prefix)).length,
+    seasonDays,
+  };
+}
+
+/** The recap's own screen reader line for the card: the year and the band, no numbers beyond the year. */
+export function recapCardLabel(year: number): string {
+  return `Year card: ${year}. A band of the seasons you lived. ${RECAP_COPY.cardLine}`;
+}
