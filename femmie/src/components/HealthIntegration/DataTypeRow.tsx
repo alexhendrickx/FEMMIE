@@ -54,7 +54,7 @@ export const DataTypeRow = memo(function DataTypeRow({
         value={!paused}
         onValueChange={(enabled) => onToggle(dataType.id, enabled)}
         trackColor={{ false: colors.border, true: colors.periodConfirmed + '60' }}
-        thumbColor={!paused ? colors.periodConfirmed : colors.textMuted}
+        thumbColor={!paused ? colors.periodConfirmed : colors.textDisabled}
         accessibilityRole="switch"
         accessibilityLabel={`${paused ? 'Enable' : 'Disable'} ${dataType.label} sync`}
         accessibilityState={{ checked: !paused }}

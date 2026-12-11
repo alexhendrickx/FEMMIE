@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   number: { fontSize: fontSize.row, fontWeight: '400', color: colors.text },
   numberFilled: { fontWeight: '700', color: colors.textLight },
   numberToday: { fontWeight: '800', color: colors.link },
-  numberOff: { color: colors.textMuted },
+  numberOff: { color: colors.textDisabled },
   dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: 'transparent' },
   dotLogged: { backgroundColor: colors.periodConfirmed },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg, marginTop: spacing.sm + 2, paddingHorizontal: spacing.sm },
