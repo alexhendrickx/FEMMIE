@@ -19,6 +19,8 @@ function walk(dir: string): string[] {
 const FILES = [
   'lib/season.ts',
   'lib/seasonCard.ts',
+  'lib/recap.ts',
+  'lib/recapCard.ts',
   'lib/pngMetadata.ts',
   'theme/seasons.ts',
   'store/seasonStore.ts',
@@ -29,7 +31,7 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), 'utf8');
 
 describe('season card privacy', () => {
   it('finds the season files', () => {
-    expect(FILES.length).toBeGreaterThanOrEqual(7);
+    expect(FILES.length).toBeGreaterThanOrEqual(9);
     for (const f of FILES) expect(fs.existsSync(path.join(root, f))).toBe(true);
   });
   it('calls no console method', () => {
@@ -39,12 +41,25 @@ describe('season card privacy', () => {
     expect(FILES.filter((f) => /fetch\(|XMLHttpRequest|supabase|analytics|breadcrumb|Sentry/i.test(read(f)))).toEqual([]);
   });
   it('draws no date or cycle number: the card component reads no log, store or date helper', () => {
-    const card = FILES.filter((f) => f.startsWith('components/Season/SeasonCard'));
+    const card = FILES.filter((f) => /^components\/Season\/(Season|Recap)Card/.test(f));
     expect(card.length).toBeGreaterThan(0);
     for (const f of card) {
       const imports = read(f).match(/from '[^']+'/g) ?? [];
       expect(imports.filter((i) => /store|services|health|utils|CycleCalendar|lib\/cycle|lib\/dayDetail/.test(i))).toEqual([]);
     }
+  });
+  it('draws no count on the recap card: it takes the year and the season days, nothing else', () => {
+    const card = read('components/Season/RecapCard.tsx');
+    expect(card).not.toMatch(/summary|loggedDays|cycles|seasonDays|length\}/);
+    // The only text nodes: the brand, the year, the line and the endorsement.
+    expect((card.match(/<SvgText\b/g) ?? []).length).toBe(4);
+    expect(card).toMatch(/\{String\(year\)\}/);
+    expect(card).toMatch(/RECAP_COPY\.cardLine/);
+  });
+  it('keeps the counts on the in-app screen, outside the capture', () => {
+    const screen = read('components/Season/RecapScreen.tsx');
+    expect(screen).toMatch(/recapSummary/);
+    expect(screen.match(/<RecapCard[^>]*summary/g)).toBeNull();
   });
   it('would catch a console call', () => {
     expect(/\bconsole\s*\./.test("console.log(season)")).toBe(true);

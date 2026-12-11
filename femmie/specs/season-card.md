@@ -147,3 +147,11 @@ Partner sharing (later, D-047); a feed, friends or any social graph; posting to 
 2. Four seasons. In the preview she can switch the season name off.
 3. The shared yearly recap has no numbers.
 4. Entry: a permanent row on Today, plus a dot when a new season starts. No notifications.
+
+## Yearly recap, as built (assumptions, owner to confirm)
+
+- A logged day is a day with a log; the one placeholder log onboarding seeds for the stated last period does not count toward the 60.
+- 20 to 31 December shows this year, January shows last year (local dates). Settings, "Your data" shows one "Your year in seasons" row per year with 60 or more logged days, newest first.
+- Each day of the band is judged as it was that day (only the period starts up to that day), so the band matches what the Today row showed then. Days before her first period are an empty track.
+- The recap is a screen on the You stack; it keeps no state of its own and writes nothing. The share file is `femmie-recap.png`, deleted on every exit, with the same PNG metadata gate as the season card.
+- Decided (D-049): the shared band is blurred to months. Each month takes its most common season (`blurByMonth`), so no day-level timing can be read off it. The private in-app recap keeps the day band.

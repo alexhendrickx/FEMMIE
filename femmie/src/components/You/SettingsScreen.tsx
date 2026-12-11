@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLogStore } from '../../store/logStore';
 import { scheduleBedtimeReminder, cancelBedtimeReminder } from '../../utils/notifications';
@@ -11,15 +11,20 @@ import { Card } from '../common/Card';
 import { SettingsRow } from '../common/SettingsRow';
 import { DoctorReportSheet } from './DoctorReportSheet';
 import { ExportSheet } from './ExportSheet';
+import { RECAP_COPY, qualifyingYears } from '../../lib/recap';
 import { useAppLockStore } from '../../store/appLockStore';
 import { authenticate, getEnrolledLevel, getLockInfo, type LockInfo } from '../../services/appLockAuth';
 import { lockCopy, mayChangeLock } from '../../lib/appLock';
 
 interface SettingsScreenProps {
   onOpenBackup: (step: BackupStep) => void;
+  /** Opens the yearly recap of a year with enough logged days. */
+  onOpenRecap: (year: number) => void;
 }
 
-export function SettingsScreen({ onOpenBackup }: SettingsScreenProps) {
+export function SettingsScreen({ onOpenBackup, onOpenRecap }: SettingsScreenProps) {
+  const logs = useLogStore((s) => s.logs);
+  const recapYears = useMemo(() => qualifyingYears(logs), [logs]);
   const reminderEnabled = useLogStore((s) => s.reminderEnabled);
   const setReminder = useLogStore((s) => s.setReminder);
   const phaseContentMuted = useLogStore((s) => s.phaseContentMuted);
@@ -116,6 +121,16 @@ export function SettingsScreen({ onOpenBackup }: SettingsScreenProps) {
             hint="A PDF for your appointment"
             onPress={() => setReportOpen(true)}
           />
+          {recapYears.map((year) => (
+            <SettingsRow
+              key={year}
+              icon="leaf"
+              tile="tileIndigo"
+              label={RECAP_COPY.row}
+              hint={String(year)}
+              onPress={() => onOpenRecap(year)}
+            />
+          ))}
         </Card>
       </View>
 

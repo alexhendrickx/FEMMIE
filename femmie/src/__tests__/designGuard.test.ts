@@ -131,7 +131,7 @@ describe('SettingsRow', () => {
   it('is used by the Settings rows and the You list', () => {
     const settings = FILES.find((f) => rel(f.rel) === 'components/You/SettingsScreen.tsx')!.source;
     const you = FILES.find((f) => rel(f.rel) === 'components/You/YouScreen.tsx')!.source;
-    expect(settings.match(/<SettingsRow\b/g)).toHaveLength(5);
+    expect(settings.match(/<SettingsRow\b/g)).toHaveLength(6);
     expect(you).toMatch(/<SettingsRow\b/);
   });
   it('keeps the old SettingsToggleRow and SettingsLinkRow gone', () => {
@@ -226,7 +226,11 @@ describe('SeasonCard', () => {
     expect(card()).toMatch(/theme\/seasons/);
     expect(card()).toMatch(/lib\/seasonCard/);
     expect(card().match(/<Svg\s/g)).toHaveLength(1);
-    expect(Object.keys(offenders(/<Svg\s/g)).filter((f) => f.startsWith('components/Season/'))).toEqual(['components/Season/SeasonCard.tsx']);
+    // The recap card is the one other drawing: its own block, with its own guard below.
+    expect(Object.keys(offenders(/<Svg\s/g)).filter((f) => f.startsWith('components/Season/')).sort()).toEqual([
+      'components/Season/RecapCard.tsx',
+      'components/Season/SeasonCard.tsx',
+    ]);
   });
   it('is shown twice by the share sheet, as the preview and as the capture, with the same props', () => {
     expect(sheet().match(/<SeasonCard\b/g)).toHaveLength(2);
@@ -240,6 +244,39 @@ describe('SeasonCard', () => {
   it('has a handbook card', () => {
     const cards = fs.readFileSync(path.join(path.resolve(SRC, '..', '..'), 'designsysteem', 'components.mjs'), 'utf8');
     expect(cards).toContain("file: 'components/Season/SeasonCard.tsx'");
+  });
+});
+
+describe('RecapCard', () => {
+  // The yearly recap: a screen on the You stack with the same card shown twice (preview and capture).
+  const card = () => FILES.find((f) => rel(f.rel) === 'components/Season/RecapCard.tsx')!.source;
+  const screen = () => FILES.find((f) => rel(f.rel) === 'components/Season/RecapScreen.tsx')!.source;
+  it('is drawn once, from theme/seasons and lib/recapCard, with no colour or layout literal', () => {
+    expect(card()).toMatch(/theme\/seasons/);
+    expect(card()).toMatch(/lib\/recapCard/);
+    expect(card().match(/<Svg\s/g)).toHaveLength(1);
+  });
+  it('is shown twice by the recap screen, as the preview and as the capture, with the same data', () => {
+    expect(screen().match(/<RecapCard\b/g)).toHaveLength(2);
+    expect(screen().match(/year=\{year\} days=\{days\} scheme=\{scheme\}/g)).toHaveLength(2);
+  });
+  it('is built from Button, LinkButton and Card, and the capture is hidden from accessibility', () => {
+    expect(screen()).toMatch(/<Button\b/);
+    expect(screen()).toMatch(/<LinkButton\b/);
+    expect(screen()).toMatch(/<Card\b/);
+    expect(screen()).toMatch(/accessibilityElementsHidden/);
+    expect(screen()).toMatch(/no-hide-descendants/);
+  });
+  it('opens from the You list and from Settings "Your data", both through the one stack route', () => {
+    const you = FILES.find((f) => rel(f.rel) === 'components/You/YouScreen.tsx')!.source;
+    const settings = FILES.find((f) => rel(f.rel) === 'components/You/SettingsScreen.tsx')!.source;
+    expect(you).toMatch(/<RecapScreen\b/);
+    expect(you).toMatch(/openRecap/);
+    expect(settings).toMatch(/onOpenRecap\(year\)/);
+  });
+  it('has a handbook card', () => {
+    const cards = fs.readFileSync(path.join(path.resolve(SRC, '..', '..'), 'designsysteem', 'components.mjs'), 'utf8');
+    expect(cards).toContain("file: 'components/Season/RecapCard.tsx'");
   });
 });
 
