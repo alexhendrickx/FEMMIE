@@ -188,7 +188,7 @@ Entry point: You → Settings → **Backup** section (replaces "Account"). The f
 ### Privacy screen
 Rendered from a pure `privacyCopy(state)` so tests can check every variant. `state` is `'none'` (no session and no known backup), `'on'` (backup enabled on this phone) or `'paused'` (a session or a known backup exists, but this phone is not backing up).
 - "What Femmie stores": the four rows stay. "Encryption key" stays "Your personal data key, kept in the iOS Keychain on this phone. We never receive it." (true: the device key is never uploaded).
-- New row there: "Backup key" / "Only if you turn on backup. A second key that locks your backup. It leaves this phone only after it is locked with your password and with your recovery code, so we can't use it."
+- New row there: "Backup key" / "Only if you turn on backup. A second key that locks your backup. It leaves this phone only after it is locked with your password, and with your recovery code if you create one, so we can't use it." (Matches `privacyCopy.ts`. Accounts that chose "Sign in the old way" are the exception: see E12 and the note under Keys and derivation.)
 - "Where it lives":
   - "On this phone, encrypted" / "Everything you log is stored on this phone, encrypted with your key."
   - `none`: "Backup: off" / "Nothing is uploaded. If you turn on backup in Settings, your logs are encrypted on this phone first and only the encrypted copy is sent."
@@ -213,7 +213,7 @@ Rendered from a pure `privacyCopy(state)` so tests can check every variant. `sta
 ## Data and API
 
 ### Keys and derivation
-Why split derivation: the server needs something to check at login, and the phone needs a key the server never sees. Deriving both from one Argon2id pass gives one password to remember while the server only learns the login half. Bitwarden derives its login hash and its vault key from one master password in the same way.
+Why split derivation: the server needs something to check at login, and the phone needs a key the server never sees. Deriving both from one Argon2id pass gives one password to remember while the server only learns the login half. The one exception is `legacySignIn` (E12): the typed password reaches Supabase Auth once, and the KEK can be derived from it (the salt comes from the email, not from a secret). For that sign-in, "the server cannot unlock BK" holds only because the password is replaced and not kept, not because the server could not do it. Bitwarden derives its login hash and its vault key from one master password in the same way.
 
 ```
 email'      = email.trim().toLowerCase()
