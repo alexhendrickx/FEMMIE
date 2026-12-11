@@ -1,14 +1,16 @@
 import { File, Paths } from 'expo-file-system';
+import { REPORT_FILE_PREFIX } from '../lib/doctorReport';
 import { CARD_FILE_NAME } from '../lib/seasonCard';
 
 /** Every export file starts with this, so cleanup never touches anything else in the cache. */
 export const EXPORT_FILE_PREFIX = 'femmie-export-';
 
-/** What cleanup may delete: an export file, or the season card image (a fixed name, see `lib/seasonCard`). */
-const isLeftover = (name: string) => name.startsWith(EXPORT_FILE_PREFIX) || name === CARD_FILE_NAME;
+/** What cleanup may delete: an export file, a doctor report, or the season card image (a fixed name, see `lib/seasonCard`). */
+const isLeftover = (name: string) =>
+  name.startsWith(EXPORT_FILE_PREFIX) || name.startsWith(REPORT_FILE_PREFIX) || name === CARD_FILE_NAME;
 
 /**
- * Deletes readable export files and the season card image left in the cache (the app was killed while the share sheet was
+ * Deletes readable export files, doctor reports and the season card image left in the cache (the app was killed while the share sheet was
  * open, or Android kept the file for the receiving app). Runs at cold start, before each export
  * and in the data wipe. Tries every file, then throws if the cache could not be listed or a file
  * could not be deleted: the wipe reports that, the other callers ignore it.
