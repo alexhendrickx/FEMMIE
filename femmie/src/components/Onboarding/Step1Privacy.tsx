@@ -1,7 +1,7 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../theme/colors';
-import { PrimaryButton } from '../common/PrimaryButton';
+import { Button, LinkButton } from '../common/Button';
 
 interface Props {
   onNext: () => void;
@@ -34,15 +34,8 @@ export function Step1Privacy({ onNext, onRestore }: Props) {
       </View>
 
       <View>
-        <PrimaryButton label="Sounds good →" onPress={onNext} accessibilityLabel="Continue" shadow />
-        <TouchableOpacity
-          style={styles.restore}
-          onPress={onRestore}
-          accessibilityRole="button"
-          accessibilityLabel="Restore from backup"
-        >
-          <Text style={styles.restoreText}>Restore from backup</Text>
-        </TouchableOpacity>
+        <Button label="Sounds good →" onPress={onNext} accessibilityLabel="Continue" shadow />
+        <LinkButton label="Restore from backup" onPress={onRestore} />
       </View>
     </View>
   );
@@ -90,15 +83,5 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: colors.text,
     lineHeight: 22,
-  },
-  restore: {
-    alignItems: 'center',
-    paddingVertical: 14,
-    marginTop: 4,
-  },
-  restoreText: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: colors.textSecondary,
   },
 });

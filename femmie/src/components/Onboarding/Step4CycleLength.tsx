@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors } from '../../theme/colors';
-import { PrimaryButton } from '../common/PrimaryButton';
+import { Button } from '../common/Button';
 
 const MIN_LENGTH = 21;
 const MAX_LENGTH = 35;
@@ -64,7 +64,7 @@ export function Step4CycleLength({ initial = 28, onDone }: Props) {
         </View>
       </View>
 
-      <PrimaryButton label="Done" onPress={() => onDone(length)} style={styles.cta} />
+      <Button label="Done" onPress={() => onDone(length)} style={styles.cta} />
     </View>
   );
 }

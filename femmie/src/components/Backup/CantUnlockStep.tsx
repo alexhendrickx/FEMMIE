@@ -4,7 +4,8 @@ import { signOutOfBackup } from '../../services/backupAccount';
 import { useLogStore } from '../../store/logStore';
 import { cantUnlockCopy } from '../../lib/backupFlow';
 import { BACKUP_DIALOGS, CANNOT_UNLOCK_COPY } from '../../lib/backupStatus';
-import { BackLink, Button, Lead, LinkButton, Screen, Title } from './ui';
+import { BackLink, Lead, Screen, Title } from './ui';
+import { Button, LinkButton } from '../common/Button';
 
 interface Props {
   onBack: () => void;

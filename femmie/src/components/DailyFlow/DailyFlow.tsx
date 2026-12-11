@@ -9,7 +9,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { colors } from '../../theme/colors';
-import { PrimaryButton } from '../common/PrimaryButton';
+import { Button } from '../common/Button';
 import { CATEGORY_MAP } from '../../data/categories';
 import { useLogStore } from '../../store/logStore';
 import type { DailyLog, MoodValue, FlowValue, ScaleValue } from '../../types/logging';
@@ -330,7 +330,7 @@ function StepSymptoms({
           );
         })}
       </View>
-      <PrimaryButton label={anySelected ? 'Next' : 'All good'} onPress={onNext} style={styles.primaryBtn} />
+      <Button label={anySelected ? 'Next' : 'All good'} onPress={onNext} style={styles.cta} />
     </View>
   );
 }
@@ -347,7 +347,7 @@ function StepInsight({ insight, onDone }: { insight: string | null; onDone: () =
         </Text>
       </View>
       <Text style={styles.seeYou}>See you tomorrow 🌙</Text>
-      <PrimaryButton label="Done" onPress={onDone} style={styles.primaryBtn} />
+      <Button label="Done" onPress={onDone} style={styles.cta} />
     </View>
   );
 }
@@ -464,5 +464,5 @@ const styles = StyleSheet.create({
   seeYou: { fontSize: 15, color: colors.textSecondary, marginBottom: 28 },
 
   // Shared
-  primaryBtn: { marginTop: 28, paddingVertical: 17, alignSelf: 'stretch' },
+  cta: { marginTop: 28, alignSelf: 'stretch' },
 });

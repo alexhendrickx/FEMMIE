@@ -4,7 +4,6 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
-  ActivityIndicator,
   StyleSheet,
   Platform,
 } from 'react-native';
@@ -14,6 +13,7 @@ import { READ_TYPES, WRITE_TYPES } from '../../health/dataTypes';
 import { requestPermissions, syncReadType, platformLabel } from '../../health/healthBridge';
 import { useHealthStore } from '../../store/healthStore';
 import { colors } from '../../theme/colors';
+import { Button } from '../common/Button';
 import { SectionLabel } from '../common/SectionLabel';
 
 export function HealthIntegrationScreen() {
@@ -95,16 +95,7 @@ export function HealthIntegrationScreen() {
           </View>
         </View>
         {permissionStatus === 'granted' && (
-          <TouchableOpacity
-            style={[styles.syncBtn, syncing && styles.syncBtnDisabled]}
-            onPress={runSync}
-            disabled={syncing}
-          >
-            {syncing
-              ? <ActivityIndicator size="small" color={colors.textLight} />
-              : <Text style={styles.syncBtnText}>Sync now</Text>
-            }
-          </TouchableOpacity>
+          <Button label="Sync now" onPress={runSync} busy={syncing} compact />
         )}
       </View>
 
@@ -128,18 +119,13 @@ export function HealthIntegrationScreen() {
               : `Allow Femmie to read health data and write cycle events to ${platformLabel}.`}
           </Text>
           {!isUnavailable && (
-            <TouchableOpacity
-              style={styles.grantBtn}
+            <Button
+              label={isDenied ? 'Open Settings' : 'Grant access'}
+              variant="secondary"
               onPress={handleRequestPermissions}
-              disabled={requesting}
-            >
-              {requesting
-                ? <ActivityIndicator size="small" color={colors.periodConfirmed} />
-                : <Text style={styles.grantBtnText}>
-                    {isDenied ? 'Open Settings' : 'Grant access'}
-                  </Text>
-              }
-            </TouchableOpacity>
+              busy={requesting}
+              compact
+            />
           )}
         </View>
       )}
@@ -244,22 +230,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: colors.textSecondary,
   },
-  syncBtn: {
-    backgroundColor: colors.periodConfirmed,
-    borderRadius: 10,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    minWidth: 84,
-    alignItems: 'center',
-  },
-  syncBtnDisabled: {
-    opacity: 0.6,
-  },
-  syncBtnText: {
-    color: colors.textLight,
-    fontSize: 13,
-    fontWeight: '700',
-  },
   // Banner
   banner: {
     backgroundColor: colors.fertile + '15',
@@ -284,18 +254,6 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     lineHeight: 18,
     marginBottom: 14,
-  },
-  grantBtn: {
-    borderWidth: 1.5,
-    borderColor: colors.periodConfirmed,
-    borderRadius: 10,
-    paddingVertical: 10,
-    alignItems: 'center',
-  },
-  grantBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.periodConfirmed,
   },
   // Sections
   section: {

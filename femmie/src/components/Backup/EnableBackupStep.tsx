@@ -11,7 +11,8 @@ import {
 } from '../../lib/backupFlow';
 import { canSubmitWithConsent } from '../../lib/backupConsent';
 import { ENABLE_COPY, FINISH_COPY } from '../../lib/backupStatus';
-import { BackLink, Button, ConsentHint, ConsentRow, ErrorLine, Field, InfoCard, Lead, LinkButton, Notice, ReadOnlyField, Screen, Title } from './ui';
+import { BackLink, ConsentHint, ConsentRow, ErrorLine, Field, InfoCard, Lead, Notice, ReadOnlyField, Screen, Title } from './ui';
+import { Button, LinkButton } from '../common/Button';
 import { nextStep } from './nextStep';
 import { useBackupAction } from './useBackupAction';
 import { useConsentSwitch } from './useConsentSwitch';

@@ -2,7 +2,7 @@
 // femmie/src/theme/colors.ts and femmie/src/theme/tokens.ts, so a value lives in one place.
 // gen.mjs fails when a token in the code has no line here, or a line here has no token.
 export const COLOR_USAGE = {
-  periodConfirmed: 'Brand pink: primary buttons, confirmed period, active pill and chip.',
+  periodConfirmed: 'Brand pink: ring, calendar, confirmed period, active pill and chip. Not a button fill: white on it is 3.58:1.',
   periodPredicted: 'Predicted period days. Same value as periodConfirmed today.',
   fertile: 'Fertile window, read badges, section actions. Information, never an action.',
   fertileAccent: 'Soft fertile tint.',
@@ -16,7 +16,8 @@ export const COLOR_USAGE = {
   border: 'Dividers, input and card borders, secondary button border, cancel button fill.',
   danger: 'Destructive actions (wipe) and errors.',
   success: 'Success text.',
-  link: 'Text links and link buttons.',
+  link: 'Text links and link buttons. Pink text on the grey ground should use this, not periodConfirmed (4.58:1).',
+  actionFill: 'Fill of every call-to-action button (the only one). Same value as link; white on it is 5.12:1 (D-038).',
   noticeBackground: 'Notice box fill.',
   switchTrackOn: 'Switch track, on.',
   switchTrackOff: 'Switch track, off.',
@@ -35,12 +36,14 @@ export const SPACING_USAGE = {
 export const RADIUS_USAGE = {
   sm: 'Badges.',
   md: 'Inputs, notices.',
-  button: 'Backup Button, settings rows.',
+  button: 'Settings rows.',
   card: 'Cards.',
-  cta: 'PrimaryButton.',
+  cta: 'Option cards in the daily log (redesign PR 4). No button uses it any more.',
   panel: 'Large panels, calendar.',
+  control: 'Buttons. Grouped list cards use card (also 14).',
+  tile: 'Icon tiles in list rows.',
 }
 // Weights are not tokens in the code; these are the weights the screens use at each size.
-export const TYPE_WEIGHT = { caption: 700, small: 400, body: 400, button: 700, title: 700, heading: 700 }
+export const TYPE_WEIGHT = { caption: 700, small: 400, body: 400, button: 700, title: 700, heading: 700, row: 400, option: 600, largeTitle: 700 }
 export const TAP_TARGET_USAGE = 'Smallest tap target, in points.'
 export const FONT_STACK = '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif'

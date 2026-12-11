@@ -62,12 +62,16 @@ describe('hardcoded colours', () => {
   });
 });
 
-describe('PrimaryButton', () => {
-  // A hand-rolled CTA: pink fill, 16 radius, 17 or 18 vertical padding.
+describe('Button', () => {
+  // The call-to-action fill (D-038) belongs to the one Button in common/. A hand-rolled CTA also
+  // shows as a 16 radius with 17 or 18 vertical padding.
   const HAND_ROLLED = /borderRadius:\s*16,\s*paddingVertical:\s*1[78]/g;
   const ALLOWED: Record<string, number> = {};
   it('is the only place that styles the pink call to action', () => {
     expectRatchet(offenders(HAND_ROLLED), ALLOWED);
+  });
+  it('is the only place that uses the call-to-action fill', () => {
+    expectRatchet(offenders(/colors\.actionFill\b/g), {});
   });
 });
 
@@ -77,12 +81,8 @@ describe('hand-built buttons', () => {
   const BUTTON_STYLE = /^\s+\w*(?:Btn|Button): *\{/gm;
   const ALLOWED: Record<string, number> = {
     '../App.tsx': 1, // avatarButton
-    'components/Backup/ui.tsx': 2, // dangerButton, linkButton: variants of the shared Backup Button
-    'components/DailyFlow/DailyFlow.tsx': 1, // primaryBtn: layout passed to PrimaryButton
-    'components/HealthIntegration/HealthIntegrationScreen.tsx': 2, // syncBtn, grantBtn
-    'components/Onboarding/Step3CycleDate.tsx': 2, // navBtn, skipBtn
-    'components/Onboarding/Step4CycleLength.tsx': 1, // stepBtn
-    'components/PrivacyScreen/PrivacyScreen.tsx': 1, // wipeBtn
+    'components/Onboarding/Step3CycleDate.tsx': 1, // navBtn: month arrows (icon button)
+    'components/Onboarding/Step4CycleLength.tsx': 1, // stepBtn: round minus and plus
     'components/PrivacyScreen/WipeConfirmSheet.tsx': 2, // confirmBtn, cancelBtn
   };
   it('adds no new button style outside common/', () => {
@@ -136,8 +136,8 @@ describe('LockScreen', () => {
     const imports = lock.match(/from '[^']+'/g) ?? [];
     expect(imports.filter((i) => /store|services|health|context/.test(i))).toEqual([]);
   });
-  it('uses PrimaryButton for the unlock action', () => {
-    expect(lock).toMatch(/<PrimaryButton\b/);
+  it('uses Button for the unlock action', () => {
+    expect(lock).toMatch(/<Button\b/);
   });
   it('is the only place that renders the lock title', () => {
     expect(offenders(/Femmie is locked/g)).toEqual({});
@@ -147,7 +147,7 @@ describe('LockScreen', () => {
 describe('guard self-check', () => {
   it('finds the component files', () => {
     expect(FILES.length).toBeGreaterThan(20);
-    expect(FILES.some((f) => rel(f.rel) === 'components/common/PrimaryButton.tsx')).toBe(true);
+    expect(FILES.some((f) => rel(f.rel) === 'components/common/Button.tsx')).toBe(true);
   });
   it('would catch a hand-rolled button', () => {
     const sample = "btn: { backgroundColor: colors.periodConfirmed, borderRadius: 16,\n    paddingVertical: 18 }";

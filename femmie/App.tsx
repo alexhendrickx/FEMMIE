@@ -21,7 +21,7 @@ import { YouSheet } from './src/components/You';
 import { CalendarModal } from './src/components/Calendar';
 import { useLogStore, isLogStoreHydrationSettled, onLogStoreHydrationSettled } from './src/store/logStore';
 import { colors } from './src/theme/colors';
-import { PrimaryButton } from './src/components/common/PrimaryButton';
+import { Button } from './src/components/common/Button';
 import {
   extractPeriodStarts,
   currentCycleDay,
@@ -102,12 +102,11 @@ function MainApp() {
           <TodayOutlookCard />
 
           <View style={styles.bottomBar}>
-            <PrimaryButton
+            <Button
               label={alreadyLogged ? '✓  Logged — update' : '＋  Start today'}
               onPress={() => setFlowOpen(true)}
               accessibilityLabel={alreadyLogged ? 'Update today' : 'Start today'}
               shadow
-              style={styles.fab}
             />
           </View>
         </View>
@@ -236,5 +235,4 @@ const styles = StyleSheet.create({
     right: 20,
     gap: 4,
   },
-  fab: { paddingVertical: 17 },
 });

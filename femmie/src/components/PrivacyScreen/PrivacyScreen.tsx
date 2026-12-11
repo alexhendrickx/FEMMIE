@@ -4,7 +4,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { WipeConfirmSheet } from './WipeConfirmSheet';
@@ -20,6 +19,7 @@ import {
   wipeSheetBody,
 } from '../../lib/privacyCopy';
 import { colors } from '../../theme/colors';
+import { Button } from '../common/Button';
 import { SectionLabel } from '../common/SectionLabel';
 
 export function PrivacyScreen() {
@@ -125,15 +125,13 @@ export function PrivacyScreen() {
       {/* Wipe */}
       <Section title="Delete your data">
         <Text style={styles.wipeText}>{copy.deleteText}</Text>
-        <TouchableOpacity
-          style={[styles.wipeBtn, wiping && styles.wipeBtnDisabled]}
+        <Button
+          label={wiping ? 'Deleting…' : 'Delete all my data'}
+          variant="danger"
           onPress={() => setWipeSheetOpen(true)}
           disabled={wiping}
-          accessibilityRole="button"
           accessibilityLabel="Delete all my data"
-        >
-          <Text style={styles.wipeBtnText}>{wiping ? 'Deleting…' : 'Delete all my data'}</Text>
-        </TouchableOpacity>
+        />
       </Section>
 
       <WipeConfirmSheet
@@ -264,20 +262,5 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.textSecondary,
     lineHeight: 18,
-  },
-  wipeBtn: {
-    borderWidth: 1.5,
-    borderColor: colors.danger,
-    borderRadius: 14,
-    paddingVertical: 14,
-    alignItems: 'center',
-  },
-  wipeBtnDisabled: {
-    opacity: 0.5,
-  },
-  wipeBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: colors.danger,
   },
 });

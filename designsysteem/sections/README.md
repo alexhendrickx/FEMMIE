@@ -15,8 +15,8 @@ This page is generated from `designsysteem/` in the femmie-app repo (decision D-
 - No health words in notifications, alerts or logs.
 
 ## Visual foundations
-- **Colour:** `periodConfirmed` is the brand pink and the only call-to-action fill. `fertile` blue is information, never an action. `danger` only for deletes and errors. Text is `text` on `background` or `surface`; secondary copy `textSecondary`.
-- **Shape:** soft radii; `radius-cta` for the main button, `radius-card` for cards, `radius-button` for rows.
+- **Colour:** `actionFill` (`#B8475F`, same value as `link`) is the only call-to-action fill; white on it is 5.12:1. `periodConfirmed` is the brand pink for the ring, the calendar and the period marks, never a button fill. `fertile` blue is information, never an action. `danger` only for deletes and errors. Text is `text` on `background` or `surface`; secondary copy `textSecondary`.
+- **Shape:** soft radii; `radius-control` (14) for buttons, `radius-card` (14) for cards and grouped lists, `radius-button` for rows, `radius-tile` (7) for icon tiles.
 - **Spacing:** `space-xl` screen padding, `space-lg` inside cards, `space-xxl` between sections.
 - **Type:** the system font (SF Pro on iOS, Roboto on Android), so Dynamic Type works, plus a monospace for the recovery code. Sizes from the Text group.
 - **Touch:** every tap target is at least `tap-target-min` (44 pt).

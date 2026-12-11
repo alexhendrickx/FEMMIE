@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors } from '../../theme/colors';
-import { PrimaryButton } from '../common/PrimaryButton';
+import { Button, LinkButton } from '../common/Button';
 import {
   WEEKDAYS,
   buildMonthGrid,
@@ -105,15 +105,9 @@ export function Step3CycleDate({ onNext }: Props) {
       </View>
 
       <View style={styles.actions}>
-        <PrimaryButton label="Next →" disabled={!selected} onPress={() => selected && onNext(selected)} />
+        <Button label="Next →" disabled={!selected} onPress={() => selected && onNext(selected)} />
 
-        <TouchableOpacity
-          style={styles.skipBtn}
-          onPress={() => onNext(null)}
-          accessibilityRole="button"
-        >
-          <Text style={styles.skipText}>Skip for now</Text>
-        </TouchableOpacity>
+        <LinkButton label="Skip for now" onPress={() => onNext(null)} />
       </View>
     </View>
   );
@@ -170,6 +164,4 @@ const styles = StyleSheet.create({
   cellTextSelected: { color: colors.textLight, fontWeight: '700' },
 
   actions: { gap: 10, marginTop: 'auto' },
-  skipBtn: { paddingVertical: 14, alignItems: 'center' },
-  skipText: { fontSize: 14, color: colors.textMuted, fontWeight: '500' },
 });

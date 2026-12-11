@@ -47,7 +47,7 @@ Common to all: system font; type and spacing from `theme/tokens.ts`; every targe
   3. Range line (17/600) "Next period in 9 to 14 days" and a basis line (15, secondary). The wording comes from the range spec (`feat/range-prediction`, D-031), not from the mockup. States: no data "Log your period to see predictions"; overdue "Period may be late"; low confidence follows D-031.
   4. Week strip card: seven days (Monday first), weekday letter, 34 pt day circle (today filled), a pink dot when the day has a log. Taps go to the Calendar tab on that day.
   5. Outlook card on the shared `Card`, title "Today's outlook", with a line icon; same states as today (hidden, placeholder, ready).
-  6. One `PrimaryButton` at the foot of the content, "Log today" or "Update today" (no "＋" or "✓" glyphs). Not floating over the tab bar.
+  6. One primary `Button` at the foot of the content, "Log today" or "Update today" (no "＋" or "✓" glyphs). Not floating over the tab bar.
 - **Handbook step:** ring, week strip, tab bar: new. Outlook card and button: reuse `Card` and the merged button.
 - **Accessibility:** the ring is one element, label "Cycle day 14 of about 29, in the fertile window"; tapping it opens Calendar. Ring numbers keep Dynamic Type up to a cap with `maxFontSizeMultiplier` (flag: the rule bans `allowFontScaling={false}`, not this prop; confirm at build). Week strip circles use `minHeight` so large text grows them.
 
@@ -59,7 +59,7 @@ Common to all: system font; type and spacing from `theme/tokens.ts`; every targe
   3. Single-choice steps (flow on period days, mood, energy, sleep): a column of large option cards, at least 64 pt, 16 radius. Each card has a 40 pt round icon tile (line icon), the label (18/600) and a 24 pt check circle. Picked: action-colour border, filled tile, filled check.
   4. Tap selects, a light haptic fires, the card shows its selected state for 250 ms, then the step advances. This is the behaviour today minus the delay and the haptic. No Continue and no Skip on these steps.
   5. Symptoms step: wrapping 44 pt chips, text only, picked = tint fill and action border; the foot button keeps today's labels "All good" and "Next".
-  6. Done step: a check that draws itself inside a ring (about 600 ms; static under Reduce Motion), a success haptic, "Logged for today", "Day N of your cycle." when known, the insight in a `Card` titled "Insight of the day", "See you tomorrow", `PrimaryButton` "Done". No streak.
+  6. Done step: a check that draws itself inside a ring (about 600 ms; static under Reduce Motion), a success haptic, "Logged for today", "Day N of your cycle." when known, the insight in a `Card` titled "Insight of the day", "See you tomorrow", primary `Button` "Done". No streak.
   7. Back, close and discard behave as today. Nothing saves until Done.
   8. Icons needed: five mood faces, four flow drops, five energy battery levels, a moon for sleep (the mockup draws the same moon for four of five levels, so the label alone tells them apart; consider a fill level), plus the check and close.
 - **Handbook step:** `OptionCard`: new. Progress segments: adjust `Stepper` (see Blocks). Chips: new variant of `OptionCard` or a `Chip` (decide in PR 4, one block if it fits). Insight card: `Card`.
@@ -67,7 +67,7 @@ Common to all: system font; type and spacing from `theme/tokens.ts`; every targe
 
 ### Calendar (flows 4)
 - **As-is:** a page-sheet modal from the ring with a scrolling agenda list.
-- **To-be:** the Calendar tab. Large title "Calendar" and a text button "Today" (jumps to the current month). A white month card: month name (20/700), prev and next (44 pt), weekday letters, a 38 pt day circle with a dot for logged days; today filled; fertile days tinted; expected period days a dashed ring; a legend under the card (Period, Expected, Fertile window). Below it the selected day: an upper-case caption "Sunday 6 December · Cycle day 14" over an inset grouped list (Period, Mood, Symptoms, from `lib/history.summarizeDay`). When the selected day is today, a `PrimaryButton`-style link "Log today" or "Update today" opens the flow.
+- **To-be:** the Calendar tab. Large title "Calendar" and a text button "Today" (jumps to the current month). A white month card: month name (20/700), prev and next (44 pt), weekday letters, a 38 pt day circle with a dot for logged days; today filled; fertile days tinted; expected period days a dashed ring; a legend under the card (Period, Expected, Fertile window). Below it the selected day: an upper-case caption "Sunday 6 December · Cycle day 14" over an inset grouped list (Period, Mood, Symptoms, from `lib/history.summarizeDay`). When the selected day is today, a primary `Button`-style link "Log today" or "Update today" opens the flow.
 - **Removed:** `Agenda` and `CalendarModal` (zero dead code). The long chronological list goes away; flag this in the PR.
 - **Handbook step:** `MonthGrid`: new, shared with onboarding step 2 (`Step3CycleDate` has its own copy today). Day state colours come from tokens, not literals.
 
@@ -94,7 +94,7 @@ Not in the mockups. They get the new button colour, ground, type tokens and line
 | Block | Handbook step | Call sites | Plan merges it triggers |
 |---|---|---|---|
 | Tokens: `actionFill` (or reuse `link`, Q2), grouped ground, tile colours, large title, row, ring and option type sizes, radius 7 and 14 for rows and groups | adjust `colors.ts`, `tokens.ts` | none directly | plan 7 (contrast), plan 6 |
-| `PrimaryButton` + Backup `Button` family | adjust (merge) | all, see flows 10 | plan step 1: one family, new colour, radius 14, height 50; moves `Button` and `LinkButton` to `common/` |
+| `PrimaryButton` + Backup `Button` family (done in PR 1-2: one `Button` in `common/`) | adjust (merge) | all, see flows 10 | plan step 1: one family, new colour, radius 14, height 50; moves `Button` and `LinkButton` to `common/` |
 | `Icon` (line icon set on `react-native-svg`, one file, one `name` prop) | new | DailyFlow, Today, You, Privacy, Health, onboarding | none; replaces emoji. `BackupSection`'s `CloudIcon` moves into it |
 | `OptionCard` (and chip variant) | new | DailyFlow | none |
 | Progress segments | adjust `Stepper` to take `variant` and drop its label | DailyFlow header, onboarding | merges the DailyFlow hand-built bar into `Stepper` |

@@ -1,0 +1,30 @@
+/**
+ * WCAG contrast for the call-to-action fill (D-038). Pure maths on the theme colours.
+ * Normal text needs 4.5:1.
+ */
+import { colors } from '../theme/colors';
+
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+describe('call-to-action contrast', () => {
+  it('white text on the action fill passes 4.5:1', () => {
+    expect(contrast(colors.textLight, colors.actionFill)).toBeGreaterThanOrEqual(4.5);
+  });
+  it('keeps the action fill equal to the link colour', () => {
+    expect(colors.actionFill).toBe(colors.link);
+  });
+  it('documents why the period pink is not a button fill', () => {
+    expect(contrast(colors.textLight, colors.periodConfirmed)).toBeLessThan(4.5);
+  });
+});

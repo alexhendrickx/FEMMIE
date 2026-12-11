@@ -5,8 +5,8 @@ import { fontSize, MIN_TAP_TARGET, spacing } from '../../theme/tokens';
 import { hasExportableData, type ExportKind } from '../../lib/exportData';
 import { useLogStore } from '../../store/logStore';
 import { exportData } from '../../services/dataExport';
-import { PrimaryButton } from '../common/PrimaryButton';
-import { Button, ErrorLine, LinkButton, Notice } from '../Backup/ui';
+import { Button, LinkButton } from '../common/Button';
+import { ErrorLine, Notice } from '../Backup/ui';
 
 export const EXPORT_COPY = {
   title: 'Export your data',
@@ -73,7 +73,7 @@ export function ExportSheet({ visible, onClose }: Props) {
           {!hasData ? <Text style={styles.hint}>{EXPORT_COPY.empty}</Text> : null}
           <ErrorLine>{error}</ErrorLine>
           <View style={styles.actions}>
-            <PrimaryButton label="Export as JSON" onPress={() => void run('json')} disabled={!hasData || busy} />
+            <Button label="Export as JSON" onPress={() => void run('json')} disabled={!hasData || busy} />
             <Button
               label="Export as CSV"
               variant="secondary"

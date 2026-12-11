@@ -4,14 +4,10 @@
 // file: path under femmie/src. designGuard.test.ts checks that every file exists, that every
 // component in components/common/ has a card, and that docs/BUILDING-BLOCKS.md names every card.
 export const COMPONENTS = [
-  { name: 'PrimaryButton', dir: 'PrimaryButton', state: 'Samenvoegen', file: 'components/common/PrimaryButton.tsx',
-    variants: 'default, disabled, shadow',
-    summary: 'One full-width pink call to action per screen; disable it instead of hiding it.',
-    note: 'Padding 18, radius `radius-cta` (16), 16/700 white. Same job as the Backup `Button` with another look: the owner picks one family (plan step 1).' },
-  { name: 'Button', dir: 'BackupButton', state: 'Samenvoegen', file: 'components/Backup/ui.tsx',
-    variants: 'primary, secondary, danger, link (`LinkButton`), compact, busy, disabled',
-    summary: 'Form-page button with variants and a spinner. Only the Backup flow uses it.',
-    note: 'Height 50, compact 44, radius `radius-button` (12). Disabled is opacity 0.45; busy shows a spinner and blocks presses. Merge candidate with `PrimaryButton` (plan step 1).' },
+  { name: 'Button', dir: 'Button', state: 'Live', file: 'components/common/Button.tsx',
+    variants: 'primary, secondary, danger, link (`LinkButton`), compact, busy, disabled, shadow',
+    summary: 'The one button of the app. Primary is the pink call to action: one per screen, disable it instead of hiding it.',
+    note: 'Height 50, compact 44, radius `radius-control` (14). Primary: `actionFill` with white 16/700 text (5.12:1, D-038); `actionFill` is the only call-to-action fill. Disabled is opacity 0.45; busy shows a spinner and blocks presses. Replaced `PrimaryButton` and the Backup `Button` (plan step 1). `shadow` gives the welcome and Today buttons a soft glow.' },
   { name: 'SectionLabel', dir: 'SectionLabel', state: 'Live', file: 'components/common/SectionLabel.tsx',
     variants: 'small (11 pt), regular (13 pt)',
     summary: 'Muted upper-case heading above a card or group of rows.' },

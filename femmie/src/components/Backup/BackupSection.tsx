@@ -24,7 +24,7 @@ import {
   fill,
 } from '../../lib/backupStatus';
 import { colors } from '../../theme/colors';
-import { Button } from './ui';
+import { Button } from '../common/Button';
 
 interface Props {
   /** Opens a Backup step in the sheet. */
