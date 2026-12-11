@@ -21,7 +21,7 @@ femmie/App.tsx          app shell (Today / You tabs)
 femmie/src/components/  screens and UI
 femmie/src/store/       Zustand stores
 femmie/src/services/    encryption, encrypted storage, Supabase, auth, account deletion
-femmie/src/lib/         pure cycle logic (prediction, correlation, recap, mood)
+femmie/src/lib/         pure cycle logic (prediction, correlation, outlook, daily flow)
 femmie/src/health/      HealthKit / Health Connect bridges
 femmie/supabase/        schema.sql and migrations (run by hand in the SQL editor)
 femmie/specs/           specs for UX and the backup slice
@@ -34,7 +34,7 @@ docs/                   design notes (Supabase-only backend)
 ## What's built
 
 - Cycle tracking, daily log, calendar and history: done
-- On-device insights (patterns, recap, outlook, pain, mood, custom tags): done
+- On-device insights (patterns and correlations, outlook): done. Recap, the clinical mood and pain screens, custom tags and the old export were removed on purpose by the daily-ritual simplification (`femmie/specs/simplify-to-daily-ritual.md`, #23). Their code is in git history (f3113b0, c25c45f, f182885, 85bc707). Data export comes back in `feat/lock-export` (D-023).
 - Local encryption of the daily log: done
 - Onboarding and sign-in: done
 - Encrypted cloud backup (slice 2): on `main` since #31 (build 10). The follow-up decisions (D-005 to D-015, `femmie/specs/backup-finish.md`) are on `feat/backup-finish`, in build 11, waiting for the device test. Decisions: `docs/DECISIONS.md`. Not built: email features (launch gate, D-005).
