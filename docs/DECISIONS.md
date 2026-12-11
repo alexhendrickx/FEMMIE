@@ -31,7 +31,7 @@ questions in `femmie/specs/encrypted-backup.md` after PR #31 had already put the
 
 ### D-050 · The shared recap hides missing periods; #66 waits for a guard test · 2026-12-11
 - **Decision:** On the shared yearly recap card only, "between" days (a late or missing period) count as no season, and every empty stretch then takes a neighbour's season: a gap in the middle or at the end takes the season before it, a gap at the start the season after it (`shareBand`). A year with no season stays empty. The in-app preview shows the same band; only the counts stay private. A year with no season at all cannot be shared. #66 merges only after this and a guard test that fails if `RecapCard` stops drawing from `shareBand`.
-- **Why:** Even blurred to months, a run of "no period from May to December" on a shared image can hint at a pregnancy. The month blur (D-049) had no test on the card itself. An empty gap would still read as missed periods, so the owner chose to carry the neighbouring season over it (2026-12-11).
+- **Why:** Even blurred to months, a run of "no period from May to December" on a shared image can hint at a pregnancy. The month blur (D-049) had no test on the card itself. An empty gap would still read as missed periods, so the owner chose to carry the neighbouring season over it (2026-12-11). Accepted limit: the blur is per month, so one off-colour month after a carried run can still show roughly when a gap ended.
 - **Options considered:** carry the neighbouring season over the gap (chosen); leave the gap empty (still reveals it); keep drawing them; merge #66 now and fix on `main`.
 - **Applies to:** `femmie/src/components/Season/RecapCard.tsx`, `femmie/src/lib/recap.ts` (`shareBand`), PR #66
 - **Decided by:** owner

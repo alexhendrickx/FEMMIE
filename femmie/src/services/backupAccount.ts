@@ -2,9 +2,8 @@
  * Backup account flows: turn on, sign in, finish setup, sign out, recovery.
  *
  * The one exception to "the password stays on the phone" is `legacySignIn`. Everywhere else the password goes through
- * Argon2id (backupCrypto) and only the derived login secret reaches Supabase Auth. `legacySignIn` sends the typed password once,
- * after an explicit tap, for accounts made before
- * backup existed (E12).
+ * Argon2id (backupCrypto) and only the derived login secret reaches Supabase Auth. `legacySignIn`
+ * sends the typed password once, after an explicit tap, for accounts made before backup existed (E12).
  *
  * Out of scope here: password reset by email (the project has no mail domain). A recovery
  * code opens a backup only for a signed-in session, because `key_material` sits behind RLS.

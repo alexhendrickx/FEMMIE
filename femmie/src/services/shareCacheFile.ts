@@ -40,6 +40,7 @@ export const ANDROID_SHARE_GRACE_MS = 60_000;
 const pendingDeletes = new Map<string, () => void>();
 
 function deleteSoon(file: File): void {
+  pendingDeletes.get(file.uri)?.();
   let done = false;
   const finish = () => {
     if (done) return;
