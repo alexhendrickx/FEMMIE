@@ -100,7 +100,6 @@ describe('SectionLabel', () => {
   const HAND_ROLLED = /fontWeight:\s*'700',\s*color:\s*colors\.textMuted,\s*textTransform:\s*'uppercase'/g;
   const ALLOWED: Record<string, number> = {
     'components/Agenda/Agenda.tsx': 1, // monthHeader, letterSpacing 0.5
-    'components/TodayOutlook/TodayOutlookCard.tsx': 1, // card title, letterSpacing 0.5
   };
   it('is the only place that styles a muted upper-case label', () => {
     expectRatchet(offenders(HAND_ROLLED), ALLOWED);
@@ -143,11 +142,36 @@ describe('Card', () => {
   it('is the only place that styles the white section card', () => {
     expectRatchet(offenders(HAND_ROLLED), ALLOWED);
   });
-  it('is used by Privacy, Health, Settings and the You list', () => {
-    for (const f of ['PrivacyScreen/PrivacyScreen', 'HealthIntegration/HealthIntegrationScreen', 'You/SettingsScreen', 'You/YouSheet']) {
+  it('is used by Privacy, Health, Settings, the You list and the Today outlook', () => {
+    for (const f of ['PrivacyScreen/PrivacyScreen', 'HealthIntegration/HealthIntegrationScreen', 'You/SettingsScreen', 'You/YouSheet', 'TodayOutlook/TodayOutlookCard']) {
       const source = FILES.find((x) => rel(x.rel) === `components/${f}.tsx`)!.source;
       expect(source).toMatch(/<Card\b/);
     }
+  });
+});
+
+describe('WeekStrip', () => {
+  // A hand-built week row: a `weekDays`, `weekStrip` or `dayCircle` style key outside the block.
+  const HAND_ROLLED = /^\s+(?:weekDays|weekStrip|dayCircle)\w*: *\{/gm;
+  it('is the only place that draws the days of the week', () => {
+    expectRatchet(offenders(HAND_ROLLED), {});
+  });
+  it('is used by Today, with its dates from lib/weekStrip', () => {
+    const app = FILES.find((f) => rel(f.rel) === '../App.tsx')!.source;
+    expect(app).toMatch(/<WeekStrip\b/);
+    const strip = FILES.find((f) => rel(f.rel) === 'components/common/WeekStrip.tsx')!.source;
+    expect(strip).toMatch(/lib\/weekStrip/);
+  });
+});
+
+describe('CycleRing', () => {
+  const ring = FILES.find((f) => rel(f.rel) === 'components/CycleRing/CycleRing.tsx')!.source;
+  it('takes its arcs from the pure model in lib/ringSegments', () => {
+    expect(ring).toMatch(/lib\/ringSegments/);
+  });
+  it('says it opens the calendar (the old label said "today\'s log")', () => {
+    expect(ring).toMatch(/accessibilityLabel="Open calendar"/);
+    expect(offenders(/Open today's log/g)).toEqual({});
   });
 });
 

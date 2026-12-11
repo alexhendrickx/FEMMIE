@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { CycleRing } from './CycleRing';
 import { PredictionLine, type CycleSummaryState } from './PredictionLine';
+import { spacing } from '../../theme/tokens';
 import { useLogStore } from '../../store/logStore';
 import { todayISO } from '../CycleCalendar/utils';
 import {
@@ -12,7 +13,9 @@ import {
   extractPeriodStarts,
   predictNextPeriod,
   predictFromCycleLength,
+  PHASE_LABEL,
 } from '../../lib/cycle';
+import { buildRing, ringDescription } from '../../lib/ringSegments';
 
 const DEFAULT_AVG_LENGTH = 28;
 
@@ -36,7 +39,6 @@ export function CycleSummary({ onPressRing }: CycleSummaryProps) {
         ? lengths.reduce((a, b) => a + b, 0) / lengths.length
         : cycleLengthPref || DEFAULT_AVG_LENGTH;
     const phase = cycleDay !== null ? cyclePhase(cycleDay, avgLength) : null;
-    const progress = cycleDay !== null ? cycleDay / avgLength : 0;
 
     // Statistical prediction once there's enough history; otherwise bootstrap from
     // the user's stated cycle length so the ring shows a countdown from day one.
@@ -59,7 +61,16 @@ export function CycleSummary({ onPressRing }: CycleSummaryProps) {
       state = 'normal';
     }
 
-    return { cycleDay, phase, progress, state, prediction, daysUntil };
+    const ring = buildRing({
+      lastStart: starts.length > 0 ? starts[starts.length - 1] : null,
+      cycleDay,
+      avgLength,
+      windowStart: prediction.windowStart,
+      windowEnd: prediction.windowEnd,
+    });
+    const description = ringDescription(cycleDay, avgLength, phase ? PHASE_LABEL[phase] : null);
+
+    return { cycleDay, phase, ring, description, state, prediction, daysUntil };
   }, [logs, cycleLengthPref]);
 
   return (
@@ -67,7 +78,8 @@ export function CycleSummary({ onPressRing }: CycleSummaryProps) {
       <CycleRing
         cycleDay={derived.cycleDay}
         phase={derived.phase}
-        progress={derived.progress}
+        model={derived.ring}
+        description={derived.description}
         daysUntil={derived.daysUntil}
         onPress={onPressRing}
       />
@@ -78,8 +90,8 @@ export function CycleSummary({ onPressRing }: CycleSummaryProps) {
 
 const styles = StyleSheet.create({
   container: {
-    paddingTop: 16,
-    paddingBottom: 8,
-    gap: 10,
+    paddingTop: spacing.sm,
+    paddingHorizontal: spacing.xl,
+    gap: spacing.md,
   },
 });

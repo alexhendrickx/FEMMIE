@@ -5,6 +5,9 @@ import { todayOutlook } from '../../lib/outlook';
 import { buildOutlookCard } from '../../lib/outlookCard';
 import { todayISO } from '../CycleCalendar/utils';
 import { colors } from '../../theme/colors';
+import { fontSize, spacing } from '../../theme/tokens';
+import { Card } from '../common/Card';
+import { Icon } from '../common/Icon';
 
 /**
  * Home → "Today's outlook" (F2-08): what the user's OWN past cycles tend to show around this
@@ -23,8 +26,11 @@ export function TodayOutlookCard() {
   if (model.kind === 'hidden') return null;
 
   return (
-    <View style={styles.card} accessibilityRole="summary" accessibilityLabel="Today's outlook">
-      <Text style={styles.title}>{model.title}</Text>
+    <Card style={styles.card}>
+      <View style={styles.titleRow}>
+        <Icon name="chart" size={22} color={colors.link} />
+        <Text style={styles.title} accessibilityRole="header">{model.title}</Text>
+      </View>
 
       {model.kind === 'placeholder' ? (
         <Text style={styles.body}>{model.body}</Text>
@@ -44,30 +50,17 @@ export function TodayOutlookCard() {
       )}
 
       {model.footer !== null && <Text style={styles.footer}>{model.footer}</Text>}
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    marginHorizontal: 20,
-    marginTop: 4,
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 16,
-    gap: 8,
-  },
-  title: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  headline: { fontSize: 16, fontWeight: '700', color: colors.text },
-  observationRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  // Layout only: the screen's side margin. The look comes from Card.
+  card: { marginHorizontal: spacing.lg, marginTop: spacing.md, gap: spacing.md - 2 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 2 },
+  title: { flex: 1, fontSize: fontSize.body, fontWeight: '600', color: colors.text },
+  headline: { fontSize: fontSize.button, fontWeight: '700', color: colors.text },
+  observationRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   bullet: {
     width: 6,
     height: 6,
@@ -75,8 +68,8 @@ const styles = StyleSheet.create({
     marginTop: 7,
     backgroundColor: colors.fertile,
   },
-  observation: { flex: 1, fontSize: 15, color: colors.text, lineHeight: 21 },
-  suggestion: { fontSize: 14, color: colors.textSecondary, lineHeight: 20 },
-  body: { fontSize: 14, color: colors.textSecondary, lineHeight: 20 },
-  footer: { fontSize: 12, color: colors.textMuted },
+  observation: { flex: 1, fontSize: fontSize.body, color: colors.text, lineHeight: 21 },
+  suggestion: { fontSize: fontSize.body, color: colors.textSecondary, lineHeight: 21 },
+  body: { fontSize: fontSize.body, color: colors.textSecondary, lineHeight: 21 },
+  footer: { fontSize: fontSize.small, color: colors.textSecondary },
 });
