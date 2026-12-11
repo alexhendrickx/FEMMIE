@@ -1,5 +1,5 @@
 import { addDays } from '../cycle';
-import {
+import { shareBand,
   blurByMonth,
   RECAP_MIN_DAYS,
   bandRuns,
@@ -174,6 +174,29 @@ describe('recapSummary (private, in-app only)', () => {
   it('an empty year has zeros', () => {
     const s = recapSummary({}, 2026, 28);
     expect(s).toEqual({ loggedDays: 0, cycles: 0, seasonDays: { winter: 0, spring: 0, summer: 0, autumn: 0, between: 0 } });
+  });
+});
+
+describe('shareBand', () => {
+  const year = 2026;
+  it('never draws "between": a month of missed periods is the empty track', () => {
+    const between = Array<'between'>(365 - 59).fill('between');
+    const out = shareBand([...Array<'winter'>(31).fill('winter'), ...Array<'spring'>(28).fill('spring'), ...between], year);
+    expect(out).toHaveLength(365);
+    expect(out).not.toContain('between');
+    expect(new Set(out.slice(0, 31))).toEqual(new Set(['winter']));
+    expect(new Set(out.slice(31, 59))).toEqual(new Set(['spring']));
+    expect(new Set(out.slice(59))).toEqual(new Set([null]));
+  });
+  it('lets a real season win a month that is mostly "between"', () => {
+    const march = [...Array<'between'>(25).fill('between'), ...Array<'summer'>(6).fill('summer')];
+    const out = shareBand([...Array<null>(59).fill(null), ...march, ...Array<null>(365 - 90).fill(null)], year);
+    expect(new Set(out.slice(59, 90))).toEqual(new Set(['summer']));
+  });
+  it('still blurs to months', () => {
+    const a = [...Array<'winter'>(5).fill('winter'), ...Array<'spring'>(26).fill('spring'), ...Array<null>(334).fill(null)];
+    const b = [...Array<'spring'>(20).fill('spring'), ...Array<'winter'>(4).fill('winter'), ...Array<'spring'>(7).fill('spring'), ...Array<null>(334).fill(null)];
+    expect(shareBand(a, year)).toEqual(shareBand(b, year));
   });
 });
 

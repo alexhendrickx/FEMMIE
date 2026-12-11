@@ -56,6 +56,12 @@ describe('season card privacy', () => {
     expect(card).toMatch(/\{String\(year\)\}/);
     expect(card).toMatch(/RECAP_COPY\.cardLine/);
   });
+  it('draws the shared band only from shareBand: blurred to months, missed periods empty (D-049, D-050)', () => {
+    const card = read('components/Season/RecapCard.tsx');
+    expect(card).toMatch(/bandRects\(bandRuns\(shareBand\(days, year\)\)/);
+    expect(card).not.toMatch(/blurByMonth|bandRuns\(days\b/);
+  });
+
   it('keeps the counts on the in-app screen, outside the capture', () => {
     const screen = read('components/Season/RecapScreen.tsx');
     expect(screen).toMatch(/recapSummary/);
