@@ -21,6 +21,14 @@
 D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015 from the follow-up round for `femmie/specs/backup-finish.md`; D-016 to D-031 from the road-to-revenue rounds on 2026-12-05; D-032 to D-035 from the spec round on 2026-12-06; D-036 to D-039 from the iOS redesign round (`femmie/specs/ios-redesign.md`, branch `docs/screen-flows`). It resolved the open
 questions in `femmie/specs/encrypted-backup.md` after PR #31 had already put the backup on `main`.
 
+### D-049 · The shared yearly recap band is blurred to months · 2026-12-11
+- **Decision:** On the shared recap card, each month shows its most common season. The private in-app recap keeps the day-by-day band.
+- **Why:** A band with one slot per day lets a viewer read when each season fell. Months keep the look and hide the timing.
+- **Options considered:** per month (chosen); keep per day; four equal blocks with no timeline.
+- **Applies to:** `femmie/src/lib/recap.ts` (`blurByMonth`), `RecapCard`
+- **Decided by:** owner
+- **Status:** Active
+
 ### D-048 · Season card rules · 2026-12-10
 - **Decision:** Four seasons. She can switch the season name off in the preview. The shared yearly recap has no numbers. The entry point is a permanent row on Today with a dot when a new season starts, and no notifications. The image is made with react-native-svg and expo-sharing (no new dependency), after a spike.
 - **Why:** Summer sits on the fertile window, so she controls whether that is readable. No numbers leave the phone in a share. No push nagging.
