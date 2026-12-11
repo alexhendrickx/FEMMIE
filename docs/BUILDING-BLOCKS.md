@@ -1,0 +1,40 @@
+# Building blocks
+
+Which UI piece to reuse for which job (decision D-024). Check this page before you build any screen. Reuse first, adjust second, build new last, and add a row here when you build new.
+
+This guide is part of the one design handbook in `designsysteem/` (see its README): the cards with previews and status live in `designsysteem/components.mjs`, the merge plan in `designsysteem/sections/plan.md`, the rules in `.claude/rules/ui.md`. Every component named in a card has a row here; the guard checks it.
+
+Paths are under `femmie/src/`. Run the guard with `cd femmie && npx jest src/__tests__/designGuard`.
+
+## Components
+
+| Job | Component | File | Flags | Use when | Guard test |
+|-----|-----------|------|-------|----------|------------|
+| Main action at the foot of a screen | `PrimaryButton` | `components/common/PrimaryButton.tsx` | `label`, `onPress`, `disabled`, `shadow`, `accessibilityLabel`, `style` (layout only) | One per screen: welcome, onboarding, daily flow, Today | `PrimaryButton` |
+| Heading above a card or group of rows | `SectionLabel` | `components/common/SectionLabel.tsx` | `size`: `small` (11 pt) or `regular` (13 pt), `style` (margins) | Any grouped list or card | `SectionLabel` |
+| Settings card with an on/off switch | `SettingsToggleRow` | `components/common/SettingsToggleRow.tsx` | `label`, `hint`, `value`, `onValueChange` | A boolean setting (reminders, app lock) | `SettingsToggleRow` |
+| Onboarding step bar with back | `Stepper` | `components/common/Stepper.tsx` | `total`, `current`, `onBack` | Multi-step onboarding | none yet |
+| White card in a screen | `sectionCard` (a style, not yet a component) | `components/PrivacyScreen/PrivacyScreen.tsx`, `components/HealthIntegration/HealthIntegrationScreen.tsx` | none | Do not copy it a third time; it becomes a shared `Card` (plan step 2) | none yet |
+| Confirm deleting all data | `WipeConfirmSheet` | `components/PrivacyScreen/WipeConfirmSheet.tsx` | `visible`, `body`, `onConfirm`, `onCancel` | Only the wipe. New confirmations use `Alert.alert` | `hand-built buttons` |
+| Backup flow page parts | `Screen`, `Title`, `Lead`, `InfoCard`, `Notice`, `ErrorLine`, `Field`, `ReadOnlyField`, `Button`, `LinkButton`, `BackLink`, `ConsentRow`, `ConsentHint` | `components/Backup/ui.tsx` | see the file | Backup screens today. Lock and export screens: reuse these for forms, notices and buttons until they move to `common/` | none yet |
+
+## Token rules
+
+- Colours come from `theme/colors.ts` only. No hex or `rgba()` in components. Add a named colour first.
+- Spacing, radius and type sizes come from `theme/tokens.ts` (`spacing`, `radius`, `fontSize`, `MIN_TAP_TARGET`). New and extracted components use them. Older screens migrate when you touch them.
+- Never repeat a number a token already names. If a value is missing, add it to `tokens.ts`, not to the screen.
+- Shadows use `colors.shadow`.
+
+## Platform conventions
+
+- Confirmations use native `Alert.alert`. Deletes and sign-outs use `style: 'destructive'` on the confirming button.
+- Prefer the OS sheet over a custom one: share sheet (`Share`), Face ID / Touch ID, date pickers, `pageSheet` modals.
+- Every tap target is at least 44 pt (`MIN_TAP_TARGET`). Pad small icons with `hitSlop` or `minHeight`.
+- Icon-only buttons get an `accessibilityLabel`. Buttons get `accessibilityRole="button"`.
+- Do not break Dynamic Type: no fixed heights on text containers, use `minHeight`, let text wrap, do not set `allowFontScaling={false}`.
+- All UI copy is English, short and plain.
+- Health data never appears in an alert, label or log.
+
+## What merges next
+
+The ordered list is `designsysteem/sections/plan.md`. Each step needs the owner's yes.

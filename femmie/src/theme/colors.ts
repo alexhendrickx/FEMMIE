@@ -19,6 +19,7 @@ export const colors = {
   switchTrackOff: '#E3E3EA',
   sheetHandle: '#D0D0DC',
   overlay: 'rgba(0,0,0,0.35)',
+  shadow: '#000',
 } as const;
 
 export type Colors = typeof colors;

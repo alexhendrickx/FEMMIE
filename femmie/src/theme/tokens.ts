@@ -1,0 +1,45 @@
+/**
+ * Layout tokens: spacing, radius, type. Colours stay in `colors.ts`.
+ * Values come from what the screens already use (most common first), so
+ * adopting a token never changes how a screen looks.
+ * New and extracted components use these. Older screens migrate when touched.
+ */
+export const spacing = {
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
+  xxl: 24,
+} as const;
+
+export const radius = {
+  sm: 6,
+  md: 10,
+  button: 12,
+  card: 14,
+  cta: 16,
+  panel: 20,
+} as const;
+
+export const fontSize = {
+  /** Section labels, captions. */
+  caption: 11,
+  /** Hints, helper text, small print. */
+  small: 13,
+  /** Row labels, secondary buttons. */
+  body: 15,
+  /** Primary buttons, inputs. */
+  button: 16,
+  /** Sheet and card titles. */
+  title: 20,
+  /** Screen titles. */
+  heading: 26,
+} as const;
+
+/** Smallest comfortable tap target, in points (Apple HIG, Material uses 48dp). */
+export const MIN_TAP_TARGET = 44;
+
+export type Spacing = typeof spacing;
+export type Radius = typeof radius;
+export type FontSize = typeof fontSize;

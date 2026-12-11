@@ -9,6 +9,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { colors } from '../../theme/colors';
+import { PrimaryButton } from '../common/PrimaryButton';
 import { CATEGORY_MAP } from '../../data/categories';
 import { useLogStore } from '../../store/logStore';
 import type { DailyLog, MoodValue, FlowValue, ScaleValue } from '../../types/logging';
@@ -329,9 +330,7 @@ function StepSymptoms({
           );
         })}
       </View>
-      <Pressable style={styles.primaryBtn} onPress={onNext} accessibilityRole="button">
-        <Text style={styles.primaryBtnText}>{anySelected ? 'Next' : 'All good'}</Text>
-      </Pressable>
+      <PrimaryButton label={anySelected ? 'Next' : 'All good'} onPress={onNext} style={styles.primaryBtn} />
     </View>
   );
 }
@@ -348,9 +347,7 @@ function StepInsight({ insight, onDone }: { insight: string | null; onDone: () =
         </Text>
       </View>
       <Text style={styles.seeYou}>See you tomorrow 🌙</Text>
-      <Pressable style={styles.primaryBtn} onPress={onDone} accessibilityRole="button">
-        <Text style={styles.primaryBtnText}>Done</Text>
-      </Pressable>
+      <PrimaryButton label="Done" onPress={onDone} style={styles.primaryBtn} />
     </View>
   );
 }
@@ -467,13 +464,5 @@ const styles = StyleSheet.create({
   seeYou: { fontSize: 15, color: colors.textSecondary, marginBottom: 28 },
 
   // Shared
-  primaryBtn: {
-    marginTop: 28,
-    backgroundColor: colors.periodConfirmed,
-    borderRadius: 16,
-    paddingVertical: 17,
-    alignItems: 'center',
-    alignSelf: 'stretch',
-  },
-  primaryBtnText: { color: colors.textLight, fontSize: 16, fontWeight: '700' },
+  primaryBtn: { marginTop: 28, paddingVertical: 17, alignSelf: 'stretch' },
 });
