@@ -20,7 +20,7 @@ export const RECAP_COPY = {
   cardLine: 'A year of listening in.',
   private: 'This page stays on your phone.',
   share: 'Share...',
-  shareNote: 'Made on your phone. No dates, no numbers.',
+  shareNote: 'Made on your phone. No days, no counts.',
   outside: 'Once shared, the image is outside Femmie.',
   error: "Couldn't create the image. Try again.",
   report: 'Make a doctor report',
@@ -111,6 +111,39 @@ export function blurByMonth(days: readonly (SeasonId | null)[], year: number): (
     i += len;
   }
   return out;
+}
+
+/**
+ * The band the shared card draws (D-049, D-050): "between" days (a late or missing period) count as no
+ * season, the year is blurred to months, then every empty stretch takes a neighbour's season. A gap
+ * in the middle or at the end takes the season before it, a gap at the start takes the season after
+ * it, so the card never shows a gap, which could only mean missed periods. A year with no season at
+ * all stays empty (assumption: nothing to carry over, and the card is not offered without data).
+ */
+export function shareBand(days: readonly (SeasonId | null)[], year: number): (SeasonId | null)[] {
+  // A month where most days have no real season (a gap, or before tracking began) is empty: otherwise a
+  // few days at its end would mark exactly when the gap ended.
+  const masked: (SeasonId | null)[] = [];
+  let i = 0;
+  for (let m = 0; m < 12; m += 1) {
+    const len = new Date(Date.UTC(year, m + 1, 0)).getUTCDate();
+    const month = days.slice(i, i + len).map((s) => (s === 'between' ? null : s));
+    const covered = month.filter((s) => s !== null).length;
+    month.forEach((s) => masked.push(covered * 2 >= len ? s : null));
+    i += len;
+  }
+  const blurred = blurByMonth(masked, year);
+  const firstIdx = blurred.findIndex((s) => s !== null);
+  if (firstIdx === -1) return blurred;
+  const out = [...blurred];
+  for (let k = 0; k < firstIdx; k += 1) out[k] = blurred[firstIdx];
+  for (let k = firstIdx; k < out.length; k += 1) if (out[k] === null) out[k] = out[k - 1];
+  return out;
+}
+
+/** True when the shared band has at least one season. A year with none is not shared (D-050). */
+export function canShareBand(days: readonly (SeasonId | null)[], year: number): boolean {
+  return shareBand(days, year).some((s) => s !== null);
 }
 
 export interface BandRun {
