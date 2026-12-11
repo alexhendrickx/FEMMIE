@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { CATEGORIES } from '../../data/categories';
 import {
@@ -43,6 +43,8 @@ export function DoctorReportSheet({ visible, onClose }: Props) {
   const cycleLengthPref = useLogStore((s) => s.cycleLengthPref);
   const [kind, setKind] = useState<RangeKind>(DEFAULT_RANGE);
   const [busy, setBusy] = useState(false);
+  // State updates are async, so a fast double tap would pass `busy`; the ref closes that gap.
+  const inFlight = useRef(false);
   const [error, setError] = useState<string | null>(null);
 
   const hasData = hasExportableData(logs);
@@ -53,7 +55,8 @@ export function DoctorReportSheet({ visible, onClose }: Props) {
   }, [visible, logs, kind, cycleLengthPref, hasData]);
 
   const run = async () => {
-    if (busy || !hasData) return;
+    if (inFlight.current || busy || !hasData) return;
+    inFlight.current = true;
     setBusy(true);
     setError(null);
     try {
@@ -61,6 +64,7 @@ export function DoctorReportSheet({ visible, onClose }: Props) {
     } catch {
       setError(DOCTOR_REPORT_COPY.error);
     } finally {
+      inFlight.current = false;
       setBusy(false);
     }
   };

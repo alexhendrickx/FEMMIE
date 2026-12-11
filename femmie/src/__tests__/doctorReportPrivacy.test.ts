@@ -34,7 +34,7 @@ describe('doctor report privacy', () => {
     expect(read('services/doctorReport.ts')).not.toMatch(/\.html|writeAsString|\.write\(/);
   });
   it('the sheet ignores a second tap while a report is being made', () => {
-    expect(read('components/You/DoctorReportSheet.tsx')).toMatch(/const run = async \(\) => \{\s*if \(busy \|\| !hasData\) return;/);
+    expect(read('components/You/DoctorReportSheet.tsx')).toMatch(/const run = async \(\) => \{\s*if \(inFlight\.current \|\| busy \|\| !hasData\) return;\s*inFlight\.current = true;/);
   });
   it('the sheet shows the file warning and keeps the range stateless (reset on close)', () => {
     const sheet = read('components/You/DoctorReportSheet.tsx');

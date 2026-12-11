@@ -145,7 +145,10 @@ function isFlowLevel(v: unknown): v is FlowLevel {
   return typeof v === 'string' && (FLOW_ORDER as readonly string[]).includes(v);
 }
 
-/** Flow days of one period: from its start while the gap to the next flow day stays within MAX_INTRA_PERIOD_GAP. */
+/**
+ * Flow days of one period: from its start while the gap to the next flow day stays within MAX_INTRA_PERIOD_GAP.
+ * Unlike `extractPeriodStarts`, which also needs MIN_CYCLE_GAP between starts, it just stops at the first larger gap.
+ */
 function periodDays(start: string, flowDays: string[]): string[] {
   const out = [start];
   let last = start;
