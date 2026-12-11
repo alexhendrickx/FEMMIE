@@ -39,7 +39,7 @@ Days sorted by date ascending. `estimated` is the `seeded` flag, present only wh
 2. Opens the confirm screen (a sheet, same pattern as `YouSheet`). Content: title "Export your data", the warning, two buttons: "Export as JSON" (primary), "Export as CSV" (secondary), and "Cancel".
 3. If the app lock is on, the OS asks for Face ID or passcode first (same `appLockAuth` service). Cancel returns to the confirm screen.
 4. The file is built and written to the cache directory (not Documents, so no iCloud backup), then the system share sheet opens (`expo-sharing`: iOS share sheet, Android chooser). The user picks Files, AirDrop, Mail and so on. Femmie does not choose the destination.
-5. When the share sheet closes (any outcome), Femmie deletes the file: on iOS at once, on Android when she comes back to Femmie or after 60 seconds, whichever is first (D-051), because the receiving app may still be reading it. Leftovers from a crash are deleted at cold start and at the start of the next export.
+5. When the share sheet closes (any outcome), Femmie deletes the file: on iOS at once, on Android when she comes back to Femmie or after 60 seconds, whichever is first while Femmie stays open (D-051), because the receiving app may still be reading it. Leftovers from a crash are deleted at cold start and at the start of the next export.
 6. No success toast needed on iOS: the share sheet is the confirmation. If the call throws: "Couldn't create the file. Try again."
 
 ### Copy

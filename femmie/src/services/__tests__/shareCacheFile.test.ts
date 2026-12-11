@@ -84,6 +84,7 @@ describe('Android', () => {
     }) as never);
   });
   afterEach(() => {
+    jest.advanceTimersByTime(ANDROID_SHARE_GRACE_MS); // drain any delete a test left pending
     jest.useRealTimers();
     jest.restoreAllMocks();
   });
@@ -108,6 +109,16 @@ describe('Android', () => {
     expect(remove).toHaveBeenCalledTimes(1);
     listener?.('active');
     expect(remove).toHaveBeenCalledTimes(1);
+  });
+  it('a second share of the same path cancels the first delete, so it cannot remove the new file', async () => {
+    await shareCacheFile(file, 'first', OPTS);
+    jest.advanceTimersByTime(ANDROID_SHARE_GRACE_MS - 10);
+    await shareCacheFile(file, 'second', OPTS);
+    expect(remove).toHaveBeenCalledTimes(1);
+    jest.advanceTimersByTime(20);
+    expect(mockFiles.get(URI)).toBe('second');
+    jest.advanceTimersByTime(ANDROID_SHARE_GRACE_MS);
+    expect(mockFiles.size).toBe(0);
   });
   it('still deletes the file when the share fails', async () => {
     mockShare.mockRejectedValue(new Error('x'));

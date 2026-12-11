@@ -82,6 +82,12 @@ describe('season card privacy', () => {
     }
   });
 
+  it('the recap screen offers Share only when the band has a season (D-050)', () => {
+    const screen = read('components/Season/RecapScreen.tsx');
+    expect(screen).toMatch(/canShareBand\(days, year\)/);
+    expect(screen).toMatch(/shareable \?/);
+  });
+
   it('keeps the counts on the in-app screen, outside the capture', () => {
     const screen = read('components/Season/RecapScreen.tsx');
     expect(screen).toMatch(/recapSummary/);

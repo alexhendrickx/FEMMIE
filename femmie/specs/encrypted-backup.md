@@ -197,7 +197,7 @@ Rendered from a pure `privacyCopy(state)` so tests can check every variant. `sta
   - Pill: "🔒 Encryption active" when `isEncryptionReady()` is true, else "⚠️ Encryption key not loaded". Today the pill reads `keyReady`, which nothing ever sets, so it is always wrong.
 - New section "What our server can see":
   - `none`: "Nothing. Without backup, this phone sends our server nothing."
-  - `on` and `paused`, three rows: "Your email address." / "Encrypted entries it can't read: how many, how big, and when your phone sent them." / "Never your password, your recovery code or your keys."
+  - `on` and `paused`, three rows: "Your email address." / "Encrypted entries it can't read: how many, how big, and when your phone sent them." / "Never your recovery code or a key it can use. It gets a sign-in code your phone makes from your password, not the password itself, unless you chose \"Sign in the old way\"."
   - In every state: "If you lose both your password and your recovery code, nobody can recover your backup."
 - "Legal access to your data": "If we receive a legal request (subpoena, court order): if you have never turned on backup, there is nothing on our servers to hand over. If you have, we could only hand over your email address and encrypted entries we can't read."
 - "Delete your data": "You can remove everything: your cycle history, health logs and settings on this phone and, if backup is on, your backup. Deleting a backup needs a connection. Your account is deleted with it, unless another of our apps uses the same sign-in."

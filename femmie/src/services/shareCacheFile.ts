@@ -14,6 +14,8 @@ export async function shareCacheFile(
   bytes: string | Uint8Array,
   opts: { mimeType: string; UTI?: string; dialogTitle: string },
 ): Promise<void> {
+  // A delete still pending for this path would remove the new file while the receiving app reads it.
+  pendingDeletes.get(file.uri)?.();
   try {
     file.create({ overwrite: true });
     file.write(bytes);
@@ -34,11 +36,15 @@ export async function shareCacheFile(
 /** How long a receiving Android app gets to read the shared file while Femmie stays open. */
 export const ANDROID_SHARE_GRACE_MS = 60_000;
 
+/** One cancel function per path with a delete still waiting. */
+const pendingDeletes = new Map<string, () => void>();
+
 function deleteSoon(file: File): void {
   let done = false;
   const finish = () => {
     if (done) return;
     done = true;
+    pendingDeletes.delete(file.uri);
     clearTimeout(timer);
     sub.remove();
     deleteQuietly(file);
@@ -47,6 +53,12 @@ function deleteSoon(file: File): void {
     if (state === 'active') finish();
   });
   const timer = setTimeout(finish, ANDROID_SHARE_GRACE_MS);
+  pendingDeletes.set(file.uri, () => {
+    done = true;
+    clearTimeout(timer);
+    sub.remove();
+    pendingDeletes.delete(file.uri);
+  });
 }
 
 function deleteQuietly(file: File): void {

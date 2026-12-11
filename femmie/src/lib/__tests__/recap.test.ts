@@ -1,5 +1,5 @@
 import { addDays } from '../cycle';
-import { shareBand,
+import { canShareBand, shareBand,
   blurByMonth,
   RECAP_MIN_DAYS,
   bandRuns,
@@ -211,10 +211,27 @@ describe('shareBand', () => {
     expect(new Set(shareBand([...run(365, null)], year))).toEqual(new Set([null]));
     expect(new Set(shareBand([...run(365, 'between')], year))).toEqual(new Set([null]));
   });
-  it('lets a real season win a month that is mostly "between"', () => {
-    const march = [...Array<'between'>(25).fill('between'), ...Array<'summer'>(6).fill('summer')];
-    const out = shareBand([...Array<null>(59).fill(null), ...march, ...Array<null>(365 - 90).fill(null)], year);
-    expect(new Set(out)).toEqual(new Set(['summer']));
+  it('a month with only a few real-season days after a gap is empty, so it cannot mark where the gap ended', () => {
+    const d = [...run(31, 'winter'), ...run(28, 'spring'), ...run(25, 'between'), ...run(6, 'summer'), ...run(275, 'between')];
+    const out = shareBand(d.slice(0, 365), year);
+    expect(new Set(out.slice(59))).toEqual(new Set(['spring']));
+  });
+  it('same at the start: a late-month first season does not paint the months before it', () => {
+    const d = [...run(59, null), ...run(25, 'between'), ...run(6, 'winter'), ...run(275, 'spring')];
+    const out = shareBand(d.slice(0, 365), year);
+    expect(new Set(out.slice(0, 90))).toEqual(new Set(['spring']));
+  });
+  it('a leap year keeps February and March apart', () => {
+    const d = [...run(60, 'winter'), ...run(306, 'summer')];
+    const out = shareBand(d, 2028);
+    expect(out).toHaveLength(366);
+    expect(new Set(out.slice(0, 60))).toEqual(new Set(['winter']));
+    expect(new Set(out.slice(60))).toEqual(new Set(['summer']));
+  });
+  it('canShareBand is false for a year with no real season', () => {
+    expect(canShareBand([...run(365, 'between')], year)).toBe(false);
+    expect(canShareBand([...run(365, null)], year)).toBe(false);
+    expect(canShareBand([...run(100, 'winter'), ...run(265, 'between')], year)).toBe(true);
   });
   it('still blurs to months', () => {
     const a = [...Array<'winter'>(5).fill('winter'), ...Array<'spring'>(26).fill('spring'), ...Array<null>(334).fill(null)];
