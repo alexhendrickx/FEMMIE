@@ -10,7 +10,8 @@ export type YouView = 'health' | 'privacy' | 'settings';
 export type YouRoute =
   | { key: string; title: string; kind: 'list' }
   | { key: string; title: string; kind: YouView }
-  | { key: string; title: string; kind: 'step'; step: BackupStep };
+  | { key: string; title: string; kind: 'step'; step: BackupStep }
+  | { key: string; title: string; kind: 'recap'; year: number };
 
 export interface YouStack {
   routes: readonly YouRoute[];
@@ -68,6 +69,18 @@ export function finishSteps(stack: YouStack, next: BackupStep | null): YouStack 
   if (!base) return stack;
   if (!next) return { ...stack, routes: base };
   return { routes: [...base, stepRoute(next, stack.serial)], serial: stack.serial + 1 };
+}
+
+export const RECAP_TITLE = 'Your year';
+
+/**
+ * Opens the yearly recap on top of the You list or on top of Settings (both rows lead here). A recap
+ * already open is replaced; from Health, Privacy or a Backup step nothing opens.
+ */
+export function openRecap(stack: YouStack, year: number): YouStack {
+  const base = stack.routes.filter((r) => r.kind !== 'recap');
+  if (!base.every((r) => r.kind === 'list' || r.kind === 'settings')) return stack;
+  return { ...stack, routes: [...base, { key: `recap-${year}`, title: RECAP_TITLE, kind: 'recap', year }] };
 }
 
 /** Whether the top route is a Backup step (the only place a busy lock can apply). */

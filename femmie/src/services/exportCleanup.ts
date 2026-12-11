@@ -1,13 +1,14 @@
 import { Directory, File, Paths } from 'expo-file-system';
 import { REPORT_FILE_PREFIX } from '../lib/doctorReport';
+import { RECAP_FILE_NAME } from '../lib/recapCard';
 import { CARD_FILE_NAME } from '../lib/seasonCard';
 
 /** Every export file starts with this, so cleanup never touches anything else in the cache. */
 export const EXPORT_FILE_PREFIX = 'femmie-export-';
 
-/** What cleanup may delete: an export file, a doctor report, or the season card image (a fixed name, see `lib/seasonCard`). */
+/** What cleanup may delete: an export file, a doctor report, or the season card or recap image (fixed names, see `lib/seasonCard` and `lib/recapCard`). */
 const isLeftover = (name: string) =>
-  name.startsWith(EXPORT_FILE_PREFIX) || name.startsWith(REPORT_FILE_PREFIX) || name === CARD_FILE_NAME;
+  name.startsWith(EXPORT_FILE_PREFIX) || name.startsWith(REPORT_FILE_PREFIX) || name === CARD_FILE_NAME || name === RECAP_FILE_NAME;
 
 /**
  * Deletes readable export files, doctor reports and the season card image left in the cache (the app was killed while the share sheet was

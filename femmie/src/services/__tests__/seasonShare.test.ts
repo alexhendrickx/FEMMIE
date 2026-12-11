@@ -47,7 +47,7 @@ jest.mock('../appLockAuth', () => ({
 import { Platform } from 'react-native';
 import { toBase64 } from '../../lib/bytes';
 import { deleteExportLeftovers } from '../exportCleanup';
-import { captureSvgPng, shareSeasonImage } from '../seasonShare';
+import { captureSvgPng, shareRecapImage, shareSeasonImage } from '../seasonShare';
 
 const hex = (h: string) => Uint8Array.from(h.match(/../g)!.map((b) => parseInt(b, 16)));
 const ascii = (s: string) => Uint8Array.from([...s].map((c) => c.charCodeAt(0)));
@@ -112,6 +112,27 @@ it('removes a card left in the cache by a killed app, and nothing else', async (
   deleteExportLeftovers();
   expect(mockOps).toContain('delete:femmie-season.png');
   expect(mockOps).not.toContain('delete:other.png');
+});
+
+describe('the yearly recap image', () => {
+  it('goes the same path under its own fixed name, then is deleted', async () => {
+    await expect(shareRecapImage(toBase64(CLEAN))).resolves.toBe('shared');
+    expect(mockShare).toHaveBeenCalledWith('file:///cache/femmie-recap.png', expect.objectContaining({ mimeType: 'image/png', dialogTitle: 'Share your year' }));
+    expect(mockFiles.size).toBe(0);
+    expect(mockOps.at(-1)).toBe('delete:femmie-recap.png');
+  });
+  it('is refused with a text chunk, nothing written, and never touches the network', async () => {
+    await expect(shareRecapImage(toBase64(DATED))).rejects.toThrow('refused');
+    expect(mockOps).toEqual([]);
+    expect(mockShare).not.toHaveBeenCalled();
+  });
+  it('is removed from the cache by cleanup, a killed app included', () => {
+    const { File } = require('expo-file-system');
+    mockCacheList = [new File('femmie-recap.png'), new File('other.png')];
+    deleteExportLeftovers();
+    expect(mockOps).toContain('delete:femmie-recap.png');
+    expect(mockOps).not.toContain('delete:other.png');
+  });
 });
 
 describe('Android', () => {
