@@ -170,6 +170,10 @@ describe('copy claims', () => {
     expect(status.RECOVERY_CODE_COPY.body).toContain('on a phone that is still signed in');
     expect(status.CANNOT_UNLOCK_COPY.body).toContain('your old password');
   });
+
+  it('the legacy sign-in says it sends the password once (claims check #11)', () => {
+    expect(status.SIGN_IN_COPY.legacyNote).toContain('sends your password to our server once');
+  });
 });
 
 describe('D-005 / D-008 copy', () => {
