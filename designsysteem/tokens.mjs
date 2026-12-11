@@ -18,6 +18,12 @@ export const COLOR_USAGE = {
   success: 'Success text.',
   link: 'Text links and link buttons. Pink text on the grey ground should use this, not periodConfirmed (4.58:1).',
   actionFill: 'Fill of every call-to-action button (the only one). Same value as link; white on it is 5.12:1 (D-038).',
+  tileRed: 'Icon tile fill in a list row: Health. White glyph on it is 4.57:1.',
+  tileBlue: 'Icon tile fill in a list row: Privacy, App lock. White glyph 4.70:1.',
+  tileGrey: 'Icon tile fill in a list row: Settings. White glyph 5.23:1.',
+  tileIndigo: 'Icon tile fill in a list row: Daily reminder. White glyph 5.06:1.',
+  tileGreen: 'Icon tile fill in a list row: Export my data. White glyph 4.40:1.',
+  tileOrange: 'Icon tile fill in a list row: Mute phase content. White glyph 5.28:1.',
   noticeBackground: 'Notice box fill.',
   switchTrackOn: 'Switch track, on.',
   switchTrackOff: 'Switch track, off.',
@@ -41,7 +47,7 @@ export const RADIUS_USAGE = {
   cta: 'Option cards in the daily log (redesign PR 4). No button uses it any more.',
   panel: 'Large panels, calendar.',
   control: 'Buttons. Grouped list cards use card (also 14).',
-  tile: 'Icon tiles in list rows.',
+  tile: 'Icon tiles in list rows (29 pt, `TILE_SIZE`).',
 }
 // Weights are not tokens in the code; these are the weights the screens use at each size.
 export const TYPE_WEIGHT = { caption: 700, small: 400, body: 400, button: 700, title: 700, heading: 700, row: 400, option: 600, largeTitle: 700, question: 800 }

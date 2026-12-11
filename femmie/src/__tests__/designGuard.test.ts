@@ -107,30 +107,47 @@ describe('SectionLabel', () => {
   });
 });
 
-describe('SettingsToggleRow', () => {
+describe('SettingsRow', () => {
   // A raw <Switch> outside common/ is a hand-rolled toggle row.
-  const HAND_ROLLED = /<Switch\b/g;
-  const ALLOWED: Record<string, number> = {
+  const SWITCH = /<Switch\b/g;
+  const ALLOWED_SWITCH: Record<string, number> = {
     'components/HealthIntegration/DataTypeRow.tsx': 1, // sync row with direction badge
     'components/Backup/ui.tsx': 1, // ConsentRow, a checkbox-style consent card
   };
   it('is the only place that renders a settings switch', () => {
-    expectRatchet(offenders(HAND_ROLLED), ALLOWED);
+    expectRatchet(offenders(SWITCH), ALLOWED_SWITCH);
   });
-});
-
-describe('SettingsLinkRow', () => {
   // A hand-rolled chevron text node outside common/ is a hand-rolled navigation row.
-  const HAND_ROLLED = />\s*›\s*</g;
-  const ALLOWED: Record<string, number> = {
+  const CHEVRON = />\s*›\s*</g;
+  const ALLOWED_CHEVRON: Record<string, number> = {
     'components/Onboarding/Step3CycleDate.tsx': 1, // inline step arrow
   };
   it('is the only place that renders a settings chevron in JSX', () => {
+    expectRatchet(offenders(CHEVRON), ALLOWED_CHEVRON);
+  });
+  it('is used by the Settings rows and the You list', () => {
+    const settings = FILES.find((f) => rel(f.rel) === 'components/You/SettingsScreen.tsx')!.source;
+    const you = FILES.find((f) => rel(f.rel) === 'components/You/YouSheet.tsx')!.source;
+    expect(settings.match(/<SettingsRow\b/g)).toHaveLength(4);
+    expect(you).toMatch(/<SettingsRow\b/);
+  });
+  it('keeps the old SettingsToggleRow and SettingsLinkRow gone', () => {
+    expect(offenders(/SettingsToggleRow|SettingsLinkRow/g)).toEqual({});
+  });
+});
+
+describe('Card', () => {
+  // The old per-screen white card style (PrivacyScreen and HealthIntegrationScreen each had one).
+  const HAND_ROLLED = /^\s+sectionCard: *\{/gm;
+  const ALLOWED: Record<string, number> = {};
+  it('is the only place that styles the white section card', () => {
     expectRatchet(offenders(HAND_ROLLED), ALLOWED);
   });
-  it('is used by the Export row in Settings', () => {
-    const settings = FILES.find((f) => rel(f.rel) === 'components/You/SettingsScreen.tsx')!.source;
-    expect(settings).toMatch(/<SettingsLinkRow\b/);
+  it('is used by Privacy, Health, Settings and the You list', () => {
+    for (const f of ['PrivacyScreen/PrivacyScreen', 'HealthIntegration/HealthIntegrationScreen', 'You/SettingsScreen', 'You/YouSheet']) {
+      const source = FILES.find((x) => rel(x.rel) === `components/${f}.tsx`)!.source;
+      expect(source).toMatch(/<Card\b/);
+    }
   });
 });
 

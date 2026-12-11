@@ -6,8 +6,8 @@ import { BackupSection } from '../Backup';
 import type { BackupStep } from '../../lib/backupFlow';
 import { colors } from '../../theme/colors';
 import { SectionLabel } from '../common/SectionLabel';
-import { SettingsToggleRow } from '../common/SettingsToggleRow';
-import { SettingsLinkRow } from '../common/SettingsLinkRow';
+import { Card } from '../common/Card';
+import { SettingsRow } from '../common/SettingsRow';
 import { ExportSheet } from './ExportSheet';
 import { useAppLockStore } from '../../store/appLockStore';
 import { authenticate, getEnrolledLevel, getLockInfo, type LockInfo } from '../../services/appLockAuth';
@@ -55,38 +55,58 @@ export function SettingsScreen({ onOpenBackup }: SettingsScreenProps) {
 
       <View style={styles.section}>
         <SectionLabel size="regular">Privacy</SectionLabel>
-        <SettingsToggleRow
-          label="App lock"
-          hint={(lockInfo?.copy ?? lockCopy('your device passcode')).hint}
-          value={lockEnabled}
-          onValueChange={(v) => void toggleLock(v)}
-          disabled={lockInfo === null || (lockInfo.availability !== 'ok' && !lockEnabled)}
-        />
+        <Card variant="grouped">
+          <SettingsRow
+            icon="lock"
+            tile="tileBlue"
+            label="App lock"
+            hint={(lockInfo?.copy ?? lockCopy('your device passcode')).hint}
+            value={lockEnabled}
+            onValueChange={(v) => void toggleLock(v)}
+            disabled={lockInfo === null || (lockInfo.availability !== 'ok' && !lockEnabled)}
+          />
+        </Card>
       </View>
 
       <View style={styles.section}>
         <SectionLabel size="regular">Notifications</SectionLabel>
-        <SettingsToggleRow
-          label="Daily reminder"
-          hint="A gentle nudge at 21:30 each evening"
-          value={reminderEnabled}
-          onValueChange={(v) => void toggleReminder(v)}
-        />
+        <Card variant="grouped">
+          <SettingsRow
+            icon="bell"
+            tile="tileIndigo"
+            label="Daily reminder"
+            hint="A gentle nudge at 21:30 each evening"
+            value={reminderEnabled}
+            onValueChange={(v) => void toggleReminder(v)}
+          />
+        </Card>
       </View>
 
       <View style={styles.section}>
         <SectionLabel size="regular">Home</SectionLabel>
-        <SettingsToggleRow
-          label="Mute phase content"
-          hint="Hides the Today's outlook card and its cycle-phase notes"
-          value={phaseContentMuted}
-          onValueChange={setPhaseContentMuted}
-        />
+        <Card variant="grouped">
+          <SettingsRow
+            icon="block"
+            tile="tileOrange"
+            label="Mute phase content"
+            hint="Hides the Today's outlook card and its cycle-phase notes"
+            value={phaseContentMuted}
+            onValueChange={setPhaseContentMuted}
+          />
+        </Card>
       </View>
 
       <View style={styles.section}>
         <SectionLabel size="regular">Your data</SectionLabel>
-        <SettingsLinkRow label="Export my data" hint="Save a copy of your logs" onPress={() => setExportOpen(true)} />
+        <Card variant="grouped">
+          <SettingsRow
+            icon="share"
+            tile="tileGreen"
+            label="Export my data"
+            hint="Save a copy of your logs"
+            onPress={() => setExportOpen(true)}
+          />
+        </Card>
       </View>
 
       <ExportSheet visible={exportOpen} onClose={() => setExportOpen(false)} />

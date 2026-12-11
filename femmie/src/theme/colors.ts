@@ -16,6 +16,13 @@ export const colors = {
   link: '#B8475F',
   /** Fill of every call-to-action button. Same value as `link`: white on it is 5.12:1 (D-038). */
   actionFill: '#B8475F',
+  /** Icon tile fills in list rows (white glyph on each: at least 3:1, see colorContrast.test.ts). */
+  tileRed: '#E0294F',
+  tileBlue: '#0071E3',
+  tileGrey: '#6C6C70',
+  tileIndigo: '#5E5CE6',
+  tileGreen: '#248A3D',
+  tileOrange: '#C93400',
   noticeBackground: '#FDEEF1',
   switchTrackOn: '#34C759',
   switchTrackOff: '#E3E3EA',

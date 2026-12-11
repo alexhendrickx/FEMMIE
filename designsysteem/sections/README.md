@@ -36,7 +36,7 @@ The token scale is new: new and extracted components use it, older screens still
 Status "Samenvoegen" means a merge is planned and waits for the owner: see Plan.
 
 ## Iconography
-One `Icon` block with a closed list of 44 names (decision D-037). On iOS it draws the SF Symbol, so it matches the system; on Android, and on iOS where SF Symbols has no matching glyph (the mood faces, the flow drops), it draws a line icon on a 24 x 24 grid with round caps and a 1.9 stroke. Icons take their colour from the theme and are decorative: the control around them carries the accessibility label. Emoji are never icons, because they change with the OS version, ignore the theme colour and do not scale with the text. A test fails on an emoji in component source.
+One `Icon` block with a closed list of 46 names (decision D-037). On iOS it draws the SF Symbol, so it matches the system; on Android, and on iOS where SF Symbols has no matching glyph (the mood faces, the flow drops), it draws a line icon on a 24 x 24 grid with round caps and a 1.9 stroke. Icons take their colour from the theme and are decorative: the control around them carries the accessibility label. Emoji are never icons, because they change with the OS version, ignore the theme colour and do not scale with the text. A test fails on an emoji in component source.
 
 ## Screens and flows
 Every screen and step of the app, which blocks it uses and the e2e flow tables: see the page `flows.md`. The redesign direction lives in `femmie/specs/ios-redesign.md` in the repo.

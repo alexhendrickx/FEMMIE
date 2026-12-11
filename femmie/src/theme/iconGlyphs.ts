@@ -19,7 +19,7 @@ export const SF_SYMBOLS: Record<IconName, SFName | null> = {
   pulse: 'waveform.path.ecg', weight: 'scalemass', steps: 'figure.walk', chart: 'chart.bar',
   key: 'key', phone: 'iphone', block: 'nosign', trash: 'trash', warning: 'exclamationmark.triangle',
   lock: 'lock', cloud: 'icloud', cloudOff: 'icloud.slash', cloudCheck: 'checkmark.icloud',
-  heart: 'heart', gear: 'gearshape', person: 'person', calendar: 'calendar',
+  heart: 'heart', gear: 'gearshape', person: 'person', calendar: 'calendar', share: 'square.and.arrow.up', bell: 'bell',
   chevron: 'chevron.right', back: 'chevron.left', check: 'checkmark', close: 'xmark', dot: null,
 };
 
@@ -70,6 +70,8 @@ export const SVG_PATHS: Record<IconName, string> = {
   gear: 'M12 9a3 3 0 100 6 3 3 0 000-6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z',
   person: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',
   calendar: 'M4 6h16v15H4zM4 10h16M8 3v4M16 3v4',
+  share: 'M12 15V4M8 8l4-4 4 4M6 11H5v9h14v-9h-1',
+  bell: 'M6 16v-5a6 6 0 0112 0v5l1.5 2h-15zM10 20.5h4',
   chevron: 'M9 5l7 7-7 7',
   back: 'M15 5l-7 7 7 7',
   check: 'M5 12.5l4.5 4.5L19 7.5',
