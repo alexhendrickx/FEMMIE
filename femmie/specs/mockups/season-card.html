@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Season card mockup</title>
+<style>
+:root{--page:#EDE9F2;--ink:#1A1A2E;--mute:#5A5A72;--surf:#fff;--line:#d9d4e2;--pink:#B8475F}
+@media (prefers-color-scheme:dark){:root{--page:#0b0b10;--ink:#fff;--mute:#B4B4C0;--surf:#1C1C1E;--line:#38383A}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--page);color:var(--ink);font:15px/1.4 -apple-system,"SF Pro Text",system-ui,sans-serif;padding:32px 40px 48px;max-width:1600px;overflow-x:hidden}
+h1{font:700 30px/1.1 ui-rounded,-apple-system,system-ui,sans-serif;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:6px 0 26px;max-width:70ch}
+h2{font:600 13px/1 -apple-system,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:30px 0 14px}
+.row{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.cap{font-size:12px;color:var(--mute);margin-top:8px;width:200px}
+/* the card: 9:16, 200 x 356 here */
+.card{--a:#E8ECF8;--b:#C9D3F0;--t:#1F2A55;--r:#3D4FA8;--s:#4A5A8A;--r2:#9db0ff;
+ position:relative;width:200px;height:356px;border-radius:22px;overflow:hidden;color:var(--t);
+ background:radial-gradient(120% 70% at 20% 0%,var(--a) 0%,transparent 60%),linear-gradient(165deg,var(--a),var(--b));
+ display:flex;flex-direction:column;align-items:center;padding:20px 16px 16px;box-shadow:0 10px 30px rgba(20,10,40,.18)}
+.card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;mix-blend-mode:overlay;
+ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+.brand{font:600 10px/1 -apple-system,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--s);align-self:flex-start}
+.ring{margin-top:30px;width:150px;height:150px;position:relative}
+.ring svg{width:100%;height:100%;overflow:visible}
+.name{font:700 30px/1 ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;letter-spacing:-.02em;margin-top:26px;text-align:center}
+.mood{font-size:13px;line-height:1.35;color:var(--s);text-align:center;margin-top:8px;max-width:150px}
+.foot{margin-top:auto;font-size:9px;color:var(--s);text-align:center;letter-spacing:.02em}
+.winter.dk{--a:#141A33;--b:#2A3566;--t:#E6EAFF;--r:#9DB0FF;--s:#B5BEE6;--r2:#4a5aa8}
+.spring{--a:#E3F4E6;--b:#BFE3C8;--t:#1D4A2C;--r:#2E8A4E;--s:#2A5538;--r2:#8fd3a6}
+.spring.dk{--a:#0F2A1B;--b:#1F5236;--t:#E3F8EA;--r:#7FDFA0;--s:#B0D8BC;--r2:#2c7a52}
+.summer{--a:#FFF0CF;--b:#FFC9A0;--t:#6B2D0E;--r:#C2570C;--s:#8A4A2A;--r2:#ffb27a}
+.summer.dk{--a:#3A2108;--b:#8A4A1A;--t:#FFF1DC;--r:#FFB566;--s:#F0D4B0;--r2:#c97a2c}
+.autumn{--a:#F9E0D6;--b:#E9A99A;--t:#5A1F26;--r:#A8323F;--s:#682C33;--r2:#f0a09a}
+.autumn.dk{--a:#3A1018;--b:#7A2E3A;--t:#FFE6E2;--r:#FF9AA6;--s:#F0C4C4;--r2:#b0485a}
+.neutral{--a:#F2F2F7;--b:#E0DCEA;--t:#1A1A2E;--r:#6B6B80;--s:#5A5A72;--r2:#c6c2d4}
+.small{transform-origin:top left}
+/* phone shell for screens */
+.phone{width:290px;height:640px;border-radius:38px;background:var(--pg,#F2F2F7);border:1px solid var(--line);box-shadow:0 10px 30px rgba(20,10,40,.14);position:relative;overflow:hidden;color:var(--tx,#1A1A2E);padding:20px 16px}
+.phone.dk{--pg:#000;--tx:#fff;--cs:#1C1C1E;--mu:#B4B4C0;--ln:#38383A;--lk:#EE7C93}
+.phone{--cs:#fff;--mu:#5A5A72;--ln:#EBEBF2;--lk:#B8475F}
+.phone h3{font:700 28px/1.1 -apple-system,system-ui,sans-serif;margin:30px 0 14px}
+.rowc{background:var(--cs);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.rowc .sw{width:34px;height:34px;border-radius:9px;flex:none}
+.rowc b{display:block;font-size:15px}.rowc span{font-size:12.5px;color:var(--mu)}
+.chev{margin-left:auto;color:var(--mu)}
+.ringbig{width:170px;height:170px;margin:10px auto 14px}.ringbig svg{width:100%;height:100%}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:84%;background:var(--cs);border-radius:22px 22px 0 0;padding:10px 16px 16px;box-shadow:0 -10px 30px rgba(0,0,0,.25)}
+.handle{width:36px;height:5px;border-radius:3px;background:#D0D0DC;margin:0 auto 10px}
+.sheet h4{text-align:center;font-size:16px;margin-bottom:8px}
+.sheet .card{margin:0 auto;width:112px;height:200px;border-radius:14px;padding:11px 9px 9px;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.sheet .card .ring{width:72px;height:72px;margin-top:14px}.sheet .card .name{font-size:17px;margin-top:12px}.sheet .card .mood{font-size:8px;max-width:90px;margin-top:4px}.sheet .card .brand{font-size:6px}.sheet .card .foot{font-size:5.5px}
+.tg{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.sw2{width:42px;height:25px;border-radius:13px;background:#34C759;position:relative}.sw2::after{content:"";position:absolute;right:2px;top:2px;width:21px;height:21px;border-radius:50%;background:#fff}
+.sw2.off{background:#E3E3EA}.sw2.off::after{right:auto;left:2px}
+.btn{background:#B8475F;color:#fff;text-align:center;border-radius:14px;padding:13px;font-weight:600;margin-top:12px}
+.link{text-align:center;color:var(--lk);margin-top:10px;font-size:14px}
+.note{font-size:11.5px;color:var(--mu);margin-top:8px;text-align:center}
+.recap{width:200px;height:356px}
+.band{display:flex;height:14px;border-radius:7px;overflow:hidden;width:150px;margin-top:22px}
+.band i{flex:1}
+.yr{font:700 44px/1 ui-rounded,-apple-system,system-ui,sans-serif;letter-spacing:-.03em;margin-top:30px}
+.legend{display:flex;gap:10px;font-size:9px;color:var(--s);margin-top:8px}
+.rules{margin-top:26px;font-size:13px;color:var(--mute);max-width:110ch}
+</style></head><body>
+<h1>Season card</h1>
+<p class="sub">A card she can share, drawn on the phone. It shows a season and a mood line, never a date or a number. Four seasons, each with a light and a dark card. The ring is decoration and does not show which day she is on.</p>
+
+
+<h2>The four seasons, light</h2>
+<div class="row" id="light"></div>
+<h2>The four seasons, dark</h2>
+<div class="row" id="dark"></div>
+
+<h2>Where it appears</h2>
+<div class="row">
+ <div><div class="phone">
+  <h3>Today</h3>
+  <div class="ringbig" style="--r:#D95F78;--r2:#F2A0B0;--a:#FDEEF1"></div>
+  <div class="rowc"><div class="sw" style="background:linear-gradient(135deg,#C9D3F0,#3D4FA8)"></div><div><b>Your season: Winter</b><span>Tap to preview and share</span></div><div class="chev">&rsaquo;</div></div>
+  <div class="rowc"><div class="sw" style="background:#E0294F"></div><div><b>Today's outlook</b><span>Between day 3 and 9</span></div></div>
+ </div><div class="cap">Today: one quiet row under the ring, always there. After a log, the row shows once more with the new season if it changed. No push notification.</div></div>
+
+ <div><div class="phone">
+  <h3>Today</h3><div class="ringbig" style="--r:#D95F78;--r2:#F2A0B0;--a:#FDEEF1"></div>
+  <div class="sheet">
+   <div class="handle"></div><h4>Share your season</h4>
+   <div class="card winter" id="prevcard"></div>
+   <div class="tg" style="margin-top:10px"><span>Show season name</span><div class="sw2"></div></div>
+   <div class="tg"><span>Show mood line</span><div class="sw2"></div></div>
+   <div class="tg"><span>Dark card</span><div class="sw2 off"></div></div>
+   <div class="btn">Share&hellip;</div>
+   <div class="note">Made on your phone. No dates, no numbers.</div>
+  </div></div><div class="cap">Share preview: a half sheet. She sees exactly the image that will leave the phone, toggles what it shows, and "Share..." opens the iOS share sheet. Nothing is sent before that.</div></div>
+
+ <div><div class="phone dk">
+  <h3>Today</h3><div class="ringbig" style="--r:#D95F78;--r2:#8a3a4c;--a:#2E1A20"></div>
+  <div class="rowc"><div class="sw" style="background:linear-gradient(135deg,#2A3566,#9DB0FF)"></div><div><b>Your season: Winter</b><span>Tap to preview and share</span></div><div class="chev">&rsaquo;</div></div>
+  <div class="rowc"><div class="sw" style="background:#E0294F"></div><div><b>Today's outlook</b><span>Between day 3 and 9</span></div></div>
+ </div><div class="cap">The same row in dark mode.</div></div>
+
+ <div><div class="card recap neutral" id="recap"></div><div class="cap">Yearly recap card: the year as a band of the seasons she lived, with the year and one line. No counts on the shared card. The in-app recap (not shared) may show counts.</div></div>
+</div>
+
+<p class="rules">Endorsement line on every card, small and fixed: "Femmie, made by Officina Studios". Fonts are the system fonts (SF Pro Rounded where available), so no font file is added.</p>
+
+<script>
+let rid=0;const ring=()=>{const i=++rid;return `<svg viewBox="0 0 150 150"><defs><linearGradient id="g${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--r)"/><stop offset="1" stop-color="var(--r2)"/></linearGradient><radialGradient id="o${i}"><stop offset="0" stop-color="var(--r2)" stop-opacity=".55"/><stop offset="1" stop-color="var(--r2)" stop-opacity="0"/></radialGradient></defs><circle cx="75" cy="75" r="74" fill="url(#o${i})"/><circle cx="75" cy="75" r="54" fill="none" stroke="var(--r2)" stroke-opacity=".35" stroke-width="16"/><circle cx="75" cy="75" r="54" fill="none" stroke="url(#g${i})" stroke-width="16" stroke-linecap="round" stroke-dasharray="255 340" transform="rotate(-100 75 75)"/><circle cx="75" cy="75" r="30" fill="var(--a)" fill-opacity=".55"/></svg>`};
+const S=[
+ ['winter','Winter','Slow and quiet.'],
+ ['spring','Spring','Light and fresh.'],
+ ['summer','Summer','Bright and warm.'],
+ ['autumn','Autumn','Winding down, soft edges.']];
+const card=(c,n,m,dk)=>`<div class="card ${c} ${dk?'dk':''}"><div class="brand">Femmie</div><div class="ring">${ring()}</div><div class="name">${n}</div><div class="mood">${m}</div><div class="foot">Femmie, made by Officina Studios</div></div>`;
+for(const dk of [0,1]){document.getElementById(dk?'dark':'light').innerHTML=S.map(([c,n,m])=>`<div>${card(c,n,m,dk)}<div class="cap">${n}, ${dk?'dark':'light'}</div></div>`).join('')+
+ (dk?'':`<div>${card('neutral','Between seasons','No season fits right now.',0)}<div class="cap">Neutral card: no data yet, a long gap, pregnancy or perimenopause</div></div>`)}
+document.getElementById('prevcard').innerHTML=`<div class="brand">Femmie</div><div class="ring">${ring()}</div><div class="name">Winter</div><div class="mood">Slow and quiet.</div><div class="foot">Femmie, made by Officina Studios</div>`;
+document.getElementById('recap').innerHTML=`<div class="brand">Femmie</div><div class="yr">2026</div><div class="mood" style="margin-top:6px">Your year in seasons</div><div class="band"><i style="background:#3D4FA8"></i><i style="background:#2E8A4E"></i><i style="background:#C2570C"></i><i style="background:#A8323F"></i><i style="background:#3D4FA8"></i><i style="background:#2E8A4E"></i><i style="background:#C2570C"></i><i style="background:#A8323F"></i><i style="background:#3D4FA8"></i><i style="background:#2E8A4E"></i></div><div class="legend"><span>Winter</span><span>Spring</span><span>Summer</span><span>Autumn</span></div><div class="name" style="font-size:20px;margin-top:40px">A year of listening in.</div><div class="foot">Femmie, made by Officina Studios</div>`;
+document.querySelectorAll('.ringbig').forEach(e=>{e.innerHTML=ring()});</script></body></html>
