@@ -1,5 +1,6 @@
 import { addDays } from '../cycle';
 import {
+  blurByMonth,
   RECAP_MIN_DAYS,
   bandRuns,
   daysInYear,
@@ -175,3 +176,27 @@ describe('recapSummary (private, in-app only)', () => {
     expect(s).toEqual({ loggedDays: 0, cycles: 0, seasonDays: { winter: 0, spring: 0, summer: 0, autumn: 0, between: 0 } });
   });
 });
+
+describe('blurByMonth', () => {
+  const year = 2026;
+  const days = (n: number, season: 'winter' | 'spring' | null) => Array<typeof season>(n).fill(season);
+  it('gives every day of a month its most common season', () => {
+    const jan = [...days(10, 'winter'), ...days(21, 'spring')];
+    const rest = days(365 - 31, null);
+    const out = blurByMonth([...jan, ...rest], year);
+    expect(out).toHaveLength(365);
+    expect(new Set(out.slice(0, 31))).toEqual(new Set(['spring']));
+    expect(new Set(out.slice(31))).toEqual(new Set([null]));
+  });
+  it('handles a leap year February', () => {
+    const out = blurByMonth(days(366, 'winter'), 2028);
+    expect(out).toHaveLength(366);
+    expect(out.every((s) => s === 'winter')).toBe(true);
+  });
+  it('hides day-level timing: two years with different days in a month look the same', () => {
+    const a = [...days(5, 'winter'), ...days(26, 'spring'), ...days(334, null)];
+    const b = [...days(20, 'spring'), ...days(4, 'winter'), ...days(7, 'spring'), ...days(334, null)];
+    expect(blurByMonth(a, year)).toEqual(blurByMonth(b, year));
+  });
+});
+

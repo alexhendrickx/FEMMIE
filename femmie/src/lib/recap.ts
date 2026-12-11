@@ -92,6 +92,27 @@ export function seasonsOfYear(starts: string[], year: number, cycleLengthPref: n
   return out;
 }
 
+/**
+ * The shared band, blurred to months (D-049): every day takes its month's most common season, so
+ * the card shows no day-level timing. Ties go to the season seen first in the month; a month with
+ * no season stays empty.
+ */
+export function blurByMonth(days: readonly (SeasonId | null)[], year: number): (SeasonId | null)[] {
+  const out: (SeasonId | null)[] = [];
+  let i = 0;
+  for (let m = 0; m < 12; m += 1) {
+    const len = new Date(Date.UTC(year, m + 1, 0)).getUTCDate();
+    const month = days.slice(i, i + len);
+    const counts = new Map<SeasonId, number>();
+    month.forEach((s) => { if (s) counts.set(s, (counts.get(s) ?? 0) + 1); });
+    let best: SeasonId | null = null;
+    counts.forEach((n, s) => { if (best === null || n > (counts.get(best) ?? 0)) best = s; });
+    for (let d = 0; d < month.length; d += 1) out.push(best);
+    i += len;
+  }
+  return out;
+}
+
 export interface BandRun {
   season: SeasonId | null;
   /** Day index of the first day, 0 = 1 January. */

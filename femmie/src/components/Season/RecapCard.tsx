@@ -1,7 +1,7 @@
 import React from 'react';
 import Svg, { Circle, ClipPath, Defs, LinearGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import { ENDORSEMENT, type SeasonId } from '../../lib/season';
-import { RECAP_COPY, bandRuns } from '../../lib/recap';
+import { RECAP_COPY, bandRuns, blurByMonth } from '../../lib/recap';
 import { RECAP_CARD, RECAP_H, RECAP_W, bandRects } from '../../lib/recapCard';
 import { CARD_TEXT, GRAIN } from '../../lib/seasonCard';
 import { seasonColors, type SeasonScheme } from '../../theme/seasons';
@@ -25,7 +25,7 @@ interface Props {
  */
 export const RecapCard = React.forwardRef<Svg, Props>(function RecapCard({ year, days, scheme, width, idPrefix }, ref) {
   const c = seasonColors('between', scheme);
-  const rects = bandRects(bandRuns(days), days.length);
+  const rects = bandRects(bandRuns(blurByMonth(days, year)), days.length);
   const bg = `${idPrefix}bg`;
   const clip = `${idPrefix}clip`;
   const { bandX, bandY, bandW, bandH, bandRadius } = RECAP_CARD;

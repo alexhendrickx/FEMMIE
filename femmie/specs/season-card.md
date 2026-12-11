@@ -154,4 +154,4 @@ Partner sharing (later, D-047); a feed, friends or any social graph; posting to 
 - 20 to 31 December shows this year, January shows last year (local dates). Settings, "Your data" shows one "Your year in seasons" row per year with 60 or more logged days, newest first.
 - Each day of the band is judged as it was that day (only the period starts up to that day), so the band matches what the Today row showed then. Days before her first period are an empty track.
 - The recap is a screen on the You stack; it keeps no state of its own and writes nothing. The share file is `femmie-recap.png`, deleted on every exit, with the same PNG metadata gate as the season card.
-- Open question: the shared band has one slot per day, so the length of each season block can be read off it. No number or date is drawn.
+- Decided (D-049): the shared band is blurred to months. Each month takes its most common season (`blurByMonth`), so no day-level timing can be read off it. The private in-app recap keeps the day band.

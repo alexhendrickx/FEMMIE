@@ -6,7 +6,7 @@
 - [ ] Owner: build the doctor report on the iPhone, make a PDF from real history, read it against the Calendar before merge. `expo-print` is a native module: needs a new EAS build
 - [x] Season card built on `feat/season-card` (D-047, D-048): `lib/season`, `theme/seasons`, `components/Season`, Today row with dot, share through `Svg.toDataURL` + expo-sharing. Driven on iOS Release in light and dark (`.maestro/season-card.yaml`)
 - [x] Yearly recap built on `feat/yearly-recap` (D-048): `lib/recap`, `lib/recapCard`, `RecapCard` and `RecapScreen`, You row 20 Dec to 31 Jan, Settings "Your data" for a year with 60 logged days, one link to the doctor report. Driven on iOS Release with the 60-day rule and window loosened in a local, uncommitted build (the committed rules need 60 real logged days and cannot be reached in the simulator; `.maestro/yearly-recap.yaml`)
-- [ ] Yearly recap, open privacy question: the shared band is one slot per day, so a viewer can read the length of each season block and roughly when it falls. No number or date is drawn, but the owner decides whether a per-day band is blurry enough (D-048)
+
 - [ ] Owner: look at the yearly recap on the iPhone (You row in the window, Settings row, preview, Share, Make a doctor report) before merge
 - [ ] Season card follow-up: Android is not driven (no emulator); the card font is plain SF, not SF Pro Rounded; the PNG is 1.8 MB, fewer grain dots would shrink it
 - [ ] Owner: look at the season card on the iPhone (Today row, preview, Share, Save Image) before merge
