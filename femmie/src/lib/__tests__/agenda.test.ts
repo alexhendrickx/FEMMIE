@@ -73,7 +73,7 @@ describe('buildAgenda', () => {
     const day = jan.days.find((d) => d.date === '2026-01-20')!;
     expect(day.state).toBeNull();
     expect(day.summary).toEqual([
-      { categoryId: 'cramps', icon: '⚡', label: 'Cramps', valueLabel: '4/5' },
+      { categoryId: 'cramps', icon: 'cramps', label: 'Cramps', valueLabel: '4/5' },
     ]);
     // stays in ascending position between the two periods
     const idx = jan.days.findIndex((d) => d.date === '2026-01-20');

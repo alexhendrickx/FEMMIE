@@ -3,6 +3,7 @@ import { View, Text, FlatList, StyleSheet } from 'react-native';
 import { colors } from '../../theme/colors';
 import { DATA_TYPE_MAP } from '../../health/dataTypes';
 import type { SyncEvent } from '../../types/health';
+import { Icon } from '../common/Icon';
 
 interface AuditLogProps {
   events: SyncEvent[];
@@ -57,7 +58,7 @@ function AuditRow({ event }: { event: SyncEvent }) {
   return (
     <View style={styles.row}>
       <View style={styles.left}>
-        <Text style={styles.icon}>{dataType?.icon ?? '📊'}</Text>
+        <Icon name={dataType?.icon ?? 'chart'} size={16} color={colors.textMuted} />
         <View>
           <Text style={styles.label}>
             {dataType?.label ?? event.dataTypeId}
@@ -103,9 +104,6 @@ const styles = StyleSheet.create({
     gap: 10,
     flex: 1,
     marginRight: 8,
-  },
-  icon: {
-    fontSize: 16,
   },
   label: {
     fontSize: 13,

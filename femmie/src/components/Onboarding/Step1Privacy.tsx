@@ -2,6 +2,8 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../theme/colors';
 import { Button, LinkButton } from '../common/Button';
+import { Icon } from '../common/Icon';
+import type { IconName } from '../../types/icons';
 
 interface Props {
   onNext: () => void;
@@ -9,10 +11,10 @@ interface Props {
   onRestore: () => void;
 }
 
-const PROMISES = [
-  { icon: '🔑', text: 'Encrypted on your device. Only you can read it.' },
-  { icon: '🚫', text: 'No ads and no trackers. We never sell your data.' },
-  { icon: '🗑️', text: 'You can delete your data, on your phone and in your backup.' },
+const PROMISES: { icon: IconName; text: string }[] = [
+  { icon: 'lock', text: 'Encrypted on your device. Only you can read it.' },
+  { icon: 'block', text: 'No ads and no trackers. We never sell your data.' },
+  { icon: 'trash', text: 'You can delete your data, on your phone and in your backup.' },
 ];
 
 export function Step1Privacy({ onNext, onRestore }: Props) {
@@ -27,7 +29,9 @@ export function Step1Privacy({ onNext, onRestore }: Props) {
       <View style={styles.promises}>
         {PROMISES.map(({ icon, text }) => (
           <View key={icon} style={styles.row}>
-            <Text style={styles.icon}>{icon}</Text>
+            <View style={styles.icon}>
+              <Icon name={icon} size={24} color={colors.link} />
+            </View>
             <Text style={styles.rowText}>{text}</Text>
           </View>
         ))}
@@ -75,7 +79,6 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   icon: {
-    fontSize: 24,
     marginTop: 1,
   },
   rowText: {

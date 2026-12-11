@@ -21,6 +21,8 @@ import {
 import { colors } from '../../theme/colors';
 import { Button } from '../common/Button';
 import { SectionLabel } from '../common/SectionLabel';
+import { Icon } from '../common/Icon';
+import type { IconName } from '../../types/icons';
 
 export function PrivacyScreen() {
   const { session } = useAuth();
@@ -104,6 +106,7 @@ export function PrivacyScreen() {
         ))}
         {/* Encryption status pill */}
         <View style={[styles.pill, keyReady ? styles.pillGreen : styles.pillGrey]}>
+          <Icon name={keyReady ? 'lock' : 'warning'} size={14} color={colors.textSecondary} />
           <Text style={styles.pillText}>{encryptionPillLabel(keyReady)}</Text>
         </View>
       </Section>
@@ -155,10 +158,12 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function InfoRow({ icon, label, desc }: { icon: string; label: string; desc: string }) {
+function InfoRow({ icon, label, desc }: { icon: IconName; label: string; desc: string }) {
   return (
     <View style={styles.infoRow}>
-      <Text style={styles.infoIcon}>{icon}</Text>
+      <View style={styles.infoIcon}>
+        <Icon name={icon} size={22} color={colors.textSecondary} />
+      </View>
       <View style={styles.infoText}>
         <Text style={styles.infoLabel}>{label}</Text>
         <Text style={styles.infoDesc}>{desc}</Text>
@@ -213,7 +218,6 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   infoIcon: {
-    fontSize: 20,
     marginTop: 1,
   },
   infoText: {
@@ -232,6 +236,9 @@ const styles = StyleSheet.create({
   },
   pill: {
     alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     borderRadius: 20,
     paddingHorizontal: 12,
     paddingVertical: 5,

@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { colors } from '../../theme/colors';
 import { Button } from '../common/Button';
+import { Icon } from '../common/Icon';
 import { CATEGORY_MAP } from '../../data/categories';
 import { useLogStore } from '../../store/logStore';
 import type { DailyLog, MoodValue, FlowValue, ScaleValue } from '../../types/logging';
@@ -322,7 +323,7 @@ function StepSymptoms({
               accessibilityState={{ selected: active }}
               accessibilityLabel={cat.label}
             >
-              <Text style={styles.symptomIcon}>{active ? '✓' : cat.icon}</Text>
+              <Icon name={active ? 'check' : cat.icon} size={16} color={active ? colors.textLight : colors.text} />
               <Text style={[styles.symptomLabel, active && styles.symptomLabelActive]}>
                 {cat.label}
               </Text>
@@ -424,7 +425,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   symptomChipActive: { backgroundColor: colors.periodConfirmed, borderColor: colors.periodConfirmed },
-  symptomIcon: { fontSize: 16 },
   symptomLabel: { fontSize: 15, color: colors.text },
   symptomLabelActive: { color: colors.textLight, fontWeight: '600' },
 

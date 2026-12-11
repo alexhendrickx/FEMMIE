@@ -99,9 +99,9 @@ describe('summarizeDay', () => {
       ]),
     );
     expect(items).toEqual([
-      { categoryId: 'menstrual_flow', icon: '🩸', label: 'Flow', valueLabel: 'medium' },
-      { categoryId: 'headache', icon: '🤕', label: 'Headache', valueLabel: null },
-      { categoryId: 'cramps', icon: '⚡', label: 'Cramps', valueLabel: '4/5' },
+      { categoryId: 'menstrual_flow', icon: 'drop', label: 'Flow', valueLabel: 'medium' },
+      { categoryId: 'headache', icon: 'headache', label: 'Headache', valueLabel: null },
+      { categoryId: 'cramps', icon: 'cramps', label: 'Cramps', valueLabel: '4/5' },
     ]);
   });
 
@@ -109,7 +109,7 @@ describe('summarizeDay', () => {
     const [item] = summarizeDay(makeLog(isoAt(0), [{ categoryId: 'cervical_mucus', value: true }]));
     expect(item).toEqual({
       categoryId: 'cervical_mucus',
-      icon: '•',
+      icon: 'dot',
       label: 'Cervical Mucus',
       valueLabel: null,
     });

@@ -25,9 +25,9 @@ Host: `components/Onboarding/OnboardingScreen.tsx`. Three steps (`ONBOARDING_STE
 
 ### 2.1 Step 1, welcome (`Step1Privacy.tsx`)
 - **Purpose:** state the privacy promise, then start.
-- **Layout:** eyebrow "Welcome to", title "Femmie" (40/800), subtitle "Private by design."; three promise rows (emoji icon 24 pt + text); at the foot `Button` "Sounds good →" (shadow) and a `LinkButton` "Restore from backup".
+- **Layout:** eyebrow "Welcome to", title "Femmie" (40/800), subtitle "Private by design."; three promise rows (`Icon` lock, block, trash at 24 pt + text); at the foot `Button` "Sounds good →" (shadow) and a `LinkButton` "Restore from backup".
 - **Copy:** "Encrypted on your device. Only you can read it." / "No ads and no trackers. We never sell your data." / "You can delete your data, on your phone and in your backup."
-- **Blocks:** `Stepper`, `Button`, `LinkButton`. Hand-built: promise rows (emoji).
+- **Blocks:** `Stepper`, `Button`, `LinkButton`, `Icon`. Hand-built: promise rows.
 - **Exit:** "Sounds good →" goes to 2.2. "Restore from backup" opens the Backup flow at sign-in (section 8, S5) inside onboarding with a hand-built "‹ Back" header (disabled while a call runs).
 - **After restore (D-012):** backup on and at least one day restored: onboarding is done and the app opens on Today. Anything else (empty backup, S8 "start over", Back): step 2.2. S8 "Not now" returns to step 2.1 (D-013).
 - **States:** none (static).
@@ -64,7 +64,7 @@ Host: `components/Onboarding/OnboardingScreen.tsx`. Three steps (`ONBOARDING_STE
 Host: `App.tsx` `MainApp`. Purpose: one calm look at where she is in her cycle, and one action: log today.
 
 **Layout, top to bottom**
-1. Top bar: right-aligned round avatar button (40 pt, white, border), emoji moon, `accessibilityLabel` "Open profile". Opens the You sheet.
+1. Top bar: right-aligned round avatar button (40 pt, white, border), `Icon` person, `accessibilityLabel` "Open profile". Opens the You sheet.
 2. `CycleSummary` (`components/CycleRing/CycleSummary.tsx`): `CycleRing` 180 pt (stroke 14, arc coloured by phase: period pink, follicular `today` navy, fertile blue, luteal grey; track `border`) with a big number and a small label, then `PredictionLine`. Tapping the ring opens the Calendar (section 4); its `accessibilityLabel` is "Open today's log", which is wrong.
 3. `TodayOutlookCard` (`components/TodayOutlook/`): white 12 pt card, upper-case title "Today's outlook", headline "Day N · Phase", dotted observations, suggestion, footer with the data basis. Hidden when "Mute phase content" is on.
 4. Floating `Button` (absolute, 16 pt above the bottom, shadow): "＋  Start today", or "✓  Logged — update" when today has a log (`accessibilityLabel` "Start today" or "Update today").
@@ -85,7 +85,7 @@ The range spec (`feat/range-prediction`, D-031) rewrites this component and `Cyc
 
 **TodayOutlookCard states:** hidden (muted); placeholder "Once you have logged a few cycles, this shows what your own history tends to look like around this point." or "No clear pattern for this point in your cycle yet."; ready (observations and suggestion).
 
-**Blocks:** `Button`. Hand-built: avatar, ring, prediction text, outlook card (a cousin of `sectionCard`, plan step 2), the floating bar. Emoji: the moon.
+**Blocks:** `Button`, `Icon`. Hand-built: avatar, ring, prediction text, outlook card (a cousin of `sectionCard`, plan step 2), the floating bar.
 
 **Entry:** after onboarding or app start. **Exit:** avatar (You sheet), ring (Calendar), button or reminder tap (DailyFlow).
 
@@ -105,7 +105,7 @@ The range spec (`feat/range-prediction`, D-031) rewrites this component and `Cyc
 
 **Layout:** header bar on `surface` with the title "Calendar" and ×; below it `Agenda` (`components/Agenda/Agenda.tsx`), a scrolling list grouped by month. Each month has an upper-case month label. Each row is a 52 pt date block (weekday, day number) plus the detail.
 - Date block colour by state: period solid pink with white text, fertile `fertileAccent`, predicted a pink tint with a border, today navy, otherwise white.
-- Detail: chips with an emoji icon and label for what was logged ("Mood · Good"), or the state label ("Period", "Predicted period", "Fertile window"), or "Nothing logged"; a "Cycle day N" caption.
+- Detail: chips with an `Icon` and label for what was logged ("Mood · Good"), or the state label ("Period", "Predicted period", "Fertile window"), or "Nothing logged"; a "Cycle day N" caption.
 - A row is a button with the label "2026-12-06, Period, today" (ISO date, state, today).
 
 **Behaviour:** tapping any row closes the Calendar and opens DailyFlow for today. The tapped date is ignored (`onDayLog` in `App.tsx`), so a past day cannot be edited today.
@@ -174,7 +174,7 @@ On a likely period day insert "Period flow today?" before step 2 (tap `Medium`).
 
 `components/You/YouSheet.tsx`, a `pageSheet` modal with an internal view state: `list`, `health`, `privacy`, `settings`, `backup`. Header: "‹ Back" (not on the list), the view title, "×" (label "Close"). Back and Close are disabled while a Backup call runs. Back from `backup` goes to `settings`, from the rest to the list.
 
-**You list:** three white rows, each emoji icon, label and "›": Health ❤️, Privacy 🔒, Settings ⚙️ (labels "Health", "Privacy", "Settings"). Hand-built; the handbook notes these are a different list style from `SettingsLinkRow`.
+**You list:** three white rows, each an `Icon` (heart, lock, gear), label and a chevron `Icon`: Health, Privacy, Settings (labels "Health", "Privacy", "Settings"). Hand-built; the handbook notes these are a different list style from `SettingsLinkRow`.
 
 ### 6.1 Settings (`components/You/SettingsScreen.tsx`)
 Scrolling page of sections, each a `SectionLabel` (regular) over one or more cards:
@@ -196,7 +196,7 @@ Scrolling page of sections, each a `SectionLabel` (regular) over one or more car
 - **Result:** the OS share sheet with `femmie-export-YYYY-MM-DD`; the file is deleted afterwards and on cold start.
 
 ### 6.3 Privacy (`components/PrivacyScreen/PrivacyScreen.tsx`)
-Scrolling page: title "Your privacy" and an intro; sections "What Femmie stores" (info rows with emoji), "Where it lives" (info rows and a pill "🔒 Encryption active" or "⚠️ Encryption key not loaded"), "What our server sees" (lines depend on backup state), "Legal access to your data", "Delete your data". All text comes from `lib/privacyCopy.ts`, per backup state (`none`, `on`, `paused`).
+Scrolling page: title "Your privacy" and an intro; sections "What Femmie stores" (info rows with an `Icon`), "Where it lives" (info rows and a pill with a lock `Icon` and "Encryption active", or a warning `Icon` and "Encryption key not loaded"), "What our server sees" (lines depend on backup state), "Legal access to your data", "Delete your data". All text comes from `lib/privacyCopy.ts`, per backup state (`none`, `on`, `paused`).
 - **Delete:** `Button` variant danger "Delete all my data" (shows "Deleting…" while running) opens `WipeConfirmSheet`: a bottom sheet "Delete everything?", body from `wipeSheetBody` (three variants: signed in, signed out with a known backup, none), a red "Delete everything" and "Cancel". Failure paths are native alerts: "Nothing was deleted" (Try again, "Delete from this phone only" destructive, Cancel), "Not everything was deleted", "Account deleted", "Your data is deleted" (login kept, shared with another app).
 - **Blocks:** `SectionLabel`, `sectionCard` (a local copy), `WipeConfirmSheet`. `Button` (delete). Hand-built: info rows, pill.
 
@@ -208,7 +208,7 @@ Title "Health & Fitness" with a platform badge ("Apple Health" or "Health Connec
 | denied | "Permission denied", the Settings path, `Button` (secondary) "Open Settings" |
 | unavailable | "<platform> not available" and the reason, no button |
 | granted | no banner |
-Then sections "Reading from <platform>" and "Writing to <platform>", each a list of `DataTypeRow` (emoji, label, read or write tag, last sync, OS switch to pause), and "Sync activity" (audit log, "Clear" action). The audit log stores status only, never values.
+Then sections "Reading from <platform>" and "Writing to <platform>", each a list of `DataTypeRow` (`Icon`, label, read or write tag, last sync, OS switch to pause), and "Sync activity" (audit log, "Clear" action). The audit log stores status only, never values.
 **Blocks:** `SectionLabel`, `sectionCard`, `Button`. Hand-built: header, banner, `DataTypeRow`.
 
 ### Flow table: You and Settings
@@ -323,6 +323,7 @@ Backup calls hit the real Supabase project. Run these against the test backend (
 |---|---|
 | `Button` (primary) | Onboarding 1 to 3, Today, DailyFlow (symptoms, done), Export, LockScreen |
 | `Stepper` | Onboarding |
+| `Icon` | Onboarding 1, Today avatar, Agenda chips, You list, Privacy, Health, Backup S1, DailyFlow symptom chips |
 | `SectionLabel` | Settings, Privacy, Health |
 | `SettingsToggleRow` | Settings (App lock, Daily reminder, Mute phase content) |
 | `SettingsLinkRow` | Settings (Export my data) |
@@ -331,13 +332,13 @@ Backup calls hit the real Supabase project. Run these against the test backend (
 | `Field`, `ReadOnlyField`, `ConsentRow`, `Notice`, `ErrorLine`, `InfoCard`, `BackLink` | Backup S2 to S8, Export |
 | `sectionCard` | Privacy, Health |
 | `WipeConfirmSheet` | Privacy |
-| none yet (hand-built) | Today ring and outlook card, Agenda, DailyFlow cards, You list, Health rows, Backup S1 card |
+| none yet (hand-built) | Today ring and outlook card, Agenda, DailyFlow cards (mood, energy, sleep, flow still use emoji until PR 4), You list, Health rows, Backup S1 card |
 
 ## Mismatches found while reading the code
 
 1. The README and the project CLAUDE.md say "two tabs, Today and You". The code has no tabs: Today plus a You sheet. CLAUDE.md also names React Native 0.79 and Expo 53; `package.json` has 0.86 and Expo 57.
 2. "Light only" holds: no screen reads the colour scheme.
-3. "No icon set yet, no emoji as icons" is broken by the code: DailyFlow, Agenda chips, You list, Privacy, Health, onboarding promises and the Today avatar all use emoji. `BackupSection` draws one inline SVG icon.
+3. "No icon set yet, no emoji as icons" was broken by the code. Redesign PR 3 added `Icon` (D-037) and moved onboarding, the Today avatar, Agenda chips, You list, Privacy and Health onto it, and `BackupSection`'s inline cloud into it. DailyFlow still holds the last emoji until redesign PR 4; the emoji ratchet in `designGuard.test.ts` counts them.
 4. The ring's label says "Open today's log" but opens the Calendar.
 5. A Calendar row ignores the tapped date and opens today's log.
 6. "Logged — update" starts with empty answers and replaces the whole day.

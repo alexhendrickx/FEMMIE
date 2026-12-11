@@ -1,4 +1,5 @@
 import type { RecordType } from 'react-native-health-connect';
+import type { IconName } from './icons';
 
 export type SyncDirection = 'read' | 'write';
 export type SyncStatus = 'success' | 'skipped' | 'error' | 'permission_denied';
@@ -7,7 +8,7 @@ export interface HealthDataType {
   id: string;
   label: string;
   direction: SyncDirection;
-  icon: string;
+  icon: IconName;
   unit: string;
   /** HKQuantityTypeIdentifier / HKCategoryTypeIdentifier */
   iosType: string;

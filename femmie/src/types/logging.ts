@@ -1,3 +1,5 @@
+import type { IconName } from './icons';
+
 export type FlowValue = 'spotting' | 'light' | 'medium' | 'heavy' | 'very_heavy';
 export type ScaleValue = 1 | 2 | 3 | 4 | 5;
 export type MoodValue = 'great' | 'good' | 'okay' | 'low' | 'bad';
@@ -14,7 +16,7 @@ export interface Category {
   label: string;
   group: CategoryGroup;
   inputType: InputType;
-  icon: string;
+  icon: IconName;
 }
 
 export interface LogEntry {
