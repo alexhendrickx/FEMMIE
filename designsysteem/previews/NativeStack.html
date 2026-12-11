@@ -1,0 +1,19 @@
+<!-- @dsCard group="Navigation" height=420 subtitle="large title, collapsed, bar button" -->
+<style>
+html,body{margin:0;background:var(--background);font-family:var(--font-sans,-apple-system,system-ui,sans-serif);color:var(--text);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+.stage{display:flex;flex-wrap:wrap;gap:24px;padding:20px;align-items:flex-start}
+.state{display:flex;flex-direction:column;gap:8px;width:250px}
+.cap{font-size:12px;line-height:16px;color:var(--textSecondary)}
+.phone{width:250px;height:330px;background:var(--background);border-radius:var(--radius-md);overflow:hidden;border:1px solid var(--border)}
+.bar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:15px}
+.bar .t{font-weight:600;color:var(--text)}
+.bar .tint{color:var(--actionFill)}
+.large{padding:4px 16px 8px;font-size:34px;font-weight:800;color:var(--text)}
+.row{margin:8px 16px;height:44px;background:var(--surface);border-radius:var(--radius-md);display:flex;align-items:center;padding:0 12px;font-size:15px}
+</style>
+<div class="stage">
+<div class="state"><div class="cap">Expanded: large title, no bar title</div><div class="phone"><div class="bar"><span></span><span></span></div><div class="large">You</div><div class="row">Health</div><div class="row">Privacy</div><div class="row">Settings</div></div></div>
+<div class="state"><div class="cap">Collapsed after scrolling: small centred title</div><div class="phone"><div class="bar"><span></span><span class="t">You</span><span></span></div><div class="row">Settings</div><div class="row">Notifications</div><div class="row">Your data</div></div></div>
+<div class="state"><div class="cap">Pushed, with the system back (labelled with the title below) and a bar button</div><div class="phone"><div class="bar"><span class="tint">‹ You</span><span class="t"></span><span class="tint">Today</span></div><div class="large">Settings</div><div class="row">App lock</div><div class="row">Daily reminder</div></div></div>
+</div>

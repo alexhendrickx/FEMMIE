@@ -50,7 +50,7 @@ export function ExportSheet({ visible, onClose }: Props) {
   };
 
   return (
-    <Sheet visible={visible} onClose={close} title={EXPORT_COPY.title}>
+    <Sheet visible={visible} onClose={close} title={EXPORT_COPY.title} locked={busy}>
       <Notice>{EXPORT_COPY.warning}</Notice>
       <Text style={styles.body}>{EXPORT_COPY.body}</Text>
       <Text style={styles.body}>{EXPORT_COPY.included}</Text>

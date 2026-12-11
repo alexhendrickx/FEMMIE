@@ -86,7 +86,7 @@ export function PrivacyScreen() {
   }, [session, wipePhoneOnly]);
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.content} contentInsetAdjustmentBehavior="automatic">
       {/* Header */}
       <Text style={styles.title}>Your privacy</Text>
       <Text style={styles.intro}>

@@ -25,6 +25,8 @@ appId: com.femmie.app
 - scrollUntilVisible:
     element: "Start today"
     direction: DOWN
+# The floating tab bar hides the button until the page is scrolled to its end.
+- scroll
 - tapOn: "Start today"
 - tapOn: "Good"
 # A picked answer shows for 250 ms before the step moves on: wait for the next question.

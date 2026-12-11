@@ -16,7 +16,7 @@ appId: com.femmie.app
 - tapOn: "Skip for now"
 - tapOn: "Done"
 - extendedWaitUntil:
-    visible: "Start today"
+    visible: "Open calendar"
     timeout: 30000
 
 # The ring opens the Calendar tab; the tab bar stays.
@@ -33,9 +33,10 @@ appId: com.femmie.app
 - assertVisible: "Log today"
 - tapOn: "You"
 - assertVisible: "App lock"
-- tapOn: "Back"
+# The system back button is labelled with the title of the level below: "You".
+- tapOn: "You"
 - assertVisible: "Privacy"
 
 # Back to Today.
 - tapOn: "Today"
-- assertVisible: "Start today"
+- assertVisible: "Open calendar"
