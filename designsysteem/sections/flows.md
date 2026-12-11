@@ -383,9 +383,9 @@ Backup calls hit the real Supabase project. Run these against the test backend (
 
 Built. `userInterfaceStyle` is `automatic` (Android stays `light`). The app follows the iPhone's Light/Dark setting, no in-app toggle; every colour token has a dark value (page `dark-mode.md`, spec `femmie/specs/dark-mode.md`). No screen or flow changes, so the flow tables above stay valid. Each flow gets driven once more in dark. Screens with the most colour logic to check: Today ring, Calendar grid tints, the daily log chips and `LoggedCheck`, the lock screen and privacy shield (app switcher snapshot), the Export and Wipe sheets, Settings tiles and switches.
 
-## 12. Season card (spec, not built, D-047)
+## 12. Season card (live, D-047, D-048)
 
-Spec `femmie/specs/season-card.md`, mockup `femmie/specs/mockups/season-card.html`. Nothing exists in code yet; this is the planned flow and doubles as the Maestro script (`.maestro/season-card.yaml`). The card is drawn on the phone with `react-native-svg`, shared with `expo-sharing`, and shows a season name and a mood line, never a date or a number.
+Spec `femmie/specs/season-card.md`, mockup `femmie/specs/mockups/season-card.html`. Built; the table doubles as the Maestro script (`.maestro/season-card.yaml`, and `.maestro/yearly-recap.yaml` for the recap in step 7). The card is drawn on the phone with `react-native-svg`, shared with `expo-sharing`, and shows a season name and a mood line, never a date or a number.
 
 | # | Step | Expected |
 |---|---|---|
@@ -395,9 +395,12 @@ Spec `femmie/specs/season-card.md`, mockup `femmie/specs/mockups/season-card.htm
 | 4 | Tap "Share..." | The image is rendered, saved to a temp file, the iOS share sheet opens |
 | 5 | Choose an app or dismiss | The temp file is deleted either way |
 | 6 | Tap "Cancel" | Nothing is rendered or written |
-| 7 | You, "Your year in seasons" (20 Dec to 31 Jan, or any year with 60 logged days) | In-app recap, then the same sheet with the recap card, no counts on the shared image |
+| 7 | You, "Your year in seasons" (20 Dec to 31 Jan, a year with 60 logged days), or Settings, "Your data", for any year with 60 logged days | The recap pushes on the stack (`RecapScreen`, `components/Season/RecapScreen.tsx`): the card preview, "Share...", and below it her own counts (days logged, periods, days per season) |
+| 8 | Recap, tap "Share..." | The card (year, season band, "A year of listening in.", no counts) is drawn at full size, saved to a temp file, the iOS share sheet opens; the file is deleted on every exit |
+| 9 | Recap, tap "Make a doctor report" | The existing `DoctorReportSheet` opens; nothing else crosses over |
+| 10 | Under 60 logged days, or outside the window | No row in You; no row in Settings for that year |
 
-New blocks: `SeasonCard` (svg), `SeasonSheet` (on `Sheet`), the Today season row (on `Card`). Colour values live in `src/theme/seasons.ts`, light and dark, contrast tested.
+New blocks: `SeasonCard` (svg), `SeasonSheet` (on `Sheet`), the Today season row (on `Card`), `RecapCard` (svg) with `RecapScreen` (on `NativeStack`, `Button`, `Card`). Colour values live in `src/theme/seasons.ts`, light and dark, contrast tested.
 
 ## Mismatches found while reading the code
 
