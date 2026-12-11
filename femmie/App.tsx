@@ -11,6 +11,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as Notifications from 'expo-notifications';
 import { scheduleBedtimeReminder } from './src/utils/notifications';
 
+import { AppLockGate } from './src/components/AppLock';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { OnboardingScreen } from './src/components/Onboarding';
 import { CycleSummary } from './src/components/CycleRing';
@@ -31,6 +32,7 @@ import { todayISO } from './src/components/CycleCalendar/utils';
 import { shouldShowOnboarding } from './src/lib/onboarding';
 import { startBackupWatch } from './src/services/backupAccount';
 import { startAutoBackup } from './src/services/backupSync';
+import { deleteExportLeftoversQuietly } from './src/services/exportCleanup';
 
 // ── Main app (shown after onboarding) ───────────────────────────────────────────────
 function MainApp() {
@@ -51,6 +53,11 @@ function MainApp() {
       stopWatch();
       stopAuto();
     };
+  }, []);
+
+  // A killed app can leave a readable export file in the cache; remove it on every cold start.
+  useEffect(() => {
+    deleteExportLeftoversQuietly();
   }, []);
 
   // Keep the daily reminder scheduled, and open the flow straight away when the user
@@ -179,7 +186,9 @@ export default function App() {
     <GestureHandlerRootView style={styles.root}>
       <StatusBar style="dark" />
       <AuthProvider>
-        <AppGate />
+        <AppLockGate>
+          <AppGate />
+        </AppLockGate>
       </AuthProvider>
     </GestureHandlerRootView>
   );

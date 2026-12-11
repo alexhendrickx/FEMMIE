@@ -50,6 +50,22 @@ jest.mock('react-native-libsodium', () => require('libsodium-wrappers-sumo'));
 jest.mock('../encryption', () => ({
   wipeLocal: jest.fn(async () => void mockCalls.push('wipeLocal')),
 }));
+const mockCache: Array<{ name: string }> = [];
+let mockDeleteFails = false;
+jest.mock('expo-file-system', () => {
+  class File {
+    name: string;
+    constructor(n: string) {
+      this.name = n;
+    }
+    delete() {
+      if (mockDeleteFails) throw new Error('busy');
+      const i = mockCache.indexOf(this as never);
+      if (i >= 0) mockCache.splice(i, 1);
+    }
+  }
+  return { File, Paths: { cache: { list: () => [...mockCache] } } };
+});
 jest.mock('../../utils/notifications', () => ({
   cancelBedtimeReminder: jest.fn(async () => void mockCalls.push('cancelReminder')),
 }));
@@ -63,6 +79,7 @@ import { wipeLocal } from '../encryption';
 import { useLogStore } from '../../store/logStore';
 import { useHealthStore } from '../../store/healthStore';
 import { useBackupStore } from '../../store/backupStore';
+import { useAppLockStore } from '../../store/appLockStore';
 
 function seed(): void {
   useLogStore.getState().saveLog({ date: '2026-11-01', cycleDay: 1, entries: [] });
@@ -84,6 +101,8 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
+  mockDeleteFails = false;
+  mockCache.length = 0;
   server.reset();
   mockKeychain.clear();
   mockCalls.length = 0;
@@ -135,6 +154,21 @@ it('success: deletes the account first, then wipes every local store and key', a
   for (const key of ['femmie-logs', 'femmie-health', 'femmie-backup', 'femmie-encryption', 'femmie-mood']) {
     expect(mockMem.has(key)).toBe(false);
   }
+});
+
+it('turns the app lock off and clears its stored setting (account deletion)', async () => {
+  useAppLockStore.getState().setEnabled(true);
+  mockRpc.mockResolvedValue({ data: 'deleted', error: null });
+  await deleteAccountAndData(true);
+  expect(useAppLockStore.getState().enabled).toBe(false);
+  expect(mockMem.has('femmie-app-lock')).toBe(false);
+});
+
+it('turns the app lock off and clears its stored setting (this phone only)', async () => {
+  useAppLockStore.getState().setEnabled(true);
+  await deleteFromPhoneOnly();
+  expect(useAppLockStore.getState().enabled).toBe(false);
+  expect(mockMem.has('femmie-app-lock')).toBe(false);
 });
 
 it('a failing device step after the server delete: still finishes and signs out', async () => {
@@ -313,3 +347,36 @@ describe('D-008: delete from this phone only', () => {
   });
 });
 
+
+describe('plaintext export leftovers', () => {
+  const addCache = (...names: string[]) => {
+    const { File } = require('expo-file-system');
+    for (const n of names) mockCache.push(new File(n));
+  };
+
+  it('delete everything removes leftover export files and nothing else in the cache', async () => {
+    addCache('femmie-export-2026-12-01.json', 'femmie-export-2026-12-01.csv', 'other.txt');
+    mockRpc.mockResolvedValue({ error: null });
+
+    await deleteAccountAndData(true);
+
+    expect(mockCache.map((f) => f.name)).toEqual(['other.txt']);
+  });
+
+  it('the phone-only wipe removes them too', async () => {
+    addCache('femmie-export-2026-12-01.json');
+    await deleteFromPhoneOnly();
+    expect(mockCache).toEqual([]);
+  });
+
+  it('a cleanup failure does not stop the other steps; the wipe reports LocalWipeError', async () => {
+    addCache('femmie-export-2026-12-01.json');
+    mockDeleteFails = true;
+    mockRpc.mockResolvedValue({ error: null });
+
+    await expect(deleteAccountAndData(true)).rejects.toBeInstanceOf(LocalWipeError);
+
+    expect(mockCalls).toEqual(expect.arrayContaining(['cancelReminder', 'wipeLocal', 'signOut']));
+    expect(useLogStore.getState().logs).toEqual({});
+  });
+});

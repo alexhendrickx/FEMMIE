@@ -21,6 +21,14 @@
 D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015 from the follow-up round for `femmie/specs/backup-finish.md`. It resolved the open
 questions in `femmie/specs/encrypted-backup.md` after PR #31 had already put the backup on `main`.
 
+### D-016 · App lock and data export use three first-party Expo packages · 2026-12-05
+- **Decision:** Add `expo-local-authentication` (app lock), `expo-file-system` and `expo-sharing` (data export). The lock timeout is fixed at 60 s (D-023).
+- **Why:** There is no native biometric prompt, file write or share sheet without them. React Native's `Share` cannot send a file on Android.
+- **Options considered:** the three Expo packages (chosen); no export; a third-party lock library.
+- **Applies to:** `femmie/specs/app-lock.md`, `femmie/specs/data-export.md`
+- **Decided by:** owner
+- **Status:** Active
+
 ### D-015 · Remove `changePassword()` · 2026-12-04
 - **Decision:** The `changePassword()` service and its test go. The re-wrap retry tests move to the recovery-code path, which still uses that mechanism.
 - **Why:** No screen calls it (D-005). Dead code that touches keys is a liability.
