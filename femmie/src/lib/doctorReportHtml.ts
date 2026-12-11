@@ -24,7 +24,8 @@ export const REPORT_COPY = {
   disclaimer:
     'Made by Femmie from what the user logged. It describes her entries and is not medical advice or a diagnosis.',
   summaryTitle: 'Summary',
-  summary: '{cycles} cycles. Cycle length: shortest {min} days, longest {max} days, median {median} days. Average period length: {period} days.',
+  summary: '{cycles} cycles. Cycle length: shortest {min} days, longest {max} days, median {median} days.',
+  summaryPeriod: ' Average period length: {period} days.',
   periodsTitle: 'Periods',
   periodsEmpty: 'No periods logged in this range.',
   colStart: 'Period start',
@@ -39,13 +40,13 @@ export const REPORT_COPY = {
   expected: 'Next period expected between {from} and {to}',
   flowTitle: 'Flow',
   flowLine: 'Period starting {date}: heaviest flow logged {heaviest}. Days logged: {days}.',
-  clots: 'Clots: {yes} days yes, {no} days no.',
+  clots: 'Clots: {yes} yes, {no} no.',
   symptomsTitle: 'Symptoms and daily entries',
   symptomsIntro: 'Days logged in this range.',
-  scale: '{days} days logged, {high} rated 4 or 5 of 5',
-  boolean: '{days} days logged, {yes} marked yes',
-  mood: '{days} days logged: {levels}',
-  count: '{days} days logged',
+  scale: '{days} logged, {high} rated 4 or 5 of 5',
+  boolean: '{days} logged, {yes} marked yes',
+  mood: '{days} logged: {levels}',
+  count: '{days} logged',
   flowLevels: { spotting: 'spotting', light: 'light', medium: 'medium', heavy: 'heavy', very_heavy: 'very heavy' } as Record<string, string>,
 } as const;
 
@@ -78,19 +79,19 @@ function windowText(copy: ReportCopy, from: string, to: string): string {
 function symptomText(copy: ReportCopy, line: SymptomLine): string {
   switch (line.kind) {
     case 'scale':
-      return fill(copy.scale, { days: line.days, high: line.high });
+      return fill(copy.scale, { days: dayCount(copy, line.days), high: line.high });
     case 'boolean':
-      return fill(copy.boolean, { days: line.days, yes: line.yes });
+      return fill(copy.boolean, { days: dayCount(copy, line.days), yes: line.yes });
     case 'mood':
-      return fill(copy.mood, { days: line.days, levels: line.levels.map((l) => `${l.level} ${l.count}`).join(', ') });
+      return fill(copy.mood, { days: dayCount(copy, line.days), levels: line.levels.map((l) => `${l.level} ${l.count}`).join(', ') });
     case 'count':
-      return fill(copy.count, { days: line.days });
+      return fill(copy.count, { days: dayCount(copy, line.days) });
   }
 }
 
 function css(p: ReportPalette): string {
   return `
-@page { size: A4; margin: 18mm 16mm 24mm 16mm; }
+@page { size: A4; margin: 14mm 14mm 16mm 14mm; }
 * { box-sizing: border-box; }
 body { margin: 0; color: ${p.text}; background: ${p.surface}; font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 11pt; line-height: 1.4; }
 h1 { font-size: 20pt; margin: 0 0 2pt 0; color: ${p.periodConfirmed}; }
@@ -107,7 +108,7 @@ tr { page-break-inside: avoid; }
 .box { background: ${p.noticeBackground}; padding: 8pt 10pt; border-radius: 6pt; }
 ul { margin: 4pt 0; padding-left: 16pt; }
 li { margin: 2pt 0; }
-.foot { position: fixed; left: 0; right: 0; bottom: 0; padding-top: 5pt; border-top: 1px solid ${p.border}; color: ${p.textSecondary}; font-size: 8.5pt; text-align: center; background: ${p.surface}; }
+.foot { margin-top: 24pt; padding-top: 6pt; border-top: 1px solid ${p.border}; color: ${p.textSecondary}; font-size: 8.5pt; text-align: center; page-break-inside: avoid; }
 `;
 }
 
@@ -131,13 +132,8 @@ export function renderReportHtml(
     parts.push(
       `<h2>${esc(copy.summaryTitle)}</h2>`,
       `<p>${esc(
-        fill(copy.summary, {
-          cycles: summary.cycles,
-          min: summary.shortest,
-          max: summary.longest,
-          median: summary.median,
-          period: summary.averagePeriodDays,
-        }),
+        fill(copy.summary, { cycles: summary.cycles, min: summary.shortest, max: summary.longest, median: summary.median }) +
+          (summary.averagePeriodDays === null ? '' : fill(copy.summaryPeriod, { period: summary.averagePeriodDays })),
       )}</p>`,
     );
   }
@@ -150,7 +146,7 @@ export function renderReportHtml(
       .map((p) => {
         const start = esc(formatDate(p.start)) + (p.estimated ? ` <span class="tag">(${esc(copy.estimated)})</span>` : '');
         const cycle = p.cycleDays === null ? '' : esc(dayCount(copy, p.cycleDays)) + (p.longCycle ? esc(copy.longCycleMark) : '');
-        return `<tr><td>${start}</td><td>${esc(dayCount(copy, p.lengthDays))}</td><td>${cycle}</td></tr>`;
+        return `<tr><td>${start}</td><td>${p.lengthDays === null ? '' : esc(dayCount(copy, p.lengthDays))}</td><td>${cycle}</td></tr>`;
       })
       .join('');
     parts.push(
@@ -179,7 +175,7 @@ export function renderReportHtml(
           heaviest: copy.flowLevels[f.heaviest as string] ?? (f.heaviest as string),
           days,
         });
-        const clots = f.clots ? ` ${fill(copy.clots, { yes: f.clots.yes, no: f.clots.no })}` : '';
+        const clots = f.clots ? ` ${fill(copy.clots, { yes: dayCount(copy, f.clots.yes), no: dayCount(copy, f.clots.no) })}` : '';
         return `<li>${esc(line + clots)}</li>`;
       })
       .join('');

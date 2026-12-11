@@ -19,8 +19,8 @@ import { shareCacheFile } from './shareCacheFile';
  */
 export type ReportOutcome = 'shared' | 'cancelled';
 
-/** A4 in points at 72 per inch. */
-const PAGE = { width: 595, height: 842 } as const;
+/** A4 in points at 72 per inch. iOS ignores CSS `@page` margins, so it gets them here; Android reads `@page`. */
+const PAGE = { width: 595, height: 842, margins: { left: 40, top: 40, right: 40, bottom: 40 } } as const;
 
 /**
  * With the app lock on, the OS prompt comes first; a cancelled prompt prints nothing.

@@ -82,8 +82,8 @@ export const HIGH_RATING = 4;
 
 export interface ReportPeriod {
   start: string;
-  /** Days from the first to the last flow day of the period. */
-  lengthDays: number;
+  /** Days from the first to the last flow day of the period; null when every day is the stated estimate. */
+  lengthDays: number | null;
   /** Days from this start to the next one, or null for the latest period. */
   cycleDays: number | null;
   /** Longer than OUTLIER_FACTOR times the median: kept in the table with a footnote. */
@@ -97,7 +97,8 @@ export interface ReportSummary {
   shortest: number;
   longest: number;
   median: number;
-  averagePeriodDays: number;
+  /** Null when no period has a logged day. */
+  averagePeriodDays: number | null;
 }
 
 export interface ReportFlow {
@@ -164,6 +165,8 @@ function buildFlow(start: string, days: string[], logs: Record<string, DailyLog>
   let clotsLogged = false;
   const lastDay = days[days.length - 1];
   for (let d = start; d <= lastDay; d = addDays(d, 1)) {
+    // The stated last period from onboarding carries a placeholder flow: it is an estimate, not something she logged.
+    if (logs[d]?.seeded) continue;
     for (const e of logs[d]?.entries ?? []) {
       if (e.categoryId === 'menstrual_flow' && isFlowLevel(e.value)) counts.set(e.value, (counts.get(e.value) ?? 0) + 1);
       if (e.categoryId === 'clots' && typeof e.value === 'boolean') {
@@ -209,6 +212,11 @@ function buildSymptoms(logs: DailyLog[], categories: readonly Category[]): Sympt
   return lines;
 }
 
+function averagePeriod(periods: ReportPeriod[]): number | null {
+  const lengths = periods.map((p) => p.lengthDays).filter((n): n is number => n !== null);
+  return lengths.length ? Math.round((lengths.reduce((a, b) => a + b, 0) / lengths.length) * 10) / 10 : null;
+}
+
 /**
  * Everything the report says, from the decrypted logs. `logs` is the store's map; days outside the
  * range, flow-less days and entries with an unknown category id are skipped, never guessed.
@@ -238,7 +246,7 @@ export function buildReportModel(
     const cycleDays = i < lengths.length ? lengths[i] : null;
     periods.push({
       start,
-      lengthDays: daysBetween(start, days[days.length - 1]) + 1,
+      lengthDays: days.every((d) => logs[d]?.seeded === true) ? null : daysBetween(start, days[days.length - 1]) + 1,
       cycleDays,
       longCycle: cycleDays !== null && cycleDays > cutoff,
       estimated: days.some((d) => logs[d]?.seeded === true),
@@ -256,7 +264,7 @@ export function buildReportModel(
           shortest: sorted[0],
           longest: sorted[sorted.length - 1],
           median: median(sorted),
-          averagePeriodDays: Math.round((periods.reduce((s, p) => s + p.lengthDays, 0) / periods.length) * 10) / 10,
+          averagePeriodDays: averagePeriod(periods),
         }
       : null;
 

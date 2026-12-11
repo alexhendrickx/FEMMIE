@@ -132,7 +132,7 @@ describe('symptoms and flow: only what she logged', () => {
     expect(m.symptoms.find((s) => s.label === 'Mood')).toMatchObject({ kind: 'mood', days: 2, levels: [{ level: 'low', count: 2 }] });
     const out = renderReportHtml(m, lightColors);
     expect(out).toContain('3 days logged, 2 rated 4 or 5 of 5');
-    expect(out).toContain('Clots: 1 days yes, 1 days no.');
+    expect(out).toContain('Clots: 1 day yes, 1 day no.');
     expect(out).toMatch(/heaviest flow logged heavy/);
   });
 
@@ -159,6 +159,33 @@ describe('symptoms and flow: only what she logged', () => {
     expect(out).toContain('No periods logged in this range.');
     expect(out).not.toContain('>Flow<');
     expect(out).toContain('Cramps');
+  });
+});
+
+describe('the stated last period', () => {
+  it('is not reported as flow or as a period length: only the start date is hers', () => {
+    const m = build(logsOf(day('2026-11-10', [['menstrual_flow', 'medium']], true)));
+    expect(m.periods[0]).toMatchObject({ start: '2026-11-10', lengthDays: null });
+    expect(m.flow[0].heaviest).toBeNull();
+    const out = renderReportHtml(m, lightColors);
+    expect(out).not.toContain('>Flow<');
+    expect(out).not.toContain('medium');
+  });
+  it('keeps the logged days of a period that also has a seeded start', () => {
+    const logs = logsOf(day('2026-11-10', [['menstrual_flow', 'medium']], true), day('2026-11-11', [['menstrual_flow', 'heavy']]));
+    const m = build(logs);
+    expect(m.periods[0].lengthDays).toBe(2);
+    expect(m.flow[0]).toMatchObject({ heaviest: 'heavy', days: [{ level: 'heavy', count: 1 }] });
+  });
+  it('leaves the average period length out when no period has a logged day', () => {
+    const logs = logsOf(
+      day('2026-08-01', [['menstrual_flow', 'medium']], true),
+      day('2026-08-29', [['menstrual_flow', 'medium']], true),
+      day('2026-09-26', [['menstrual_flow', 'medium']], true),
+    );
+    const m = build(logs);
+    expect(m.summary).toMatchObject({ cycles: 2, averagePeriodDays: null });
+    expect(renderReportHtml(m, lightColors)).not.toContain('Average period length');
   });
 });
 
@@ -198,10 +225,9 @@ describe('words the report must never print', () => {
   const out = html(rich);
   const withoutDisclaimer = out.replace(esc(REPORT_COPY.disclaimer), '');
 
-  it('has the disclaimer once, as the page footer', () => {
+  it('ends with the disclaimer, once, as the last element', () => {
     expect(out.split(esc(REPORT_COPY.disclaimer))).toHaveLength(2);
-    expect(out).toMatch(/class="foot"/);
-    expect(out).toMatch(/\.foot \{[^}]*position: fixed/);
+    expect(out).toMatch(new RegExp(`<div class="foot">${esc(REPORT_COPY.disclaimer)}</div></body></html>$`));
   });
   it('names no condition and gives no verdict', () => {
     expect(withoutDisclaimer).not.toMatch(/normal|diagnos|pcos|ovulat|fertil|irregular|endometri|pregnan|healthy/i);

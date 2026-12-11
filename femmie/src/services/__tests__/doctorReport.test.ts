@@ -72,6 +72,7 @@ beforeEach(() => {
   mockShare.mockReset().mockResolvedValue(undefined);
   mockAuth.mockReset();
   mockPrint.mockReset().mockImplementation(async () => {
+    mockOps.push('print');
     mockFiles.set(PRINTED_URI, 'pdf');
     return { uri: PRINTED_URI, base64: toBase64(PDF), numberOfPages: 1 };
   });
@@ -110,6 +111,8 @@ it('deletes leftovers from a crashed report first, and nothing else', async () =
   expect(mockOps.indexOf('delete:femmie-report-2026-01-01.pdf')).toBeGreaterThanOrEqual(0);
   expect(mockOps).toContain('delete:femmie-export-2026-01-01.json');
   expect(mockOps).not.toContain('delete:other.txt');
+  // The cleanup runs before anything is printed.
+  expect(mockOps.indexOf('delete:femmie-report-2026-01-01.pdf')).toBeLessThan(mockOps.indexOf('print'));
 });
 
 it('cleans up the print file and the report when sharing fails, and throws', async () => {
