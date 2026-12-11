@@ -9,6 +9,7 @@ import { spacing } from '../../theme/tokens';
 import { SectionLabel } from '../common/SectionLabel';
 import { Card } from '../common/Card';
 import { SettingsRow } from '../common/SettingsRow';
+import { DoctorReportSheet } from './DoctorReportSheet';
 import { ExportSheet } from './ExportSheet';
 import { useAppLockStore } from '../../store/appLockStore';
 import { authenticate, getEnrolledLevel, getLockInfo, type LockInfo } from '../../services/appLockAuth';
@@ -28,6 +29,7 @@ export function SettingsScreen({ onOpenBackup }: SettingsScreenProps) {
   const setLockEnabled = useAppLockStore((s) => s.setEnabled);
   const [lockInfo, setLockInfo] = useState<LockInfo | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
 
   useEffect(() => {
     void getLockInfo().then(setLockInfo);
@@ -107,10 +109,18 @@ export function SettingsScreen({ onOpenBackup }: SettingsScreenProps) {
             hint="Save a copy of your logs"
             onPress={() => setExportOpen(true)}
           />
+          <SettingsRow
+            icon="chart"
+            tile="tileBlue"
+            label="Doctor report"
+            hint="A PDF for your appointment"
+            onPress={() => setReportOpen(true)}
+          />
         </Card>
       </View>
 
       <ExportSheet visible={exportOpen} onClose={() => setExportOpen(false)} />
+      <DoctorReportSheet visible={reportOpen} onClose={() => setReportOpen(false)} />
     </ScrollView>
   );
 }

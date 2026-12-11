@@ -131,7 +131,7 @@ describe('SettingsRow', () => {
   it('is used by the Settings rows and the You list', () => {
     const settings = FILES.find((f) => rel(f.rel) === 'components/You/SettingsScreen.tsx')!.source;
     const you = FILES.find((f) => rel(f.rel) === 'components/You/YouScreen.tsx')!.source;
-    expect(settings.match(/<SettingsRow\b/g)).toHaveLength(4);
+    expect(settings.match(/<SettingsRow\b/g)).toHaveLength(5);
     expect(you).toMatch(/<SettingsRow\b/);
   });
   it('keeps the old SettingsToggleRow and SettingsLinkRow gone', () => {
@@ -206,7 +206,7 @@ describe('Sheet', () => {
     expectRatchet(offenders(/<Modal\b/g), ALLOWED);
   });
   it('is used by Export and the delete confirmation, as a native form sheet item of the stack (D-045)', () => {
-    for (const f of ['You/ExportSheet', 'PrivacyScreen/WipeConfirmSheet']) {
+    for (const f of ['You/ExportSheet', 'You/DoctorReportSheet', 'PrivacyScreen/WipeConfirmSheet']) {
       const source = FILES.find((x) => rel(x.rel) === `components/${f}.tsx`)!.source;
       expect(source).toMatch(/<Sheet\b/);
     }
@@ -240,6 +240,26 @@ describe('SeasonCard', () => {
   it('has a handbook card', () => {
     const cards = fs.readFileSync(path.join(path.resolve(SRC, '..', '..'), 'designsysteem', 'components.mjs'), 'utf8');
     expect(cards).toContain("file: 'components/Season/SeasonCard.tsx'");
+  });
+});
+
+describe('DoctorReportSheet', () => {
+  // Built like ExportSheet from the existing blocks: no new primitive, no hand-built chip or button.
+  const sheet = () => FILES.find((f) => rel(f.rel) === 'components/You/DoctorReportSheet.tsx')!.source;
+  it('is made of Sheet, Button, Notice and the OptionCard chip, with no Modal', () => {
+    expect(sheet()).toMatch(/<Sheet\b/);
+    expect(sheet()).toMatch(/<Button\b/);
+    expect(sheet()).toMatch(/<Notice\b/);
+    expect(sheet()).toMatch(/<OptionCard\b[^>]*variant="chip"/);
+    expect(sheet()).not.toMatch(/<Modal\b|<Switch\b|TouchableOpacity|Pressable/);
+  });
+  it('opens from a SettingsRow in the "Your data" card, under "Export my data"', () => {
+    const settings = FILES.find((f) => rel(f.rel) === 'components/You/SettingsScreen.tsx')!.source;
+    expect(settings).toMatch(/label="Export my data"[\s\S]*label="Doctor report"[\s\S]*<DoctorReportSheet\b/);
+  });
+  it('is no new block: it has a flow section in the handbook, not a card', () => {
+    const flows = fs.readFileSync(path.join(path.resolve(SRC, '..', '..'), 'designsysteem', 'sections', 'flows.md'), 'utf8');
+    expect(flows).toContain('components/You/DoctorReportSheet.tsx');
   });
 });
 
