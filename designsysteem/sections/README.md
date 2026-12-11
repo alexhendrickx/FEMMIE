@@ -37,3 +37,6 @@ Status "Samenvoegen" means a merge is planned and waits for the owner: see Plan.
 
 ## Iconography
 No icon set yet. Text and the OS symbols carry the meaning; no emoji as icons.
+
+## Screens and flows
+Every screen and step of the app, which blocks it uses and the e2e flow tables: see the page `flows.md`. The redesign direction lives in `femmie/specs/ios-redesign.md` in the repo.

@@ -1,7 +1,7 @@
 // Builds the Femmie Design System artifact files from the one handbook source.
 // usage: node designsysteem/gen.mjs <outDir>   → writes <outDir>/project/...
 // Values come from the app code (theme/colors.ts, theme/tokens.ts); usage text from tokens.mjs;
-// cards from components.mjs + previews/; rules from .claude/rules/ui.md; brand and plan from sections/.
+// cards from components.mjs + previews/; rules from .claude/rules/ui.md; brand, plan and screen flows from sections/.
 import { writeFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { COLOR_USAGE, SPACING_USAGE, RADIUS_USAGE, TYPE_WEIGHT, TAP_TARGET_USAGE, FONT_STACK } from './tokens.mjs'
@@ -53,6 +53,7 @@ w('components/Cover/preview.html', read('previews/Cover.html'))
 const table = `| Component | File | Variants | Status | When to use |\n|---|---|---|---|---|\n${COMPONENTS.map((c) => `| \`${c.name}\` | \`femmie/src/${c.file}\` | ${c.variants} | ${c.state} | ${c.summary} |`).join('\n')}`
 w('README.md', read('sections/README.md').replace('{{BLOCKS}}', table))
 w('plan.md', read('sections/plan.md'))
+w('flows.md', read('sections/flows.md'))
 w('regels.md', '# Rules\n\n' + read('../.claude/rules/ui.md').replace(/^---[\s\S]*?---\s*/, '').replace(/^# .*\n+/, ''))
 
 const rows = read('namen.tsv').trim().split('\n').map((r) => r.split('\t'))

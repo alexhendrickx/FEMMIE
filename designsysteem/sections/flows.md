@@ -1,0 +1,346 @@
+# Screens and flows
+
+Every screen of the app as it is today, read from the code on branch `feat/lock-export` (Expo 57, React Native 0.86). The to-be design is in `femmie/specs/ios-redesign.md`; this page is the as-is, so a redesign PR can say "this screen, this step" and so the flow tables double as the Maestro e2e script (flows live in `femmie/.maestro/`).
+
+Paths are under `femmie/src/` unless they start with `App.tsx`. Block names are the handbook cards (see Building blocks). "Hand-built" means styled inside the screen file and not yet a shared block. Maestro matches the visible text or the `accessibilityLabel`; the tables quote both where they differ. Only `LockScreen` has `testID`s (`lock-screen`, `privacy-shield`).
+
+Where the project docs and the code disagree, the code wins and the gap is listed under "Mismatches" at the end.
+
+## 1. Shell and gates
+
+Entry: `App.tsx`. Order of what wraps what: `GestureHandlerRootView` > `AuthProvider` > `AppLockGate` > `AppGate` > `MainApp` or `OnboardingScreen`.
+
+| Gate | Shows | Leaves when |
+|---|---|---|
+| `AppLockGate` | blank background until the lock setting is read (3 s timeout, then it locks); `LockScreen` when locked; `LockScreen` without a button (the shield) when the app is inactive | OS prompt succeeds (section 9) |
+| `AppGate` | empty splash (background colour) while auth loads or the encrypted log store hydrates | both done |
+| `AppGate` | `OnboardingScreen` when `shouldShowOnboarding` (`lib/onboarding.ts`) | `finishOnboarding` stores the cycle length, seeds a placeholder period start (`seeded: true`) when a date was given, and marks onboarding done |
+| `MainApp` | Today, with three modal layers: `DailyFlow`, `YouSheet`, `CalendarModal` | never leaves |
+
+There is no tab bar and no navigator. The shell is one screen (Today) plus modals. `MainApp` also runs the backup watchers, deletes leftover export files on cold start, and keeps the 21:30 reminder scheduled; tapping the reminder notification opens `DailyFlow` directly.
+
+## 2. Onboarding
+
+Host: `components/Onboarding/OnboardingScreen.tsx`. Three steps (`ONBOARDING_STEPS` in `lib/onboarding.ts`): `privacy`, `cycleDate`, `cycleLength`. Header on every step: the `Stepper` block ("Step N of 3", segmented bar, back chevron from step 2). Background `background`, no sheet.
+
+### 2.1 Step 1, welcome (`Step1Privacy.tsx`)
+- **Purpose:** state the privacy promise, then start.
+- **Layout:** eyebrow "Welcome to", title "Femmie" (40/800), subtitle "Private by design."; three promise rows (emoji icon 24 pt + text); at the foot `PrimaryButton` "Sounds good →" (shadow) and a hand-built text link "Restore from backup".
+- **Copy:** "Encrypted on your device. Only you can read it." / "No ads and no trackers. We never sell your data." / "You can delete your data, on your phone and in your backup."
+- **Blocks:** `Stepper`, `PrimaryButton`. Hand-built: promise rows (emoji), restore link.
+- **Exit:** "Sounds good →" goes to 2.2. "Restore from backup" opens the Backup flow at sign-in (section 8, S5) inside onboarding with a hand-built "‹ Back" header (disabled while a call runs).
+- **After restore (D-012):** backup on and at least one day restored: onboarding is done and the app opens on Today. Anything else (empty backup, S8 "start over", Back): step 2.2. S8 "Not now" returns to step 2.1 (D-013).
+- **States:** none (static).
+
+### 2.2 Step 2, last period (`Step3CycleDate.tsx`)
+- **Purpose:** seed the first cycle so Today is alive on day one.
+- **Layout:** title "When did your last period start?", body "Helps Femmie predict your next cycle. Skip if you're not sure."; a white month grid card (month label, ‹ › month buttons, weekday row, day cells); foot: `PrimaryButton` "Next →" and a hand-built link "Skip for now".
+- **Behaviour:** future days and days of other months are disabled; the › button is disabled on the current month; tapping a day selects one (single select); "Next →" is disabled until a day is chosen.
+- **Day cell accessibility label:** the ISO date (`2026-12-01`). Maestro uses the regex `\d{4}-\d{2}-01`.
+- **Exit:** "Next →" passes the date; "Skip for now" passes `null`; both go to 2.3. Back chevron goes to 2.1.
+- **Blocks:** `PrimaryButton`. Hand-built: the month grid, nav buttons, skip link.
+
+### 2.3 Step 3, cycle length (`Step4CycleLength.tsx`)
+- **Layout:** title "How long is your cycle?", body "The number of days from one period to the next. Most are 24 to 32. You can change this later."; card with a big number (64/800 pink), "days", a decorative track, scale ends 21 and 35, and two round buttons "–" (label "Shorter cycle") and "+" ("Longer cycle"); foot `PrimaryButton` "Done".
+- **Behaviour:** starts at 28, range 21 to 35, buttons disable at the ends.
+- **Exit:** "Done" completes onboarding (`finishOnboarding`) and the app shows Today.
+- **Note:** "You can change this later" has no matching setting today (see Mismatches).
+
+### Flow table: onboarding
+
+| # | Step | Screen | User action | Result |
+|---|---|---|---|---|
+| 1 | Fresh install | 2.1 | none | Shows "Femmie", `Continue` button (accessibilityLabel of "Sounds good →") |
+| 2 | Welcome | 2.1 | tap "Continue" | 2.2, Stepper "Step 2 of 3" |
+| 3 | Pick a date | 2.2 | tap a day cell | Day gets the pink fill; "Next →" enabled |
+| 3b | Skip | 2.2 | tap "Skip for now" | 2.3, no seeded log |
+| 4 | Next | 2.2 | tap "Next →" | 2.3 |
+| 5 | Length | 2.3 | tap "Longer cycle" twice | Big number reads 30 |
+| 6 | Done | 2.3 | tap "Done" | Today; avatar `Open profile` visible; ring shows a countdown when a date was picked |
+| 7 | Restore path | 2.1 | tap "Restore from backup" | S5 sign-in (section 8) |
+
+## 3. Today
+
+Host: `App.tsx` `MainApp`. Purpose: one calm look at where she is in her cycle, and one action: log today.
+
+**Layout, top to bottom**
+1. Top bar: right-aligned round avatar button (40 pt, white, border), emoji moon, `accessibilityLabel` "Open profile". Opens the You sheet.
+2. `CycleSummary` (`components/CycleRing/CycleSummary.tsx`): `CycleRing` 180 pt (stroke 14, arc coloured by phase: period pink, follicular `today` navy, fertile blue, luteal grey; track `border`) with a big number and a small label, then `PredictionLine`. Tapping the ring opens the Calendar (section 4); its `accessibilityLabel` is "Open today's log", which is wrong.
+3. `TodayOutlookCard` (`components/TodayOutlook/`): white 12 pt card, upper-case title "Today's outlook", headline "Day N · Phase", dotted observations, suggestion, footer with the data basis. Hidden when "Mute phase content" is on.
+4. Floating `PrimaryButton` (absolute, 16 pt above the bottom, shadow): "＋  Start today", or "✓  Logged — update" when today has a log (`accessibilityLabel` "Start today" or "Update today").
+
+**Ring text**
+- Predictable: big number is days to the next period; label "days to period", "day to period" or "period due" (0 or less).
+- Not predictable: big number is the cycle day and the label is the phase; with no data "—" and "No data yet".
+
+**PredictionLine states** (`components/CycleRing/PredictionLine.tsx`)
+| State | When | Text |
+|---|---|---|
+| empty | no cycle day | "Log your period to see predictions" |
+| low | prediction confidence low | "Low confidence — keep logging" |
+| normal | otherwise | "Next period ~ 12 Dec", range "10 Dec–15 Dec", basis line |
+| overdue | today is after the window end | "Period may be late" and the range |
+
+The range spec (`feat/range-prediction`, D-031) rewrites this component and `CycleSummary`; it is not in this base.
+
+**TodayOutlookCard states:** hidden (muted); placeholder "Once you have logged a few cycles, this shows what your own history tends to look like around this point." or "No clear pattern for this point in your cycle yet."; ready (observations and suggestion).
+
+**Blocks:** `PrimaryButton`. Hand-built: avatar, ring, prediction text, outlook card (a cousin of `sectionCard`, plan step 2), the floating bar. Emoji: the moon.
+
+**Entry:** after onboarding or app start. **Exit:** avatar (You sheet), ring (Calendar), button or reminder tap (DailyFlow).
+
+### Flow table: Today
+
+| # | Step | Screen | User action | Result |
+|---|---|---|---|---|
+| 1 | Open the app | Today | none | `Open profile` and `Start today` visible |
+| 2 | Open the calendar | Today | tap `Open today's log` (the ring) | Calendar sheet "Calendar" |
+| 3 | Open You | Today | tap `Open profile` | You sheet, title "You" |
+| 4 | Start logging | Today | tap `Start today` | DailyFlow, first question |
+| 5 | After saving | Today | DailyFlow "Done" | Button reads "✓  Logged — update" |
+
+## 4. Calendar sheet
+
+`components/Calendar/CalendarModal.tsx`, a `pageSheet` modal. **Purpose:** look at the whole cycle, past and predicted. **Entry:** the ring. **Exit:** the × button (label "Close"), a swipe down, or tapping a day.
+
+**Layout:** header bar on `surface` with the title "Calendar" and ×; below it `Agenda` (`components/Agenda/Agenda.tsx`), a scrolling list grouped by month. Each month has an upper-case month label. Each row is a 52 pt date block (weekday, day number) plus the detail.
+- Date block colour by state: period solid pink with white text, fertile `fertileAccent`, predicted a pink tint with a border, today navy, otherwise white.
+- Detail: chips with an emoji icon and label for what was logged ("Mood · Good"), or the state label ("Period", "Predicted period", "Fertile window"), or "Nothing logged"; a "Cycle day N" caption.
+- A row is a button with the label "2026-12-06, Period, today" (ISO date, state, today).
+
+**Behaviour:** tapping any row closes the Calendar and opens DailyFlow for today. The tapped date is ignored (`onDayLog` in `App.tsx`), so a past day cannot be edited today.
+
+**States:** empty (no logs: rows show "Nothing logged" with predicted blocks only when predictions exist); no loading or error state (all local).
+
+**Blocks:** none shared. Hand-built: header, `Agenda`, chips. The comment in `Agenda.tsx` mentions a You > History view that no longer exists; `components/CycleCalendar/` holds only `utils.ts`.
+
+| # | Step | Screen | User action | Result |
+|---|---|---|---|---|
+| 1 | Open | Today | tap `Open today's log` | "Calendar" visible |
+| 2 | Scroll | Calendar | swipe up | later months |
+| 3 | Pick a day | Calendar | tap any row | sheet closes, DailyFlow opens on today |
+| 4 | Close | Calendar | tap `Close` | back on Today |
+
+## 5. DailyFlow, the step-by-step log
+
+`components/DailyFlow/DailyFlow.tsx`, full-screen modal (slide up, not a page sheet). Rules in `lib/dailyFlow.ts` (pure, tested). This is the Duolingo-like ritual the owner wants to keep.
+
+**Frame (every step):** header row with a back chevron "‹" (label "Back"), a segmented progress bar (one 6 pt segment per step, filled up to and including the current step, pink on `border`), and a "✕" (label "Close"). Body below, scrollable, 20 pt side padding.
+
+**Step order** (`buildFlowSteps`): `mood, energy, sleep, symptoms, insight`; on a likely period day `flow` is added in front, so six steps. The progress bar counts the insight step.
+
+**Behaviour:**
+- Single-choice steps (flow, mood, energy, sleep) save the answer to local state and advance on tap. There is no skip and no "Next" button on them; the only ways forward are an answer or leaving.
+- Back goes one step; on the first step Back closes. Answers stay when going back.
+- Nothing is saved until "Done" on the last step. "✕", Back on the first step or the system back discards everything.
+- "Done" saves one `DailyLog` for today with `saveLog`, which replaces the whole day. A re-log ("Logged — update") starts with empty answers, so an update overwrites earlier entries of that day.
+- No haptics, no animation between steps.
+
+**Steps**
+
+| Step | Question | Options | Look | Saved as |
+|---|---|---|---|---|
+| flow (period days only) | "Period flow today?" | Light, Medium, Heavy, No flow | four full-width pills, 20 pt padding; picked = pink fill, white text, "✓  " prefix | `menstrual_flow` = light/medium/heavy; "No flow" saves nothing |
+| mood | "How's today?" | Great 😄, Good 🙂, Okay 😐, Low 😟, Rough 😢 | five square cards in a row, emoji 30 pt, label 11 pt; picked = blue-tint fill, pink border | `mood` = great, good, okay, low, bad |
+| energy | "How's your energy?" | Empty 🪫, Low 😮‍💨, Okay 😌, Good 🙂, High ⚡ | same cards as mood | `energy` 1 to 5 |
+| sleep | "How did you sleep?" | Poor 😣, Meh 😕, Okay 😐, Good 😴, Great 😌 | same cards as mood | `sleep_quality` 1 to 5 |
+| symptoms | "Anything else?" | Cramps, Headache, Bloating, Fatigue, Spotting, Clots (emoji icon each) | wrapping chips; picked = pink fill, "✓" replaces the icon | each picked id saved (scales as 3, booleans as true) |
+| insight | none | none | pink round check, "Logged for today", card "Insight of the day" with the insight or "Keep logging and your personal patterns will start to appear here.", "See you tomorrow 🌙", `PrimaryButton` "Done" | triggers the save |
+
+The symptoms step has a `PrimaryButton`: "All good" when nothing is picked, "Next" otherwise. It is the only way to skip a question, and it only skips this one.
+
+**Blocks:** `PrimaryButton` (symptoms, done). Hand-built: header, progress bar, option cards, pills, chips, insight card, check. Emoji everywhere (handbook says no emoji as icons; see Mismatches).
+
+**Accessibility:** each option is a button with its label; chips have `selected` state. Option text is fixed at 11 to 17 pt; the question is 26/700.
+
+**States:** no empty, loading or error state. The insight comes from `insightOfTheDay` (today's outlook first, then the strongest correlation), computed before the save; null gives the default line.
+
+### Flow table: daily log (non-period day)
+
+| # | Step | Screen | User action | Result |
+|---|---|---|---|---|
+| 1 | Start | Today | tap `Start today` | Question "How's today?", progress 1 of 5 |
+| 2 | Mood | mood | tap `Good` | Advances to "How's your energy?" |
+| 3 | Energy | energy | tap `Okay` | "How did you sleep?" |
+| 4 | Sleep | sleep | tap `Great` | "Anything else?" |
+| 5 | Symptoms | symptoms | tap `Cramps`, then "Next" (or "All good" with none) | "Logged for today" |
+| 6 | Done | insight | tap "Done" | Modal closes; Today button reads "✓  Logged — update" |
+| 7 | Back | any | tap `Back` | previous step with the answer still marked |
+| 8 | Leave | any | tap `Close` | modal closes, nothing saved |
+
+On a likely period day insert "Period flow today?" before step 2 (tap `Medium`).
+
+## 6. You sheet and Settings
+
+`components/You/YouSheet.tsx`, a `pageSheet` modal with an internal view state: `list`, `health`, `privacy`, `settings`, `backup`. Header: "‹ Back" (not on the list), the view title, "×" (label "Close"). Back and Close are disabled while a Backup call runs. Back from `backup` goes to `settings`, from the rest to the list.
+
+**You list:** three white rows, each emoji icon, label and "›": Health ❤️, Privacy 🔒, Settings ⚙️ (labels "Health", "Privacy", "Settings"). Hand-built; the handbook notes these are a different list style from `SettingsLinkRow`.
+
+### 6.1 Settings (`components/You/SettingsScreen.tsx`)
+Scrolling page of sections, each a `SectionLabel` (regular) over one or more cards:
+| Section | Content | Block |
+|---|---|---|
+| Backup | `BackupSection` card (section 8, S1) | hand-built card with `Button` |
+| Privacy | "App lock", hint "Ask for Face ID when you open Femmie" (method varies), switch | `SettingsToggleRow` |
+| Notifications | "Daily reminder", "A gentle nudge at 21:30 each evening", switch | `SettingsToggleRow` |
+| Home | "Mute phase content", "Hides the Today's outlook card and its cycle-phase notes", switch | `SettingsToggleRow` |
+| Your data | "Export my data", "Save a copy of your logs" | `SettingsLinkRow` |
+
+- **App lock:** both on and off first run the OS prompt (Face ID, Touch ID or passcode); cancel leaves the switch where it was. The switch is disabled until the lock info loads, and when the device has no passcode and the lock is off (the hint then says why).
+- **Daily reminder:** on asks for notification permission and schedules a daily 21:30 notification "How was your day?" / "Take a moment to log how you felt today."; off cancels it. A denied permission leaves the switch on without a schedule.
+- **Switch accessibility:** the OS switch reports "0" or "1" as its value, which Maestro uses (`text: "0", rightOf: "App lock"`).
+
+### 6.2 Export (`components/You/ExportSheet.tsx`)
+`pageSheet` over Settings. Header "Export your data" and ×. Body: `Notice` "The file is not encrypted. Anyone who gets it can read your cycle data. Share it only with people and places you trust."; "It is created on this phone and never sent to Femmie."; "Included: your daily logs and your cycle length. Not included: your backup, your account and your keys."; `PrimaryButton` "Export as JSON", `Button` secondary "Export as CSV", `LinkButton` "Cancel".
+- **States:** empty ("Nothing to export yet.", both buttons disabled); busy (buttons disabled, CSV shows a spinner, Close disabled); error `ErrorLine` "Couldn't create the file. Try again."
+- **Result:** the OS share sheet with `femmie-export-YYYY-MM-DD`; the file is deleted afterwards and on cold start.
+
+### 6.3 Privacy (`components/PrivacyScreen/PrivacyScreen.tsx`)
+Scrolling page: title "Your privacy" and an intro; sections "What Femmie stores" (info rows with emoji), "Where it lives" (info rows and a pill "🔒 Encryption active" or "⚠️ Encryption key not loaded"), "What our server sees" (lines depend on backup state), "Legal access to your data", "Delete your data". All text comes from `lib/privacyCopy.ts`, per backup state (`none`, `on`, `paused`).
+- **Delete:** hand-built red button "Delete all my data" (shows "Deleting…" while running) opens `WipeConfirmSheet`: a bottom sheet "Delete everything?", body from `wipeSheetBody` (three variants: signed in, signed out with a known backup, none), a red "Delete everything" and "Cancel". Failure paths are native alerts: "Nothing was deleted" (Try again, "Delete from this phone only" destructive, Cancel), "Not everything was deleted", "Account deleted", "Your data is deleted" (login kept, shared with another app).
+- **Blocks:** `SectionLabel`, `sectionCard` (a local copy), `WipeConfirmSheet`. Hand-built: info rows, pill, delete button (in the hand-built buttons ratchet).
+
+### 6.4 Health (`components/HealthIntegration/HealthIntegrationScreen.tsx`)
+Title "Health & Fitness" with a platform badge ("Apple Health" or "Health Connect") and, once access is granted, a "Sync now" button (spinner while syncing). Under it a banner by permission state:
+| State | Banner |
+|---|---|
+| not asked | "Connect Apple Health", "Allow Femmie to read health data and write cycle events to Apple Health.", button "Grant access" |
+| denied | "Permission denied", the Settings path, button "Open Settings" |
+| unavailable | "<platform> not available" and the reason, no button |
+| granted | no banner |
+Then sections "Reading from <platform>" and "Writing to <platform>", each a list of `DataTypeRow` (emoji, label, read or write tag, last sync, OS switch to pause), and "Sync activity" (audit log, "Clear" action). The audit log stores status only, never values.
+**Blocks:** `SectionLabel`, `sectionCard`. Hand-built: header, banner, buttons (`syncBtn`, `grantBtn`), `DataTypeRow`.
+
+### Flow table: You and Settings
+
+| # | Step | Screen | User action | Result |
+|---|---|---|---|---|
+| 1 | Open | Today | tap `Open profile` | List with Health, Privacy, Settings |
+| 2 | Settings | You list | tap `Settings` | Settings, title "Settings", Back visible |
+| 3 | Lock on | Settings | tap the "App lock" switch (value "0") | OS prompt; after success the value reads "1" |
+| 4 | Reminder | Settings | tap the "Daily reminder" switch | permission prompt once; value "1" |
+| 5 | Mute outlook | Settings | tap "Mute phase content" | Today's outlook card disappears on Today |
+| 6 | Export | Settings | tap "Export my data" | "Export your data" with the unencrypted warning |
+| 7 | Export JSON | Export | tap "Export as JSON" | OS share sheet "femmie-export-..." |
+| 8 | Privacy | You list | tap `Privacy` | "Your privacy" |
+| 9 | Delete | Privacy | tap `Delete all my data`, then "Delete everything" | wipe runs, app returns to onboarding |
+| 10 | Health | You list | tap `Health` | "Health & Fitness" |
+| 11 | Close | any | tap `Close` | back on Today |
+
+Test caution: the delete flow wipes the device; run it on a simulator with test data only.
+
+## 7. Where logs enter and leave
+
+Logs enter from DailyFlow (today only), from onboarding (one seeded placeholder) and from backup restore (merged, newest wins per day). They leave through Export, backup upload and the wipe. Nothing leaves in plaintext (Export is an explicit, warned exception).
+
+## 8. Backup flow
+
+`components/Backup/`. Started from the Settings card (S1) or from onboarding (S5). Host `BackupFlow.tsx` keeps a stack of steps; Back pops, a finished flow replaces the stack. The page parts are the `ui.tsx` blocks: `Screen`, `Title`, `Lead`, `InfoCard`, `Notice`, `ErrorLine`, `Field`, `ReadOnlyField`, `Button`, `LinkButton`, `BackLink`, `ConsentRow`. All strings are in `lib/backupStatus.ts`; the spec is `femmie/specs/encrypted-backup.md`.
+
+| Spec | Step kind | File | Purpose |
+|---|---|---|---|
+| S1 | none (card in Settings) | `BackupSection.tsx` | status and the next action |
+| S2 | `enable` (and `finish`, `replace`) | `EnableBackupStep.tsx` | turn on backup |
+| S3 | not built | none | confirm email (the project does not require it) |
+| S4 | `recoveryCode` | `RecoveryCodeStep.tsx` | show a new recovery code |
+| S5 | `signIn`, then `restored` | `SignInStep.tsx` | restore on a new phone |
+| S6 | not built | none | reset password by email (no mail domain) |
+| S7 | `recoveryEntry` | `RecoveryCodeEntryStep.tsx` | type the recovery code |
+| S8 | `cantUnlock` | `CantUnlockStep.tsx` | cannot unlock |
+
+### S1 card (inside Settings)
+White card: icon (cloud with a check or a slash, or a spinner), title, body, up to two buttons. State comes from `deriveCardState`:
+| State | Title | Buttons |
+|---|---|---|
+| off | "Backup is off" | "Turn on backup" (primary), "I already have a backup" (link) |
+| signedOut | "Signed out of backup" | "Sign in", "Turn on backup" |
+| noKey | "Finish setting up backup" | "Finish setup" |
+| syncing | "Backing up…" and "n of m days" | none |
+| upToDate | "Backup is on", "Last backed up today at 21:34." | "Back up now" |
+| pending | "Backup is on" and "n days waiting to back up." | "Back up now" |
+| offline | "Waiting for a connection" | "Try again" |
+| unavailable | "Backup is unavailable right now" | "Try again" |
+| needsSignIn | "Sign in again to keep backing up" | "Sign in" |
+| locked | "Unlock your backup" | "Enter recovery code" |
+Under the card when backup is on: "Signed in as <email>"; a warning row "Recovery code not saved" with a link "Create recovery code"; "<n> entries in your backup couldn't be read and were skipped."; a "New recovery code" row (alert "Create a new recovery code?", "Your old code will stop working.", Cancel or Create); a "Sign out" row (alert "Sign out of backup?", destructive "Sign out"). A notice "Your backup was deleted from another device. The logs on this phone are untouched." shows when relevant.
+
+### S2 Turn on backup (`enable`)
+`BackLink` only when reached from another step. Title "Turn on backup", lead, an `InfoCard` with three points, `Field` Email, `Field` Password (helper "At least 10 characters. Your password never leaves this phone."), `Field` "Repeat password", a `Notice` about recovery, a `ConsentRow` "Back up my cycle logs", an `ErrorLine`, `Button` "Turn on backup" (disabled until fields are valid and consent is on; "Securing your backup…" while busy), a `ConsentHint`, and a `LinkButton` "I already have a backup" (goes to S5). Variant `finish`: title "Finish setting up backup", email read-only, one password field, button "Finish setup". Variant `replace`: has Back and the label "Replace backup..." (confirm alert "Replace your backup?").
+Errors (`ErrorLine`): invalid email, "Use at least 10 characters.", "The passwords don't match.", "This email already has a backup. Sign in instead.", "You're offline. Connect to the internet and try again.", "Too many attempts. Wait a few minutes and try again.", "Backup is unavailable right now. Nothing was changed. Try again later."
+
+### S4 Save your recovery code
+Reached from Settings ("Create recovery code", "New recovery code"), not from setup (D-006). Title "Save your recovery code", lead, a code box of six 4-character groups (selectable), `Button` secondary "Share or save…" (OS share sheet), hint, a checkbox row "I've saved my recovery code", `Button` "Done" (disabled until checked). The hand-built checkbox is not the OS control.
+
+### S5 Restore your backup
+Title "Restore your backup", lead "Sign in to bring your logs back to this phone.", `InfoCard` notes (logs on this phone are kept; the seeded date is replaced), Email, Password, `ConsentRow`, `ErrorLine`, `Button` "Sign in" (progress label "Unlocking your backup…", then "Restoring n of m days…"), `ConsentHint`, and after a wrong password a "Made your account before backup existed?" link "Sign in the old way". Success view (`restored`): title "Your logs are back", "n days restored to this phone." (or "Backup is on", "There was nothing to restore yet."), `Button` "Done". A sign-in that cannot unwrap the key goes to S7 when a recovery wrap exists, otherwise to S8.
+
+### S7 Enter your recovery code
+`BackLink`, title "Enter your recovery code", lead "Type the 24-character recovery code you saved.", `Field` (monospace, auto-capital, groups inserted as you type, max 29), `ErrorLine` "That code doesn't unlock this backup. Check for typos.", `Button` "Unlock backup", `LinkButton` "I don't have my recovery code" (goes to S8).
+
+### S8 We can't unlock this backup
+`BackLink`, title "We can't unlock this backup", lead "Without your old password or your recovery code, nobody can read this backup. That includes us.", then either "The n days on this phone are safe. You can start a new backup from them." with a danger `Button` "Replace backup with this phone's logs" (confirm alert), or "There are no logs on this phone. Starting over deletes the old backup." with "Delete old backup and start over"; and a `LinkButton` "Not now".
+
+### Flow table: backup
+
+| # | Step | Screen | User action | Result |
+|---|---|---|---|---|
+| 1 | Open | Settings | scroll to the Backup card | "Backup is off" |
+| 2 | Start | S1 | tap "Turn on backup" | S2, Back and Close available |
+| 3 | Fill | S2 | type email, password twice | Button still disabled |
+| 4 | Consent | S2 | tap "Back up my cycle logs" | Button enabled |
+| 5 | Submit | S2 | tap "Turn on backup" | "Securing your backup…", then Settings with "Backup is on" |
+| 6 | Code | S1 | tap "Create recovery code" (warning row) | S4 with six groups |
+| 7 | Save | S4 | tap the checkbox, then "Done" | back to Settings; the warning row is gone |
+| 8 | Restore | onboarding 2.1 | tap "Restore from backup" | S5 |
+| 9 | Sign in | S5 | email, password, consent, "Sign in" | "Your logs are back" or S7 or S8 |
+| 10 | Not now | S8 | tap "Not now" | onboarding 2.1 (or Settings) |
+
+Backup calls hit the real Supabase project. Run these against the test backend (`src/testing/fakeBackend.ts` for unit tests, a disposable account for e2e); never against a real user's backup.
+
+## 9. Lock screen and privacy shield
+
+`components/AppLock/LockScreen.tsx`, gated by `AppLockGate.tsx`; rules in `lib/appLock.ts`. The block reads no store, so it can never show a date, a cycle day or a count.
+
+**Layout:** background colour, the wordmark "Femmie" (header role). With `onUnlock` (the lock): title "Femmie is locked", `PrimaryButton` ("Unlock with Face ID", "Unlock with Touch ID", "Unlock with passcode" or plain "Unlock" when the device has no usable secret), and an alert line "Couldn't unlock. Try again." after a failed attempt. Without `onUnlock` (the shield): wordmark only.
+
+**Behaviour:**
+- Cold start with the lock on: locked before any screen renders, and the OS prompt "Unlock Femmie" opens by itself.
+- Backgrounded for 60 s or more: locked on return. Under 60 s: no lock.
+- The shield shows while the app is inactive (app switcher, Control Centre) and while the OS prompt is up.
+- While locked or shielded the main tree is unmounted, so no health data sits behind the overlay.
+- Cancelled prompt: stays locked, button available. No passcode left on the device: the lock switches itself off so she is never stranded; any other failure stays locked with the error line.
+
+| # | Step | Screen | User action | Result |
+|---|---|---|---|---|
+| 1 | Turn on | Settings | switch "App lock" on | OS prompt, switch value "1" |
+| 2 | Relaunch | cold start | `launchApp` | `lock-screen` visible, "Femmie is locked" |
+| 3 | Unlock | lock | pass Face ID (outside Maestro, see `.maestro/scripts/run-app-lock.sh`) | Today |
+| 4 | Switcher | any | send the app to the background | `privacy-shield` shows the wordmark only |
+
+## 10. Building blocks per screen (summary)
+
+| Block (card) | Used by |
+|---|---|
+| `PrimaryButton` | Onboarding 1 to 3, Today, DailyFlow (symptoms, done), Export, LockScreen |
+| `Stepper` | Onboarding |
+| `SectionLabel` | Settings, Privacy, Health |
+| `SettingsToggleRow` | Settings (App lock, Daily reminder, Mute phase content) |
+| `SettingsLinkRow` | Settings (Export my data) |
+| `LockScreen` | AppLockGate (lock and shield) |
+| `Button`, `LinkButton`, `Field`, `ReadOnlyField`, `ConsentRow`, `Notice`, `ErrorLine`, `InfoCard`, `BackLink` | Backup S2 to S8, Export |
+| `sectionCard` | Privacy, Health |
+| `WipeConfirmSheet` | Privacy |
+| none yet (hand-built) | Today ring and outlook card, Agenda, DailyFlow cards, You list, Health rows, Backup S1 card |
+
+## Mismatches found while reading the code
+
+1. The README and the project CLAUDE.md say "two tabs, Today and You". The code has no tabs: Today plus a You sheet. CLAUDE.md also names React Native 0.79 and Expo 53; `package.json` has 0.86 and Expo 57.
+2. "Light only" holds: no screen reads the colour scheme.
+3. "No icon set yet, no emoji as icons" is broken by the code: DailyFlow, Agenda chips, You list, Privacy, Health, onboarding promises and the Today avatar all use emoji. `BackupSection` draws one inline SVG icon.
+4. The ring's label says "Open today's log" but opens the Calendar.
+5. A Calendar row ignores the tapped date and opens today's log.
+6. "Logged — update" starts with empty answers and replaces the whole day.
+7. Onboarding promises "You can change this later" for the cycle length; Settings has no such row.
+8. Single-choice steps cannot be skipped; only "Anything else?" can be passed with "All good".
+9. `Agenda`'s comment points to a You > History view that does not exist.
+10. Existing Maestro flows (`app-lock`, `data-export`, `persistence`, `restore-onboarding`) rely on the labels `Continue`, `Open profile`, `Settings`, `Done`; a redesign that renames them must update the flows in the same PR.
