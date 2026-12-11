@@ -11,12 +11,12 @@ export const COLOR_USAGE = {
   textLight: 'Text on a filled button (primary and danger).',
   textMuted: 'Section labels, captions, disabled fills.',
   textSecondary: 'Body copy, hints, body in sheets.',
-  background: 'Screen background.',
+  background: 'Screen background (iOS grouped ground, #F2F2F7). Muted text on it is 2.47:1, so it never carries information.',
   surface: 'Cards, sheets, inputs.',
   border: 'Dividers, input and card borders, secondary button border, cancel button fill.',
   danger: 'Destructive actions (wipe) and errors.',
-  success: 'Success text.',
-  link: 'Text links and link buttons. Pink text on the grey ground should use this, not periodConfirmed (4.58:1).',
+  success: 'Success text and check icons. 4.67:1 on the ground.',
+  link: 'Text links and link buttons. Pink text on the grey ground should use this, not periodConfirmed (4.58:1 on the ground).',
   actionFill: 'Fill of every call-to-action button (the only one). Same value as link; white on it is 5.12:1 (D-038).',
   tileRed: 'Icon tile fill in a list row: Health. White glyph on it is 4.57:1.',
   tileBlue: 'Icon tile fill in a list row: Privacy, App lock. White glyph 4.70:1.',
@@ -38,6 +38,7 @@ export const SPACING_USAGE = {
   lg: 'Card padding.',
   xl: 'Screen padding.',
   xxl: 'Space between sections.',
+  xxxl: 'Space between the blocks of a long screen (privacy, daily-log done step, onboarding).',
 }
 export const RADIUS_USAGE = {
   sm: 'Badges.',

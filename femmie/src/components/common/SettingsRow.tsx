@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  textWrap: { flex: 1, gap: 2 },
+  textWrap: { flex: 1, gap: spacing.xs },
   label: { fontSize: fontSize.row, color: colors.text },
   hint: { fontSize: fontSize.small, color: colors.textSecondary },
   value: { fontSize: fontSize.row, color: colors.textSecondary },

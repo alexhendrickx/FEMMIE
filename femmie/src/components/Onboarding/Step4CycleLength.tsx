@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors } from '../../theme/colors';
+import { spacing, fontSize, radius } from '../../theme/tokens';
 import { Button } from '../common/Button';
 
 const MIN_LENGTH = 21;
@@ -70,34 +71,34 @@ export function Step4CycleLength({ initial = 28, onDone }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 24 },
-  top: { marginTop: 24, marginBottom: 24 },
-  title: { fontSize: 26, fontWeight: '800', color: colors.text, marginBottom: 10, lineHeight: 32 },
-  body: { fontSize: 14, color: colors.textSecondary, lineHeight: 20 },
+  container: { flex: 1, padding: spacing.xxl },
+  top: { marginTop: spacing.xxl, marginBottom: spacing.xxl },
+  title: { fontSize: fontSize.heading, fontWeight: '800', color: colors.text, marginBottom: spacing.sm, lineHeight: 32 },
+  body: { fontSize: fontSize.small, color: colors.textSecondary, lineHeight: 20 },
 
   picker: {
     backgroundColor: colors.surface,
-    borderRadius: 20,
+    borderRadius: radius.panel,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: 24,
+    padding: spacing.xxl,
     alignItems: 'center',
   },
   bigNumber: { fontSize: 64, fontWeight: '800', color: colors.periodConfirmed },
-  unit: { fontSize: 15, color: colors.textMuted, marginTop: -4, marginBottom: 20 },
+  unit: { fontSize: fontSize.body, color: colors.textMuted, marginTop: -4, marginBottom: spacing.xl },
 
   track: {
     width: '100%',
     height: 8,
-    borderRadius: 4,
+    borderRadius: radius.sm,
     backgroundColor: colors.border,
     overflow: 'hidden',
   },
-  trackFill: { height: 8, borderRadius: 4, backgroundColor: colors.periodConfirmed },
-  scaleRow: { width: '100%', flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 },
-  scaleEnd: { fontSize: 12, color: colors.textMuted },
+  trackFill: { height: 8, borderRadius: radius.sm, backgroundColor: colors.periodConfirmed },
+  scaleRow: { width: '100%', flexDirection: 'row', justifyContent: 'space-between', marginTop: spacing.xs },
+  scaleEnd: { fontSize: fontSize.caption, color: colors.textMuted },
 
-  stepperRow: { flexDirection: 'row', gap: 20, marginTop: 24 },
+  stepperRow: { flexDirection: 'row', gap: spacing.xl, marginTop: spacing.xxl },
   stepBtn: {
     width: 56,
     height: 56,
@@ -108,7 +109,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   stepBtnDisabled: { borderColor: colors.border },
-  stepBtnText: { fontSize: 28, color: colors.periodConfirmed, fontWeight: '600', lineHeight: 30 },
+  stepBtnText: { fontSize: fontSize.heading, color: colors.periodConfirmed, fontWeight: '600', lineHeight: 30 },
 
   cta: { marginTop: 'auto' },
 });

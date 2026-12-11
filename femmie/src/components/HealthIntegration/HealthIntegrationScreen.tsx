@@ -13,6 +13,7 @@ import { READ_TYPES, WRITE_TYPES } from '../../health/dataTypes';
 import { requestPermissions, syncReadType, platformLabel } from '../../health/healthBridge';
 import { useHealthStore } from '../../store/healthStore';
 import { colors } from '../../theme/colors';
+import { spacing, fontSize, radius } from '../../theme/tokens';
 import { Button } from '../common/Button';
 import { Card } from '../common/Card';
 import { SectionLabel } from '../common/SectionLabel';
@@ -204,39 +205,39 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   content: {
-    padding: 20,
+    padding: spacing.xl,
     paddingBottom: 48,
   },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: 20,
+    marginBottom: spacing.xl,
   },
   title: {
-    fontSize: 26,
+    fontSize: fontSize.heading,
     fontWeight: '700',
     color: colors.text,
   },
   platformBadge: {
-    marginTop: 4,
+    marginTop: spacing.xs,
     backgroundColor: colors.border,
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
+    borderRadius: radius.sm,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
     alignSelf: 'flex-start',
   },
   platformText: {
-    fontSize: 11,
+    fontSize: fontSize.caption,
     fontWeight: '600',
     color: colors.textSecondary,
   },
   // Banner
   banner: {
     backgroundColor: colors.fertile + '15',
-    borderRadius: 14,
-    padding: 16,
-    marginBottom: 20,
+    borderRadius: radius.card,
+    padding: spacing.lg,
+    marginBottom: spacing.xl,
     borderWidth: 1,
     borderColor: colors.fertile + '30',
   },
@@ -245,29 +246,29 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   bannerTitle: {
-    fontSize: 15,
+    fontSize: fontSize.body,
     fontWeight: '700',
     color: colors.text,
-    marginBottom: 6,
+    marginBottom: spacing.xs,
   },
   bannerBody: {
-    fontSize: 13,
+    fontSize: fontSize.small,
     color: colors.textSecondary,
     lineHeight: 18,
-    marginBottom: 14,
+    marginBottom: spacing.md,
   },
   // Sections
   section: {
-    marginBottom: 24,
+    marginBottom: spacing.xxl,
   },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: spacing.sm,
   },
   sectionAction: {
-    fontSize: 13,
+    fontSize: fontSize.small,
     fontWeight: '600',
     color: colors.fertile,
   },

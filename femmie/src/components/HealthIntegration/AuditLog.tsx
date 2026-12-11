@@ -1,6 +1,7 @@
 import React, { memo } from 'react';
 import { View, Text, FlatList, StyleSheet } from 'react-native';
 import { colors } from '../../theme/colors';
+import { spacing, fontSize, radius } from '../../theme/tokens';
 import { DATA_TYPE_MAP } from '../../health/dataTypes';
 import type { SyncEvent } from '../../types/health';
 import { Icon } from '../common/Icon';
@@ -83,30 +84,30 @@ function AuditRow({ event }: { event: SyncEvent }) {
 
 const styles = StyleSheet.create({
   empty: {
-    paddingVertical: 24,
+    paddingVertical: spacing.xxl,
     alignItems: 'center',
   },
   emptyText: {
-    fontSize: 13,
+    fontSize: fontSize.small,
     color: colors.textMuted,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 10,
+    paddingVertical: spacing.sm,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
   left: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: spacing.sm,
     flex: 1,
-    marginRight: 8,
+    marginRight: spacing.sm,
   },
   label: {
-    fontSize: 13,
+    fontSize: fontSize.small,
     fontWeight: '500',
     color: colors.text,
   },
@@ -115,17 +116,17 @@ const styles = StyleSheet.create({
     fontWeight: '400',
   },
   meta: {
-    fontSize: 11,
+    fontSize: fontSize.caption,
     color: colors.textMuted,
     marginTop: 1,
   },
   statusBadge: {
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+    borderRadius: radius.sm,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
   },
   statusText: {
-    fontSize: 11,
+    fontSize: fontSize.caption,
     fontWeight: '700',
   },
 });

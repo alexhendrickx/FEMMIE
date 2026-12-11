@@ -42,7 +42,7 @@ export function WeekStrip({ today, loggedDates, style }: Props) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row' },
   day: { flex: 1, alignItems: 'center', gap: spacing.xs + 2 },
-  letter: { fontSize: 12, fontWeight: '600', color: colors.textSecondary },
+  letter: { fontSize: fontSize.caption, fontWeight: '600', color: colors.textSecondary },
   // minHeight and minWidth, not fixed sizes: the circle grows with large text.
   circle: {
     minWidth: 34,

@@ -46,3 +46,26 @@ describe('icon tile contrast', () => {
     expect(contrast(colors.textLight, colors[name])).toBeGreaterThanOrEqual(3);
   });
 });
+
+describe('ground contrast (redesign PR 9, ground #F2F2F7)', () => {
+  const text = ['text', 'textSecondary', 'link', 'danger', 'success'] as const;
+  it.each(text)('%s text on the ground passes 4.5:1', (name) => {
+    expect(contrast(colors[name], colors.background)).toBeGreaterThanOrEqual(4.5);
+  });
+  it.each(text)('%s text on a white surface passes 4.5:1', (name) => {
+    expect(contrast(colors[name], colors.surface)).toBeGreaterThanOrEqual(4.5);
+  });
+  it('keeps the link and the error readable on the notice fill', () => {
+    expect(contrast(colors.link, colors.noticeBackground)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(colors.danger, colors.noticeBackground)).toBeGreaterThanOrEqual(4.5);
+  });
+  it('keeps the lock wordmark (large bold text, brand pink) at 3:1 on the ground', () => {
+    expect(contrast(colors.periodConfirmed, colors.background)).toBeGreaterThanOrEqual(3);
+  });
+  it('documents that muted text cannot carry information on the ground', () => {
+    expect(contrast(colors.textMuted, colors.background)).toBeLessThan(4.5);
+  });
+  it('keeps the checkbox outline (graphics) at 3:1 on white', () => {
+    expect(contrast(colors.textSecondary, colors.surface)).toBeGreaterThanOrEqual(3);
+  });
+});

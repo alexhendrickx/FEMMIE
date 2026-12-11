@@ -2,7 +2,7 @@ import React from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { colors } from '../../theme/colors';
-import { fontSize, spacing } from '../../theme/tokens';
+import { fontSize, spacing, radius } from '../../theme/tokens';
 import { PHASE_LABEL } from '../../lib/cycle';
 import { arcPath, type RingArcKind, type RingModel } from '../../lib/ringSegments';
 import type { CyclePhase } from '../../types/cycle';
@@ -141,9 +141,9 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     paddingVertical: spacing.xs,
     paddingHorizontal: spacing.md - 2,
-    borderRadius: 12,
+    borderRadius: radius.button,
     backgroundColor: colors.background,
   },
-  chipDot: { width: 8, height: 8, borderRadius: 4 },
+  chipDot: { width: 8, height: 8, borderRadius: radius.sm },
   chipText: { fontSize: fontSize.small, fontWeight: '600', color: colors.textSecondary },
 });

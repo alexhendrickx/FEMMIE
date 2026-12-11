@@ -1,6 +1,7 @@
 import React, { memo } from 'react';
 import { View, Text, Switch, StyleSheet } from 'react-native';
 import { colors } from '../../theme/colors';
+import { spacing, fontSize, radius } from '../../theme/tokens';
 import type { HealthDataType } from '../../types/health';
 import { Icon } from '../common/Icon';
 
@@ -67,31 +68,31 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 13,
+    paddingVertical: spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
   left: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: spacing.md,
     flex: 1,
-    marginRight: 12,
+    marginRight: spacing.md,
   },
   labelRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: spacing.xs,
     flexWrap: 'wrap',
   },
   label: {
-    fontSize: 14,
+    fontSize: fontSize.small,
     fontWeight: '500',
     color: colors.text,
   },
   dirBadge: {
-    borderRadius: 6,
-    paddingHorizontal: 5,
+    borderRadius: radius.sm,
+    paddingHorizontal: spacing.xs,
     paddingVertical: 1,
   },
   dirRead: {
@@ -101,7 +102,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.periodConfirmed + '18',
   },
   dirText: {
-    fontSize: 10,
+    fontSize: fontSize.caption,
     fontWeight: '700',
   },
   dirTextRead: {
@@ -111,8 +112,8 @@ const styles = StyleSheet.create({
     color: colors.periodConfirmed,
   },
   lastSync: {
-    fontSize: 11,
+    fontSize: fontSize.caption,
     color: colors.textMuted,
-    marginTop: 2,
+    marginTop: spacing.xs,
   },
 });

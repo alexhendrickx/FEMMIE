@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   screen: { flex: 1 },
   content: { paddingBottom: spacing.xxl },
-  header: { paddingHorizontal: spacing.xl, paddingTop: spacing.sm, gap: 2 },
+  header: { paddingHorizontal: spacing.xl, paddingTop: spacing.sm, gap: spacing.xs },
   eyebrow: { fontSize: fontSize.small, fontWeight: '600', color: colors.textSecondary },
   title: { fontSize: fontSize.largeTitle, fontWeight: '800', color: colors.text },
   card: { marginHorizontal: spacing.lg, marginTop: spacing.md },

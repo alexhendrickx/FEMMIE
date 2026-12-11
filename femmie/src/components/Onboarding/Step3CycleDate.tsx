@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../theme/colors';
+import { spacing, fontSize } from '../../theme/tokens';
 import { Button, LinkButton } from '../common/Button';
 import { MonthGrid } from '../common/MonthGrid';
 import { todayISO } from '../CycleCalendar/utils';
@@ -47,10 +48,10 @@ export function Step3CycleDate({ onNext }: Props) {
 
 const styles = StyleSheet.create({
   scroll: { flex: 1 },
-  container: { flexGrow: 1, padding: 24 },
-  top: { marginTop: 24, marginBottom: 16 },
-  title: { fontSize: 26, fontWeight: '800', color: colors.text, marginBottom: 10, lineHeight: 32 },
-  body: { fontSize: 14, color: colors.textSecondary, lineHeight: 20 },
+  container: { flexGrow: 1, padding: spacing.xxl },
+  top: { marginTop: spacing.xxl, marginBottom: spacing.lg },
+  title: { fontSize: fontSize.heading, fontWeight: '800', color: colors.text, marginBottom: spacing.sm, lineHeight: 32 },
+  body: { fontSize: fontSize.small, color: colors.textSecondary, lineHeight: 20 },
 
-  actions: { gap: 10, marginTop: 'auto', paddingTop: 16 },
+  actions: { gap: spacing.sm, marginTop: 'auto', paddingTop: spacing.lg },
 });
