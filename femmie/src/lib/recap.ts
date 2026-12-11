@@ -20,7 +20,7 @@ export const RECAP_COPY = {
   cardLine: 'A year of listening in.',
   private: 'This page stays on your phone.',
   share: 'Share...',
-  shareNote: 'Made on your phone. No dates, no numbers.',
+  shareNote: 'Made on your phone. No days, no counts.',
   outside: 'Once shared, the image is outside Femmie.',
   error: "Couldn't create the image. Try again.",
   report: 'Make a doctor report',
@@ -111,6 +111,18 @@ export function blurByMonth(days: readonly (SeasonId | null)[], year: number): (
     i += len;
   }
   return out;
+}
+
+/**
+ * The band the shared card draws (D-049, D-050): "between" days (a late or missing period) count as no
+ * season, then the year is blurred to months. A month with no real season shows the empty track, the
+ * same as the months before tracking began, so a shared image can't show a run of missed periods.
+ */
+export function shareBand(days: readonly (SeasonId | null)[], year: number): (SeasonId | null)[] {
+  return blurByMonth(
+    days.map((s) => (s === 'between' ? null : s)),
+    year,
+  );
 }
 
 export interface BandRun {
