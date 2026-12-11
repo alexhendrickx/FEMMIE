@@ -89,3 +89,19 @@ Policy statements about the website: no cookies, no forms, fonts served locally,
 ## Counts
 
 37 rows after the 2026-12-11 doc pass: rows 4, 12 and 18 FIXED, row 11 fixed in app and terms and pending in the site policy, row 17 an open point (legacy caveat), row 31 pending in the site repo. Original count: OK 17, WRONG 4, MISSING 8, VAGUE 8.
+
+## After D-052 ships: proposed rows (not true yet)
+
+Written 2026-12-12 on branch `docs/spec-remove-legacy-signin`. The code still ships `legacySignIn`, so the rows above stay as they are. These texts replace them when three things are done (`specs/remove-legacy-signin.md`): (a) the removal build is merged, (b) the owner's read-only check shows no old account left, (c) the last TestFlight build with the link has expired. The build PR applies them and fills in the dates.
+
+| # | Claim | Code after the removal | Proposed verdict |
+|---|-------|------------------------|------------------|
+| 11 | Password is turned into a login secret and key with Argon2id and "is not sent to us" | `backupAccount.ts`: every `signIn`, `signUp` and `setPassword` call passes `creds.loginSecret`; a source guard and a wire test over every exported flow pin it. No `legacySignIn`. | OK from (a) and (b) for the current version and every account. OK for every version in use from (c), dated. Site policy lines 69 and 207 are true as written: no change. Terms section 4 loses its exception sentence. |
+| 12 | The server gets a sign-in code, "not the password itself" | `privacyCopy.ts` `SERVER_NEVER_SEES` without the "unless you chose" clause | OK from (a) and (b) |
+| 17 | Supabase "cannot read your health data either" | Unchanged standing condition: holds if the password cannot be guessed offline (Argon2id 64 MiB, 10-character minimum). No account's wrapping key comes from a password the provider received. | OK from (b). The OPEN POINT closes. |
+| 18 | The backup key leaves the phone only wrapped under the password, and under the recovery code if one exists | Unchanged code. The weaker case (a wrap under a password that was sent) no longer exists. | OK from (b) |
+| 38 (new) | Builds before build 10 said "We never see your password or your data." on the sign-up screen | Commit `00875cf` `Step2Auth.tsx:168` showed it while `authService.ts:20,28` sent the typed password to Supabase Auth. Those builds uploaded no logs and no key (`syncToCloud` had no caller). The screen is gone since build 10. | WRONG in the past, for the password only. Test builds, 2026-11-24 to 2026-12-02. No text to fix. Tell the holder of the old account if it is not the owner. |
+
+What stays open after D-052: row 19 (the provider records IP address and user agent per sign-in) and the standing condition of row 17. Neither depends on the old sign-in.
+
+Proposed line for "Counts" once done: rows 11, 12, 17 and 18 OK without a legacy exception since <date of (b)>; no build with the old sign-in can run after <date of (c)>.

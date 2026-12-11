@@ -12,3 +12,21 @@ For `femmie-site/src/content/legal.ts` (privacy policy and support page). Not ap
 | P6 | line 34 and elsewhere "encrypted logs that we cannot read" | (same) | No change, see P3. |
 
 Also bump the consent version string in `lib/backupConsent.ts:8` when the policy changes (claims-check row 28).
+
+## After D-052 (the old sign-in is removed): proposal
+
+Written 2026-12-12. Replaces P1 to P3 above once the removal build is merged and the old account has moved (`specs/remove-legacy-signin.md`). P4 to P6 do not depend on it. Not legal advice.
+
+| # | Where (legal.ts) | Proposed |
+|---|------------------|----------|
+| P1 | line 69 | No change. P1 above is withdrawn: "Your password itself is not sent to us." is true again. |
+| P2 | line 207 | No change. P2 above is withdrawn. |
+| P3 | lines 208 and 126 | No change. P3 above is withdrawn: no account's backup key can be unlocked with a password we received. |
+| P7 (new, optional) | security section, after line 207 | "Test versions of Femmie before December 2026 sent the password to our sign-in provider when you signed in. The provider stores a one-way hash of a password. Those versions stored no backup." Add it only if the old account belongs to someone other than the owner. That person also gets a personal note. If the account is the owner's own, leave it out. |
+| Terms | `terms-draft.md` section 4 | Drop the sentence that starts "The one exception is the "Sign in the old way" option". The paragraph then reads: "We cannot reset your password and we cannot open your backup. Your phone turns your password into a sign-in code, and we only get that code. If you lose your password and your recovery code, nobody can recover your backup. Keep them safe. This is by design, and we cannot make exceptions." |
+
+What the policy may not say about the past: that the password "was never stored" or "was never logged". The provider stored a bcrypt hash of it (Supabase docs, "Password security"), and we cannot see every log the provider keeps.
+
+Consent version: lines 69, 207 and 208 do not change, so `BACKUP_POLICY_VERSION` does not change for D-052. It changes when P4 or P7 goes live.
+
+Until the last TestFlight build with the link has expired, a tester on such a build can still send a typed password by tapping the link. The policy describes the current version. The expiry date goes into `claims-check.md`.
