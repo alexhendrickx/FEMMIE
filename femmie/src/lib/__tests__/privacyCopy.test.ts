@@ -6,6 +6,7 @@ import {
   type PrivacyState,
 } from '../privacyCopy';
 import * as privacyModule from '../privacyCopy';
+import { SIGN_IN_COPY } from '../backupStatus';
 
 const STATES: PrivacyState[] = ['none', 'on', 'paused'];
 
@@ -78,5 +79,24 @@ describe('wipeSheetBody', () => {
     expect(signedIn).toContain('deletes your backup from our server');
     expect(signedIn.toLowerCase()).not.toContain('account');
     expect(out).toContain('sign in first');
+  });
+});
+
+describe('privacy claims stay consistent with the legacy sign-in (claims check rows 4 and 12)', () => {
+  it('never claims the server never sees the password while the legacy note says it is sent', () => {
+    expect(SIGN_IN_COPY.legacyNote).toContain('sends your password to our server');
+    for (const s of STATES) {
+      const t = privacyCopyText(s);
+      expect(t).not.toMatch(/never your password/i);
+      if (s !== 'none') expect(t).toContain('Sign in the old way');
+    }
+  });
+
+  it('names both key stores, not only the iOS Keychain', () => {
+    for (const s of STATES) {
+      const t = privacyCopyText(s);
+      expect(t).not.toContain('iOS Keychain');
+      expect(t).toContain('Keystore on Android');
+    }
   });
 });

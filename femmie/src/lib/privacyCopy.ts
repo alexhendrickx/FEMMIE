@@ -48,7 +48,7 @@ const STORES: PrivacyRow[] = [
   {
     icon: 'key',
     label: 'Encryption key',
-    desc: 'Your personal data key, kept in the iOS Keychain on this phone. We never receive it.',
+    desc: "Your personal data key, kept in this phone's secure storage (Keychain on iPhone, Keystore on Android). We never receive it.",
   },
   {
     icon: 'key',
@@ -81,17 +81,25 @@ const BACKUP_ROW: Record<PrivacyState, PrivacyRow> = {
   },
 };
 
+/**
+ * What the server never gets. The password is the exception for "Sign in the old way"
+ * (`legacySignIn`, D-025), which `SIGN_IN_COPY.legacyNote` states; every other flow sends
+ * only the login secret derived on the phone (`backupAccount.ts`). Claims check rows 4 and 12.
+ */
+const SERVER_NEVER_SEES =
+  'Never your recovery code or a key it can use. It gets a sign-in code your phone makes from your password, not the password itself, unless you chose "Sign in the old way".';
+
 const SERVER_SEES: Record<PrivacyState, string[]> = {
   none: ['Nothing. Without backup, this phone sends our server nothing.'],
   on: [
     'Your email address.',
     "Encrypted entries it can't read: how many, how big, and when your phone sent them.",
-    'Never your password, your recovery code or your keys.',
+    SERVER_NEVER_SEES,
   ],
   paused: [
     'Your email address.',
     "Encrypted entries it can't read: how many, how big, and when your phone sent them.",
-    'Never your password, your recovery code or your keys.',
+    SERVER_NEVER_SEES,
   ],
 };
 
