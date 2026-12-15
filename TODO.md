@@ -82,3 +82,8 @@ In order. The road to the first paying customer: `docs/ROAD-TO-REVENUE.md`. Deci
 - [x] Research: keychain sync and native billing; legal claims check, terms and disclaimer drafts, codemap
 
 Repo stays at `alexhendrickx/FEMMIE` for now (Vercel free plan); move to `officina-studios` later if needed.
+
+## Engineering baseline (chore/engineering-baseline)
+- [x] CODEMAP with Building blocks, CI on ubuntu-24.04, ESLint strict with a baseline, hooks in `.githooks/` (run `cd femmie && npm run hooks` once), PR template with the ship checklist
+- [ ] Fix the 178 lint findings listed in `femmie/eslint-suppressions.json` (own PR; then `npm run lint:suppress -- --prune` shrinks the list)
+- [ ] Formatter (Prettier) as its own PR, only with the owner's yes; never reformat untouched files

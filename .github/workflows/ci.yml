@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: femmie
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: femmie/package-lock.json
+      - run: npm ci
+      - name: Type check
+        run: npm run type-check
+      - name: Lint (old findings are listed in eslint-suppressions.json)
+        run: npm run lint
+      - name: Tests (local and mock data only, never the live backend)
+        run: npx jest --ci
+      - name: Dependency audit (critical blocks)
+        run: npm audit --omit=dev --audit-level=critical
+
+  commit-messages:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Conventional Commits
+        run: |
+          re='^(feat|fix|chore|refactor|docs|test|perf|build|ci|style|revert)(\([a-z0-9._/-]+\))?!?: .+'
+          bad=0
+          for sha in $(git rev-list --no-merges "origin/${{ github.base_ref }}..HEAD"); do
+            s="$(git log -1 --format=%s "$sha")"
+            [[ "$s" =~ $re ]] || { echo "Not a Conventional Commit: $sha $s"; bad=1; }
+          done
+          exit $bad
