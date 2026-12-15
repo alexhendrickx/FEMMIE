@@ -61,7 +61,7 @@ export function PrivacyScreen() {
     }
   }, []);
 
-  const handleWipeConfirm = useCallback(async () => {
+  const handleWipeConfirm = useCallback(async function handleWipeConfirm(): Promise<void> {
     setWipeSheetOpen(false);
     setWiping(true);
     const signedIn = session !== null;
@@ -90,7 +90,7 @@ export function PrivacyScreen() {
       {/* Header */}
       <Text style={styles.title}>Your privacy</Text>
       <Text style={styles.intro}>
-        Femmie is built around one principle: your data belongs to you. Here's exactly what we
+        Femmie is built around one principle: your data belongs to you. Here&apos;s exactly what we
         store, where it lives, and how to remove it.
       </Text>
 

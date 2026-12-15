@@ -2,7 +2,7 @@
  * "Delete everything" must be honest: the server delete runs first, and a
  * failure leaves every local byte in place so the user can retry.
  */
-import sodium from 'libsodium-wrappers-sumo';
+import { ready } from 'libsodium-wrappers-sumo';
 import { server } from '../../testing/fakeBackend';
 import { syncNow } from '../backupSync';
 import { encryptRecord, keyId, storeBackupKey } from '../backupCrypto';
@@ -61,7 +61,7 @@ jest.mock('react-native-libsodium', () => require('libsodium-wrappers-sumo'));
 jest.mock('../encryption', () => ({
   wipeLocal: jest.fn(async () => void mockCalls.push('wipeLocal')),
 }));
-const mockCache: Array<{ name: string }> = [];
+const mockCache: { name: string }[] = [];
 let mockDeleteFails = false;
 let mockPrintDir = false;
 jest.mock('expo-file-system', () => {
@@ -108,7 +108,7 @@ function seed(): void {
 }
 
 beforeAll(async () => {
-  await sodium.ready;
+  await ready;
 });
 
 beforeEach(() => {

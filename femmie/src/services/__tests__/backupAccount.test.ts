@@ -5,7 +5,7 @@
  */
 import fs from 'fs';
 import path from 'path';
-import sodium from 'libsodium-wrappers-sumo';
+import { ready as sodiumReady } from 'libsodium-wrappers-sumo';
 import { fakeSupabase, server } from '../../testing/fakeBackend';
 import {
   BackupError,
@@ -31,7 +31,7 @@ import {
   unwrapKey,
 } from '../backupCrypto';
 import { initLocalDEK, wipeLocal } from '../encryption';
-import { encryptedStorage, encryptedWritesSettled } from '../secureStorage';
+import { encryptedWritesSettled } from '../secureStorage';
 import { useBackupStore } from '../../store/backupStore';
 import { useLogStore } from '../../store/logStore';
 import type { BackupFlowResult } from '../../types/backup';
@@ -82,14 +82,6 @@ function newPhone(): void {
   useBackupStore.getState().reset();
 }
 
-function switchTo(phone: Phone): void {
-  mockKeychainRef.current = phone.keychain;
-  dropBackupKeyFromMemory();
-  useLogStore.setState({ logs: phone.logs, tombstones: {} });
-  useBackupStore.getState().reset();
-  useBackupStore.getState().patch(phone.backup);
-}
-
 function putLog(date: string, savedAt: string, extra: object = {}): void {
   useLogStore.setState((s) => ({
     logs: {
@@ -107,7 +99,7 @@ const ready = (r: BackupFlowResult) => {
 };
 
 beforeAll(async () => {
-  await sodium.ready;
+  await sodiumReady;
 });
 
 beforeEach(() => {

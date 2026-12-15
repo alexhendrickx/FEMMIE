@@ -2,7 +2,7 @@
  * The backup store holds the email address and the dates of logged days, so it must
  * reach AsyncStorage encrypted. Mocks mirror healthStore.test.ts.
  */
-import sodium from 'libsodium-wrappers-sumo';
+import { ready } from 'libsodium-wrappers-sumo';
 import { useBackupStore, migrateBackupState, recordBackupConsent } from '../backupStore';
 import { encryptedWritesSettled } from '../../services/secureStorage';
 const mockMem = new Map<string, string>();
@@ -26,7 +26,7 @@ jest.mock('expo-secure-store', () => ({
 
 
 beforeAll(async () => {
-  await sodium.ready;
+  await ready;
 });
 
 beforeEach(() => {

@@ -23,7 +23,7 @@ export function Step3CycleDate({ onNext }: Props) {
       <View style={styles.top}>
         <Text style={styles.title}>When did your last period start?</Text>
         <Text style={styles.body}>
-          Helps Femmie predict your next cycle. Skip if you're not sure.
+          Helps Femmie predict your next cycle. Skip if you&apos;re not sure.
         </Text>
       </View>
 

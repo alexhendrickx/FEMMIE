@@ -13,7 +13,6 @@
 
 import {
   extractPeriodStarts,
-  cycleLengths,
   currentCycleDay,
   cyclePhase,
   predictNextPeriod,

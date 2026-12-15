@@ -4,7 +4,7 @@
  * session; the server is shared.
  */
 import { AppState } from 'react-native';
-import sodium from 'libsodium-wrappers-sumo';
+import { ready } from 'libsodium-wrappers-sumo';
 import { server } from '../../testing/fakeBackend';
 import { startAutoBackup, syncNow, whenSyncIdle } from '../backupSync';
 import {
@@ -137,7 +137,7 @@ function switchTo(phone: Phone): void {
 }
 
 beforeAll(async () => {
-  await sodium.ready;
+  await ready;
 });
 
 beforeEach(() => {

@@ -12,7 +12,6 @@ import { SF_SYMBOLS, SVG_PATHS } from '../theme/iconGlyphs';
 import { CATEGORIES } from '../data/categories';
 import { HEALTH_DATA_TYPES } from '../health/dataTypes';
 import { privacyCopy } from '../lib/privacyCopy';
-import * as tokens from '../theme/tokens';
 
 const SRC = path.resolve(__dirname, '..');
 const APP = path.resolve(SRC, '..', 'App.tsx');

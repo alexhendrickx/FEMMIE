@@ -62,7 +62,6 @@ export function YouScreen() {
   const screens = useMemo<(StackScreen & YouRoute)[]>(
     () =>
       stack.routes.map((route) => {
-        const isTop = route.key === top.key;
         const locked = route.key === lockedKey(stack, flowBusy);
         const render = (): React.ReactNode => {
           switch (route.kind) {
@@ -128,7 +127,7 @@ export function YouScreen() {
         // A step has its own heading under a small bar title; the other screens use the large title.
         return { ...route, render, locked, largeTitle: route.kind !== 'step' };
       }),
-    [stack, top.key, flowBusy, open, goBackup, goRecap, recapYear],
+    [stack, flowBusy, open, goBackup, goRecap, recapYear],
   );
 
   return <NativeStack routes={screens} onPopped={popped} />;
