@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Lint the staged TypeScript files. No formatter yet (a formatter is its own PR).
+set -euo pipefail
+root="$(git rev-parse --show-toplevel)"
+files=()
+while IFS= read -r f; do files+=("${f#femmie/}"); done < <(git diff --cached --name-only --diff-filter=ACM -- 'femmie/*.ts' 'femmie/*.tsx' 'femmie/*.js' 'femmie/*.mjs')
+[ "${#files[@]}" -eq 0 ] && exit 0
+cd "$root/femmie"
+npx --no-install eslint "${files[@]}"

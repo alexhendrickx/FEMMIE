@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# 1. Officina push guard: a launched product only changes through a pull request.
+#    One-off override: OFFICINA_ALLOW_MAIN=1 git push ...
+# 2. Type check and the tests of the changed files. The full suite runs in CI.
+[ "${OFFICINA_ALLOW_MAIN:-}" = "1" ] && exit 0
+checks=1
+while read -r _local _sha remote_ref _rsha; do
+  case "$remote_ref" in
+    refs/heads/main|refs/heads/master|refs/heads/production)
+      echo "Blocked: ${remote_ref#refs/heads/} is protected in this repo. Push a branch and open a PR." >&2
+      exit 1;;
+    refs/heads/*) checks=1;;
+  esac
+  [ "$_local" = "0000000000000000000000000000000000000000" ] && checks=0  # branch delete
+done
+[ "$checks" -eq 1 ] || exit 0
+[ "${SKIP_PREPUSH_CHECKS:-}" = "1" ] && exit 0
+cd "$(git rev-parse --show-toplevel)/femmie" || exit 1
+npm run --silent type-check || exit 1
+npx --no-install jest --onlyChanged --changedSince=origin/main --passWithNoTests || exit 1
