@@ -2,6 +2,18 @@
  * "Delete everything" must be honest: the server delete runs first, and a
  * failure leaves every local byte in place so the user can retry.
  */
+import { ready } from 'libsodium-wrappers-sumo';
+import { server } from '../../testing/fakeBackend';
+import { syncNow } from '../backupSync';
+import { encryptRecord, keyId, storeBackupKey } from '../backupCrypto';
+import { deleteAccountAndData, deleteFromPhoneOnly, AccountDeletionError, LocalWipeError } from '../accountDeletion';
+import { wipeLocal } from '../encryption';
+import { useLogStore } from '../../store/logStore';
+import { useHealthStore } from '../../store/healthStore';
+import { useBackupStore } from '../../store/backupStore';
+import { useAppLockStore } from '../../store/appLockStore';
+import { useSeasonStore } from '../../store/seasonStore';
+import { File } from 'expo-file-system';
 const mockMem = new Map<string, string>();
 const mockCalls: string[] = [];
 const mockRpc = jest.fn();
@@ -25,7 +37,7 @@ jest.mock('../secureStorage', () => ({
 }));
 // Tables and auth come from the in-memory Supabase so a backup run can really be in flight.
 jest.mock('../supabase', () => {
-  const fake = require('../../testing/fakeBackend').fakeSupabase;
+  const fake = jest.requireActual('../../testing/fakeBackend').fakeSupabase;
   return {
     supabase: {
       from: fake.from,
@@ -46,11 +58,11 @@ jest.mock('expo-secure-store', () => ({
   setItemAsync: jest.fn(async (k: string, v: string) => void mockKeychain.set(k, v)),
   deleteItemAsync: jest.fn(async (k: string) => void mockKeychain.delete(k)),
 }));
-jest.mock('react-native-libsodium', () => require('libsodium-wrappers-sumo'));
+jest.mock('react-native-libsodium', () => jest.requireActual('libsodium-wrappers-sumo'));
 jest.mock('../encryption', () => ({
   wipeLocal: jest.fn(async () => void mockCalls.push('wipeLocal')),
 }));
-const mockCache: Array<{ name: string }> = [];
+const mockCache: { name: string }[] = [];
 let mockDeleteFails = false;
 let mockPrintDir = false;
 jest.mock('expo-file-system', () => {
@@ -80,17 +92,6 @@ jest.mock('../../utils/notifications', () => ({
   cancelBedtimeReminder: jest.fn(async () => void mockCalls.push('cancelReminder')),
 }));
 
-import sodium from 'libsodium-wrappers-sumo';
-import { server } from '../../testing/fakeBackend';
-import { syncNow } from '../backupSync';
-import { encryptRecord, keyId, storeBackupKey } from '../backupCrypto';
-import { deleteAccountAndData, deleteFromPhoneOnly, AccountDeletionError, LocalWipeError } from '../accountDeletion';
-import { wipeLocal } from '../encryption';
-import { useLogStore } from '../../store/logStore';
-import { useHealthStore } from '../../store/healthStore';
-import { useBackupStore } from '../../store/backupStore';
-import { useAppLockStore } from '../../store/appLockStore';
-import { useSeasonStore } from '../../store/seasonStore';
 
 function seed(): void {
   useLogStore.getState().saveLog({ date: '2026-11-01', cycleDay: 1, entries: [] });
@@ -108,7 +109,7 @@ function seed(): void {
 }
 
 beforeAll(async () => {
-  await sodium.ready;
+  await ready;
 });
 
 beforeEach(() => {
@@ -370,7 +371,6 @@ describe('D-008: delete from this phone only', () => {
 
 describe('plaintext export leftovers', () => {
   const addCache = (...names: string[]) => {
-    const { File } = require('expo-file-system');
     for (const n of names) mockCache.push(new File(n));
   };
 

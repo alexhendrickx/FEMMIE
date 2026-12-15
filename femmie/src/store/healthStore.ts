@@ -26,6 +26,9 @@ interface HealthState {
   clearAuditLog: () => void;
 }
 
+/** The persisted shape: `pausedIds` is stored as an array and rebuilt into a Set on merge. */
+type PersistedHealth = Partial<Omit<HealthState, 'pausedIds'>> & { pausedIds?: string[] };
+
 export const useHealthStore = create<HealthState>()(
   persist(
     (set, get) => ({
@@ -85,10 +88,10 @@ export const useHealthStore = create<HealthState>()(
         ...state,
         pausedIds: Array.from(state.pausedIds),
       }),
-      merge: (persisted: any, current) => ({
+      merge: (persisted: unknown, current) => ({
         ...current,
-        ...persisted,
-        pausedIds: new Set<string>(persisted?.pausedIds ?? []),
+        ...(persisted as PersistedHealth | undefined),
+        pausedIds: new Set<string>((persisted as PersistedHealth | undefined)?.pausedIds ?? []),
       }),
     },
   ),

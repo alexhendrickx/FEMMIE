@@ -10,13 +10,13 @@
  * decrypt. We run with `allowPlaintextFallback: false`, so if real crypto were
  * NOT running, encrypt() would throw instead of silently base64-encoding.
  */
-import sodium from 'libsodium-wrappers';
+import sodium, { ready } from 'libsodium-wrappers';
 import { encrypt, decrypt, generateDEK, configureEncryption } from '../encryption';
 import type { EncryptedPayload } from '../../types/encryption';
 import type { DailyLog } from '../../types/logging';
 
 // Swap the native module for the WASM implementation with the identical API.
-jest.mock('react-native-libsodium', () => require('libsodium-wrappers'));
+jest.mock('react-native-libsodium', () => jest.requireActual('libsodium-wrappers'));
 
 const sampleLog: DailyLog = {
   date: '2026-02-14',
@@ -30,7 +30,7 @@ const sampleLog: DailyLog = {
 
 beforeAll(async () => {
   // libsodium-wrappers is only usable after its WASM is ready.
-  await sodium.ready;
+  await ready;
   // Put a REAL DEK in memory and forbid the dev fallback: now the only way
   // encrypt/decrypt can succeed is via genuine libsodium crypto.
   await generateDEK();

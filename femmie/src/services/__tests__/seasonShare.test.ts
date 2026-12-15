@@ -1,3 +1,8 @@
+import { Platform } from 'react-native';
+import { toBase64 } from '../../lib/bytes';
+import { deleteExportLeftovers } from '../exportCleanup';
+import { captureSvgPng, shareRecapImage, shareSeasonImage } from '../seasonShare';
+import { File } from 'expo-file-system';
 const mockFiles = new Map<string, Uint8Array>();
 const mockOps: string[] = [];
 let mockCacheList: unknown[] = [];
@@ -44,10 +49,6 @@ jest.mock('../appLockAuth', () => ({
   withAuthSuspended: async (fn: () => Promise<unknown>) => fn(),
 }));
 
-import { Platform } from 'react-native';
-import { toBase64 } from '../../lib/bytes';
-import { deleteExportLeftovers } from '../exportCleanup';
-import { captureSvgPng, shareRecapImage, shareSeasonImage } from '../seasonShare';
 
 const hex = (h: string) => Uint8Array.from(h.match(/../g)!.map((b) => parseInt(b, 16)));
 const ascii = (s: string) => Uint8Array.from([...s].map((c) => c.charCodeAt(0)));
@@ -107,7 +108,6 @@ it('refuses an empty image', async () => {
 });
 
 it('removes a card left in the cache by a killed app, and nothing else', async () => {
-  const { File } = require('expo-file-system');
   mockCacheList = [new File('femmie-season.png'), new File('other.png')];
   deleteExportLeftovers();
   expect(mockOps).toContain('delete:femmie-season.png');
@@ -127,7 +127,6 @@ describe('the yearly recap image', () => {
     expect(mockShare).not.toHaveBeenCalled();
   });
   it('is removed from the cache by cleanup, a killed app included', () => {
-    const { File } = require('expo-file-system');
     mockCacheList = [new File('femmie-recap.png'), new File('other.png')];
     deleteExportLeftovers();
     expect(mockOps).toContain('delete:femmie-recap.png');
@@ -142,7 +141,6 @@ describe('Android', () => {
     Object.defineProperty(Platform, 'OS', { value: 'android' });
     await shareSeasonImage(toBase64(CLEAN));
     expect(mockFiles.size).toBe(1);
-    const { File } = require('expo-file-system');
     mockCacheList = [new File('femmie-season.png')];
     deleteExportLeftovers();
     expect(mockFiles.size).toBe(0);

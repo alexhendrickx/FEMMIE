@@ -5,6 +5,20 @@
  * underlying buffer. The WASM build accepts views, so this wrapper makes the WASM build
  * behave like the native one. If a Buffer or subarray reaches libsodium, these fail.
  */
+import { ready } from 'libsodium-wrappers-sumo';
+import {
+  decryptRow,
+  deriveCredentials,
+  encryptRecord,
+  generateBackupKey,
+  generateRecoveryCode,
+  loadBackupKey,
+  recoveryKeyFromCode,
+  storeBackupKey,
+  unwrapKey,
+  wrapKey,
+  dropBackupKeyFromMemory,
+} from '../backupCrypto';
 const mockKeychain = new Map<string, string>();
 jest.mock('expo-secure-store', () => ({
   WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'x',
@@ -17,7 +31,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   default: { getAllKeys: jest.fn(async () => ['femmie-installed']), setItem: jest.fn() },
 }));
 jest.mock('react-native-libsodium', () => {
-  const sumo = require('libsodium-wrappers-sumo');
+  const sumo = jest.requireActual('libsodium-wrappers-sumo');
   // The same conversion lib.native.ts applies to every byte argument.
   const toArrayBuffer = (input: Uint8Array): ArrayBuffer => {
     const buffer = input.buffer;
@@ -39,23 +53,9 @@ jest.mock('react-native-libsodium', () => {
   );
 });
 
-import sodium from 'libsodium-wrappers-sumo';
-import {
-  decryptRow,
-  deriveCredentials,
-  encryptRecord,
-  generateBackupKey,
-  generateRecoveryCode,
-  loadBackupKey,
-  recoveryKeyFromCode,
-  storeBackupKey,
-  unwrapKey,
-  wrapKey,
-  dropBackupKeyFromMemory,
-} from '../backupCrypto';
 
 beforeAll(async () => {
-  await sodium.ready;
+  await ready;
 });
 
 it('wrap and unwrap round-trip when byte arguments go through the native conversion', async () => {

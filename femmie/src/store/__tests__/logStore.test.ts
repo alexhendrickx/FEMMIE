@@ -2,6 +2,12 @@
  * "Mute phase content" (F2-08) preference: reducer behaviour and encrypted persistence.
  * Mocks mirror src/services/__tests__/secureStorage.test.ts.
  */
+import {
+  useLogStore,
+  migrateLogState,
+  isLogStoreHydrationSettled,
+  onLogStoreHydrationSettled,
+} from '../logStore';
 const mockMem = new Map<string, string>();
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
@@ -19,12 +25,6 @@ jest.mock('expo-secure-store', () => ({
   deleteItemAsync: jest.fn(async () => {}),
 }));
 
-import {
-  useLogStore,
-  migrateLogState,
-  isLogStoreHydrationSettled,
-  onLogStoreHydrationSettled,
-} from '../logStore';
 
 async function flushPersist(): Promise<void> {
   for (let i = 0; i < 20 && !mockMem.has('femmie-logs'); i++) {

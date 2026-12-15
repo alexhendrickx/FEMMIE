@@ -35,8 +35,8 @@ const EMPTY: RingModel = { totalDays: 1, arcs: [], marker: null };
 const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
 
 /** Contiguous runs of one phase over cycle days 1..length, as [firstDay, lastDay]. */
-function phaseRuns(length: number, avgLength: number, phase: 'period' | 'fertile'): Array<[number, number]> {
-  const runs: Array<[number, number]> = [];
+function phaseRuns(length: number, avgLength: number, phase: 'period' | 'fertile'): [number, number][] {
+  const runs: [number, number][] = [];
   let open: number | null = null;
   for (let day = 1; day <= length + 1; day++) {
     const inPhase = day <= length && cyclePhase(day, avgLength) === phase;
