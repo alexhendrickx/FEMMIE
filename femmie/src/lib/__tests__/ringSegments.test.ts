@@ -6,7 +6,11 @@ const at = (n: number) => new Date(Date.parse(`${LAST}T00:00:00Z`) + n * 8640000
 const inUnit = (n: number) => n >= 0 && n <= 1;
 
 test('no data gives an empty ring: no arcs, no marker', () => {
-  expect(buildRing({ lastStart: null, cycleDay: null, avgLength: 28 })).toEqual({ totalDays: 1, arcs: [], marker: null });
+  expect(buildRing({ lastStart: null, cycleDay: null, avgLength: 28 })).toEqual({
+    totalDays: 1,
+    arcs: [],
+    marker: null,
+  });
 });
 
 test('a 28-day cycle gets a period arc, a fertile arc and an expected arc, in that order of position', () => {
@@ -65,7 +69,7 @@ test('a window that starts before the period start is clamped to 0', () => {
   expect(ring.arcs.find((a) => a.kind === 'expected')!.start).toBe(0);
 });
 
-test('arcPath starts at 12 o\'clock and sweeps clockwise', () => {
+test("arcPath starts at 12 o'clock and sweeps clockwise", () => {
   expect(arcPath(100, 100, 50, 0, 0.25)).toBe('M 100.00 50.00 A 50 50 0 0 1 150.00 100.00');
   expect(arcPath(100, 100, 50, 0.25, 0.9)).toContain(' 0 1 1 ');
 });

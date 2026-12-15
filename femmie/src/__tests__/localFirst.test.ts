@@ -144,7 +144,9 @@ describe('honest copy', () => {
       .map((v) => JSON.stringify(v))
       .join('\n')
       .toLowerCase();
-    const all = [strings, ...(['none', 'on', 'paused'] as const).map((s) => privacyCopyText(s).toLowerCase())].join('\n');
+    const all = [strings, ...(['none', 'on', 'paused'] as const).map((s) => privacyCopyText(s).toLowerCase())].join(
+      '\n',
+    );
     for (const claim of [...FORBIDDEN, 'never lose', "can't be lost", 'always available']) {
       expect(all).not.toContain(claim);
     }

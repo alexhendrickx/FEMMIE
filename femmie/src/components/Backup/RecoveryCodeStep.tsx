@@ -50,9 +50,7 @@ export function RecoveryCodeStep({ code, onDone }: Props) {
         accessibilityLabel={RECOVERY_CODE_COPY.checkbox}
         accessibilityState={{ checked: saved }}
       >
-        <View style={[styles.box, saved && styles.boxOn]}>
-          {saved ? <Text style={styles.tick}>{'✓'}</Text> : null}
-        </View>
+        <View style={[styles.box, saved && styles.boxOn]}>{saved ? <Text style={styles.tick}>{'✓'}</Text> : null}</View>
         <Text style={styles.checkLabel}>{RECOVERY_CODE_COPY.checkbox}</Text>
       </TouchableOpacity>
       <Button label={RECOVERY_CODE_COPY.done} onPress={done} disabled={!saved} />

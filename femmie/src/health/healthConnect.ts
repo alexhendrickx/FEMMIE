@@ -123,22 +123,20 @@ export async function readFromHealthConnect(
   }
 }
 
-export async function writeToHealthConnect(
-  dataTypeId: string,
-  value: number | string,
-  date: Date,
-): Promise<boolean> {
+export async function writeToHealthConnect(dataTypeId: string, value: number | string, date: Date): Promise<boolean> {
   const HC = getHealthConnect();
   if (!HC) return false;
 
   try {
     switch (dataTypeId) {
       case 'cycle_start':
-        await HC.insertRecords([{
-          recordType: 'MenstruationFlow',
-          flow: value as number,
-          time: date.toISOString(),
-        }]);
+        await HC.insertRecords([
+          {
+            recordType: 'MenstruationFlow',
+            flow: value as number,
+            time: date.toISOString(),
+          },
+        ]);
         return true;
       default:
         return false;

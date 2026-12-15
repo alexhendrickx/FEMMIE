@@ -90,15 +90,7 @@ test('predictNextPeriod with >= 2 regular cycles sets mostLikely and a window', 
 
 test('highly irregular cycles still get a window, marked irregular (D-031)', () => {
   // Cycle lengths: 20, 40, 22, 38, 21, 39 days
-  const starts = [
-    '2026-01-01',
-    '2026-01-21',
-    '2026-03-02',
-    '2026-03-24',
-    '2026-05-01',
-    '2026-05-22',
-    '2026-07-01',
-  ];
+  const starts = ['2026-01-01', '2026-01-21', '2026-03-02', '2026-03-24', '2026-05-01', '2026-05-22', '2026-07-01'];
   const result = predictNextPeriod(starts, '2026-07-05');
   expect(result.windowStart).toBe('2026-07-21'); // +20
   expect(result.windowEnd).toBe('2026-08-10'); // +40

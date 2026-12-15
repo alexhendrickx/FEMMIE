@@ -25,7 +25,6 @@ jest.mock('expo-secure-store', () => ({
   deleteItemAsync: jest.fn(async () => {}),
 }));
 
-
 beforeEach(() => mockMem.clear());
 
 describe('encryptedStorage', () => {

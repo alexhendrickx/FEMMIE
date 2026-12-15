@@ -1,10 +1,6 @@
 import type { DailyLog } from '../types/logging';
 import type { CyclePhase } from '../types/cycle';
-import {
-  extractPeriodStarts,
-  averageCycleLength,
-  cyclePositionFor,
-} from './cycle';
+import { extractPeriodStarts, averageCycleLength, cyclePositionFor } from './cycle';
 import { SCALE_PRESENT_THRESHOLD } from './correlation';
 
 /**
@@ -162,7 +158,10 @@ export function todayOutlook(logs: DailyLog[], todayISO: string): TodayOutlook |
   }
 
   const suggestions: Record<Observation['signal'], string> = {
-    energy: '', sleep: '', mood: '', pain: '',
+    energy: '',
+    sleep: '',
+    mood: '',
+    pain: '',
   };
   const candidates: Observation[] = [];
 

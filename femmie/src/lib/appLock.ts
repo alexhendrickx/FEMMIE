@@ -42,10 +42,7 @@ export function shouldLockOnResume(input: {
 export type LockAvailability = 'ok' | 'no-hardware' | 'no-secret';
 
 /** Can this device lock at all? `no-secret`: nothing enrolled, not even a passcode. */
-export function lockAvailability(input: {
-  hasHardware: boolean;
-  enrolledLevel: EnrolledLevel;
-}): LockAvailability {
+export function lockAvailability(input: { hasHardware: boolean; enrolledLevel: EnrolledLevel }): LockAvailability {
   if (input.enrolledLevel === 0) return input.hasHardware ? 'no-secret' : 'no-hardware';
   return 'ok';
 }
@@ -92,8 +89,7 @@ export function reduceLock(state: LockState, event: LockEvent): LockState {
       // active
       const locked =
         state.locked ||
-        (state.backgroundedAt !== null &&
-          shouldLockOnResume({ enabled, backgroundedAt: state.backgroundedAt, now }));
+        (state.backgroundedAt !== null && shouldLockOnResume({ enabled, backgroundedAt: state.backgroundedAt, now }));
       return { locked, shielded: false, backgroundedAt: null };
     }
   }

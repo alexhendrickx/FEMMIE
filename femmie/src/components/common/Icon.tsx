@@ -21,7 +21,16 @@ interface IconProps {
 export function Icon({ name, size = 24, color = colors.text }: IconProps) {
   const symbol = SF_SYMBOLS[name];
   const svg = (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
+    <Svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      strokeWidth={1.9}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <Path d={SVG_PATHS[name]} />
     </Svg>
   );

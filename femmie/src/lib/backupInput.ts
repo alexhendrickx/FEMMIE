@@ -1,11 +1,7 @@
 /** Input rules for the "Turn on backup" form (S2). Pure. */
 export const MIN_PASSWORD_LENGTH = 10;
 
-export type BackupInputError =
-  | 'invalidEmail'
-  | 'passwordTooShort'
-  | 'passwordMismatch'
-  | 'passwordIsEmail';
+export type BackupInputError = 'invalidEmail' | 'passwordTooShort' | 'passwordMismatch' | 'passwordIsEmail';
 
 /** The form the email is derived from: the KDF salt depends on it, so it must be stable. */
 export function normalizeEmail(email: string): string {

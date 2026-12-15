@@ -20,7 +20,6 @@ jest.mock('expo-secure-store', () => ({
   deleteItemAsync: jest.fn(async () => {}),
 }));
 
-
 beforeEach(() => mockMem.clear());
 
 it('writes an encrypted envelope with no plaintext data-type ids', async () => {

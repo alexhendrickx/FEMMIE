@@ -123,10 +123,7 @@ function dominantPhaseOf(counts: PhaseCounts): CyclePhase {
  * `cyclesObserved < MIN_CYCLES_FOR_PATTERN` is flagged `low_sample`;
  * use {@link surfaceCorrelations} to get only the patterns worth showing.
  */
-export function computeCorrelations(
-  logs: DailyLog[],
-  options: CorrelationOptions = {},
-): Correlation[] {
+export function computeCorrelations(logs: DailyLog[], options: CorrelationOptions = {}): Correlation[] {
   const starts = extractPeriodStarts(logs);
   if (starts.length === 0) return [];
 
@@ -160,16 +157,11 @@ export function computeCorrelations(
 
   const out: Correlation[] = [];
   for (const [id, phaseCounts] of counts) {
-    const occurrences =
-      phaseCounts.period +
-      phaseCounts.follicular +
-      phaseCounts.fertile +
-      phaseCounts.luteal;
+    const occurrences = phaseCounts.period + phaseCounts.follicular + phaseCounts.fertile + phaseCounts.luteal;
     const cyclesObserved = cyclesWith.get(id)!.size;
     const dominantPhase = dominantPhaseOf(phaseCounts);
     const cyclesInDominant = cyclesWithInPhase.get(id)![dominantPhase].size;
-    const confidence =
-      cyclesObserved >= MIN_CYCLES_FOR_PATTERN ? 'sufficient' : 'low_sample';
+    const confidence = cyclesObserved >= MIN_CYCLES_FOR_PATTERN ? 'sufficient' : 'low_sample';
     const symptomName = symptomLabel(id);
 
     out.push({
@@ -206,16 +198,11 @@ function buildPattern(
  * CONSTRAINT (F2-07): returns an empty array — never throws — when there isn't
  * enough data.
  */
-export function surfaceCorrelations(
-  logs: DailyLog[],
-  options: CorrelationOptions = {},
-): Correlation[] {
+export function surfaceCorrelations(logs: DailyLog[], options: CorrelationOptions = {}): Correlation[] {
   return computeCorrelations(logs, options)
     .filter((c) => c.confidence === 'sufficient')
     .sort(
       (a, b) =>
-        b.cyclesInDominant / b.cyclesObserved -
-          a.cyclesInDominant / a.cyclesObserved ||
-        b.occurrences - a.occurrences,
+        b.cyclesInDominant / b.cyclesObserved - a.cyclesInDominant / a.cyclesObserved || b.occurrences - a.occurrences,
     );
 }

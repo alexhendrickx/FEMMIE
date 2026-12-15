@@ -1,7 +1,7 @@
 import { cycleDayOn, dayCaption, dayRows } from '../dayDetail';
 import type { DailyLog } from '../../types/logging';
 
-const log = (date: string, entries: DailyLog['entries']): DailyLog => ({ date, entries } as DailyLog);
+const log = (date: string, entries: DailyLog['entries']): DailyLog => ({ date, entries }) as DailyLog;
 
 describe('dayCaption', () => {
   it('names the day and the cycle day', () => {

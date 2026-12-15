@@ -6,4 +6,3 @@ export interface EncryptedPayload {
   /** schema version — allows migrating encrypted format later */
   v: 1;
 }
-

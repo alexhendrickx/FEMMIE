@@ -116,13 +116,17 @@ export function utf8Decode(bytes: Uint8Array): string {
     let cp = 0;
     let lo = 0x80;
     let hi = 0xbf;
-    if (b >= 0xc2 && b <= 0xdf) { need = 1; cp = b & 0x1f; }
-    else if (b >= 0xe0 && b <= 0xef) {
-      need = 2; cp = b & 0x0f;
+    if (b >= 0xc2 && b <= 0xdf) {
+      need = 1;
+      cp = b & 0x1f;
+    } else if (b >= 0xe0 && b <= 0xef) {
+      need = 2;
+      cp = b & 0x0f;
       if (b === 0xe0) lo = 0xa0;
       if (b === 0xed) hi = 0x9f;
     } else if (b >= 0xf0 && b <= 0xf4) {
-      need = 3; cp = b & 0x07;
+      need = 3;
+      cp = b & 0x07;
       if (b === 0xf0) lo = 0x90;
       if (b === 0xf4) hi = 0x8f;
     } else {
@@ -134,12 +138,19 @@ export function utf8Decode(bytes: Uint8Array): string {
     let ok = true;
     for (let k = 0; k < need; k++) {
       const nb = i < n ? bytes[i] : -1;
-      if (nb < lo || nb > hi) { ok = false; break; }
-      lo = 0x80; hi = 0xbf;
+      if (nb < lo || nb > hi) {
+        ok = false;
+        break;
+      }
+      lo = 0x80;
+      hi = 0xbf;
       cp = (cp << 6) | (nb & 63);
       i++;
     }
-    if (!ok) { out += '�'; continue; }
+    if (!ok) {
+      out += '�';
+      continue;
+    }
     out += String.fromCodePoint(cp);
   }
   return out;

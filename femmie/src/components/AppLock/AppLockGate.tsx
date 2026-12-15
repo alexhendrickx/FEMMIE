@@ -2,12 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import { colors } from '../../theme/colors';
 import { LOCK_COPY, LOCK_READ_TIMEOUT_MS, reduceLock, unlockAction, type LockState } from '../../lib/appLock';
-import {
-  isLockOn,
-  settleAppLockReadTimeout,
-  useAppLockRead,
-  useAppLockStore,
-} from '../../store/appLockStore';
+import { isLockOn, settleAppLockReadTimeout, useAppLockRead, useAppLockStore } from '../../store/appLockStore';
 import { authenticate, getEnrolledLevel, getLockInfo, isAuthBusy } from '../../services/appLockAuth';
 import { LockScreen } from './LockScreen';
 
@@ -25,10 +20,7 @@ export function AppLockGate({ children }: { children: React.ReactNode }) {
 
   const dispatch = useCallback((event: Parameters<typeof reduceLock>[1]) => {
     setLock((prev) => {
-      const next = reduceLock(
-        prev ?? { locked: false, shielded: false, backgroundedAt: null },
-        event,
-      );
+      const next = reduceLock(prev ?? { locked: false, shielded: false, backgroundedAt: null }, event);
       lockedRef.current = next.locked;
       return next;
     });

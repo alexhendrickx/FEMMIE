@@ -43,11 +43,7 @@ export function CycleRing({ cycleDay, phase, model, description, daysUntil, onPr
   // Decision #15/#18: lead with "in N days" to the next period; fall back to the
   // cycle day + phase until there's enough history to predict.
   const hasCountdown = daysUntil !== null && daysUntil !== undefined;
-  const bigValue = hasCountdown
-    ? String(Math.max(0, daysUntil))
-    : cycleDay !== null
-      ? String(cycleDay)
-      : '—';
+  const bigValue = hasCountdown ? String(Math.max(0, daysUntil)) : cycleDay !== null ? String(cycleDay) : '—';
   const caption = cycleDay === null ? null : hasCountdown ? `Cycle day ${cycleDay}` : 'Cycle day';
   const bigLabel = hasCountdown
     ? daysUntil <= 0
@@ -96,7 +92,9 @@ export function CycleRing({ cycleDay, phase, model, description, daysUntil, onPr
       </Svg>
       <View style={styles.centerOverlay} pointerEvents="none">
         {caption !== null && <Text style={styles.caption}>{caption}</Text>}
-        <Text style={styles.number} maxFontSizeMultiplier={NUMBER_MAX_SCALE}>{bigValue}</Text>
+        <Text style={styles.number} maxFontSizeMultiplier={NUMBER_MAX_SCALE}>
+          {bigValue}
+        </Text>
         {bigLabel !== null && <Text style={styles.label}>{bigLabel}</Text>}
         {phase !== null && (
           <View style={styles.chip}>

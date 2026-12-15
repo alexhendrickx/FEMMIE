@@ -221,11 +221,7 @@ function mergePage(records: BackupRecord[]): void {
   try {
     const logState = useLogStore.getState();
     const backup = useBackupStore.getState();
-    const merged = mergeRemote(
-      { logs: logState.logs, tombstones: logState.tombstones },
-      records,
-      backup.synced,
-    );
+    const merged = mergeRemote({ logs: logState.logs, tombstones: logState.tombstones }, records, backup.synced);
     if (merged.changed) {
       logState.applyBackupMerge({ logs: merged.logs, tombstones: merged.tombstones });
     }
@@ -266,11 +262,7 @@ async function pull(bk: Uint8Array): Promise<number> {
 
   for (;;) {
     if (!stillEnabled()) return pulledDays;
-    let query = supabase
-      .from('logs')
-      .select('id,payload,updated_at')
-      .order('id', { ascending: true })
-      .limit(PULL_PAGE);
+    let query = supabase.from('logs').select('id,payload,updated_at').order('id', { ascending: true }).limit(PULL_PAGE);
     if (lastId !== null) query = query.gt('id', lastId);
     if (startCursor !== null) {
       query = query.gte('updated_at', new Date(Date.parse(startCursor) - OVERLAP_MS).toISOString());

@@ -59,7 +59,6 @@ jest.mock('../components/DailyFlow', () => {
   return { DailyFlow: () => <Text>DAILY-FLOW-SENTINEL</Text> };
 });
 
-
 type StateListener = (next: string) => void;
 let appStateListener: StateListener | null = null;
 

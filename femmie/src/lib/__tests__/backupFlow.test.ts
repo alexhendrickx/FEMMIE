@@ -15,7 +15,13 @@ import {
   stepForAction,
   validateEnable,
 } from '../backupFlow';
-import { BACKUP_ERRORS, FINISH_SETUP_WRONG_PASSWORD, SIGN_IN_COPY, backupCardCopy, type BackupCardState } from '../backupStatus';
+import {
+  BACKUP_ERRORS,
+  FINISH_SETUP_WRONG_PASSWORD,
+  SIGN_IN_COPY,
+  backupCardCopy,
+  type BackupCardState,
+} from '../backupStatus';
 
 const ALL_STATES: BackupCardState[] = [
   { kind: 'off' },
@@ -65,12 +71,16 @@ describe('stepAfterFlow', () => {
   const idle = { status: 'idle', enabled: true } as const;
 
   it('asks for the code when this phone cannot open the backup and a code exists', () => {
-    expect(stepAfterFlow({ kind: 'needsRecoveryCode', hasRecoveryCode: true }, { status: 'idle', enabled: false })).toEqual({
+    expect(
+      stepAfterFlow({ kind: 'needsRecoveryCode', hasRecoveryCode: true }, { status: 'idle', enabled: false }),
+    ).toEqual({
       kind: 'recoveryEntry',
     });
   });
   it('D-006: goes straight to S8 when no code was ever made', () => {
-    expect(stepAfterFlow({ kind: 'needsRecoveryCode', hasRecoveryCode: false }, { status: 'idle', enabled: false })).toEqual({
+    expect(
+      stepAfterFlow({ kind: 'needsRecoveryCode', hasRecoveryCode: false }, { status: 'idle', enabled: false }),
+    ).toEqual({
       kind: 'cantUnlock',
     });
   });
@@ -131,7 +141,8 @@ describe('forms', () => {
 describe('S5', () => {
   it('offers the old way only after a refused password', () => {
     expect(showLegacyLink('wrongPassword')).toBe(true);
-    for (const k of ['offline', 'unavailable', 'rateLimited', 'unknown'] as const) expect(showLegacyLink(k)).toBe(false);
+    for (const k of ['offline', 'unavailable', 'rateLimited', 'unknown'] as const)
+      expect(showLegacyLink(k)).toBe(false);
     expect(showLegacyLink(null)).toBe(false);
   });
 

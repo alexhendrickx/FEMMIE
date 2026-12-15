@@ -32,13 +32,7 @@ export interface PendingRewrap {
   kdfParams: Record<string, string | number>;
 }
 
-export type BackupStatus =
-  | 'idle'
-  | 'syncing'
-  | 'offline'
-  | 'unavailable'
-  | 'needsSignIn'
-  | 'locked';
+export type BackupStatus = 'idle' | 'syncing' | 'offline' | 'unavailable' | 'needsSignIn' | 'locked';
 
 export type BackupErrorKind =
   | 'offline'

@@ -91,10 +91,7 @@ export function BackupFlow({ initial, onExit, onNotNow, onBusyChange }: Props) {
   const step = stack[stack.length - 1];
 
   const go = useCallback((next: BackupStep) => setStack((s) => [...s, next]), []);
-  const finish = useCallback(
-    (next: BackupStep | null) => (next ? setStack([next]) : onExit()),
-    [onExit],
-  );
+  const finish = useCallback((next: BackupStep | null) => (next ? setStack([next]) : onExit()), [onExit]);
   const back = useCallback(
     () => (stack.length > 1 ? setStack((s) => s.slice(0, -1)) : onExit()),
     [stack.length, onExit],

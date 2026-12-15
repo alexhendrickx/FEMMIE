@@ -3,7 +3,13 @@ import { buildWeek, longDate } from '../weekStrip';
 test('Sunday 6 December 2026 is the last day of a week that starts on Monday 30 November', () => {
   const week = buildWeek('2026-12-06', []);
   expect(week.map((d) => d.date)).toEqual([
-    '2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06',
+    '2026-11-30',
+    '2026-12-01',
+    '2026-12-02',
+    '2026-12-03',
+    '2026-12-04',
+    '2026-12-05',
+    '2026-12-06',
   ]);
   expect(week.map((d) => d.letter).join('')).toBe('MTWTFSS');
   expect(week.map((d) => d.day)).toEqual([30, 1, 2, 3, 4, 5, 6]);
@@ -22,7 +28,13 @@ test('only today is marked, only logged days get a dot', () => {
 
 test('a week across a year end and a leap day stays seven real dates', () => {
   expect(buildWeek('2027-01-01', []).map((d) => d.date)).toEqual([
-    '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03',
+    '2026-12-28',
+    '2026-12-29',
+    '2026-12-30',
+    '2026-12-31',
+    '2027-01-01',
+    '2027-01-02',
+    '2027-01-03',
   ]);
   expect(buildWeek('2028-03-01', []).map((d) => d.date)).toContain('2028-02-29');
 });

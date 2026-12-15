@@ -3,8 +3,7 @@ import type { DailyLog, LogEntry } from '../../types/logging';
 
 const DAY = 86400000;
 const BASE = '2026-01-01';
-const isoAt = (off: number) =>
-  new Date(Date.parse(`${BASE}T00:00:00Z`) + off * DAY).toISOString().slice(0, 10);
+const isoAt = (off: number) => new Date(Date.parse(`${BASE}T00:00:00Z`) + off * DAY).toISOString().slice(0, 10);
 const makeLog = (date: string, entries: LogEntry[]): DailyLog => ({
   date,
   cycleDay: 1,
@@ -31,7 +30,8 @@ test('derives fertile window and a predicted next-period window from history', (
   // 3 regular 28-day cycles
   const logs: DailyLog[] = [];
   for (let c = 0; c < 3; c++) {
-    for (let d = 0; d < 4; d++) logs.push(makeLog(isoAt(c * 28 + d), [{ categoryId: 'menstrual_flow', value: 'medium' }]));
+    for (let d = 0; d < 4; d++)
+      logs.push(makeLog(isoAt(c * 28 + d), [{ categoryId: 'menstrual_flow', value: 'medium' }]));
   }
   const days = buildCalendarDays(logs, isoAt(60));
   expect(days.some((d) => d.state === 'fertile')).toBe(true);
@@ -41,7 +41,8 @@ test('derives fertile window and a predicted next-period window from history', (
 test('confirmed takes precedence over fertile/predicted on the same day', () => {
   const logs: DailyLog[] = [];
   for (let c = 0; c < 3; c++) {
-    for (let d = 0; d < 4; d++) logs.push(makeLog(isoAt(c * 28 + d), [{ categoryId: 'menstrual_flow', value: 'medium' }]));
+    for (let d = 0; d < 4; d++)
+      logs.push(makeLog(isoAt(c * 28 + d), [{ categoryId: 'menstrual_flow', value: 'medium' }]));
   }
   const days = buildCalendarDays(logs, isoAt(60));
   // every confirmed date should carry 'confirmed', never be downgraded
