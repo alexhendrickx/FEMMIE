@@ -36,7 +36,7 @@ export async function requestHealthConnectPermissions(): Promise<PermissionStatu
 
     const granted = await HC.requestPermission([...READ_PERMISSIONS, ...WRITE_PERMISSIONS]);
     const allGranted = [...READ_PERMISSIONS, ...WRITE_PERMISSIONS].every((p) =>
-      granted.some((g: any) => g.recordType === p.recordType && g.accessType === p.accessType),
+      granted.some((g) => g.recordType === p.recordType && g.accessType === p.accessType),
     );
     return allGranted ? 'granted' : 'denied';
   } catch {
@@ -62,7 +62,7 @@ export async function readFromHealthConnect(
     switch (dataTypeId) {
       case 'sleep': {
         const { records } = await HC.readRecords('SleepSession', { timeRangeFilter });
-        const samples: HealthSample[] = records.map((r: any) => ({
+        const samples: HealthSample[] = records.map((r) => ({
           dataTypeId: 'sleep',
           value: (new Date(r.endTime).getTime() - new Date(r.startTime).getTime()) / 3_600_000,
           unit: 'hours',
@@ -73,7 +73,7 @@ export async function readFromHealthConnect(
       }
       case 'hrv': {
         const { records } = await HC.readRecords('HeartRateVariabilityRmssd', { timeRangeFilter });
-        const samples: HealthSample[] = records.map((r: any) => ({
+        const samples: HealthSample[] = records.map((r) => ({
           dataTypeId: 'hrv',
           value: r.heartRateVariabilityMillis,
           unit: 'ms',
@@ -84,7 +84,7 @@ export async function readFromHealthConnect(
       }
       case 'resting_heart_rate': {
         const { records } = await HC.readRecords('RestingHeartRate', { timeRangeFilter });
-        const samples: HealthSample[] = records.map((r: any) => ({
+        const samples: HealthSample[] = records.map((r) => ({
           dataTypeId: 'resting_heart_rate',
           value: r.beatsPerMinute,
           unit: 'bpm',
@@ -95,7 +95,7 @@ export async function readFromHealthConnect(
       }
       case 'weight': {
         const { records } = await HC.readRecords('Weight', { timeRangeFilter });
-        const samples: HealthSample[] = records.map((r: any) => ({
+        const samples: HealthSample[] = records.map((r) => ({
           dataTypeId: 'weight',
           value: r.weight.inKilograms,
           unit: 'kg',
@@ -106,7 +106,7 @@ export async function readFromHealthConnect(
       }
       case 'workouts': {
         const { records } = await HC.readRecords('ExerciseSession', { timeRangeFilter });
-        const samples: HealthSample[] = records.map((r: any) => ({
+        const samples: HealthSample[] = records.map((r) => ({
           dataTypeId: 'workouts',
           value: r.exerciseType ?? 'Workout',
           unit: '',

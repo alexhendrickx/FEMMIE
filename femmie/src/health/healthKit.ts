@@ -13,11 +13,29 @@ function getAppleHealthKit() {
   if (Platform.OS !== 'ios') return null;
   try {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
-    return require('react-native-health').default as typeof import('react-native-health').default;
+    return require('react-native-health').default as unknown as HKBridge;
   } catch {
     // Module not installed or entitlement missing — degrade gracefully
     return null;
   }
+}
+
+// Minimal shapes of the react-native-health calls this file uses.
+type HKOptions = Record<string, unknown>;
+interface HKRecord {
+  value: number | string;
+  quantity?: number;
+  startDate: string;
+  endDate: string;
+  sourceName?: string;
+  activityName?: string;
+}
+type HKReadFn = (options: HKOptions, callback: (err: unknown, results?: HKRecord[]) => void) => void;
+interface HKBridge {
+  initHealthKit: (options: HKOptions, callback: (err: unknown) => void) => void;
+  getSamples: HKReadFn;
+  getSleepSamples: HKReadFn;
+  saveMenstrualCycleSample: (sample: HKOptions, callback: (err: unknown) => void) => void;
 }
 
 const READ_PERMISSIONS = READ_TYPES.map((t) => t.iosType);
@@ -29,10 +47,10 @@ export async function requestHealthKitPermissions(): Promise<PermissionStatus> {
 
   return new Promise((resolve) => {
     HK.initHealthKit(
-      { permissions: { read: READ_PERMISSIONS, write: WRITE_PERMISSIONS } } as any,
-      (err: any) => {
+      { permissions: { read: READ_PERMISSIONS, write: WRITE_PERMISSIONS } },
+      (err: unknown) => {
         if (err) {
-          resolve(err.message?.includes('entitlement') ? 'unavailable' : 'denied');
+          resolve((err as { message?: string }).message?.includes('entitlement') ? 'unavailable' : 'denied');
         } else {
           resolve('granted');
         }
@@ -99,14 +117,14 @@ export async function writeToHealthKit(
 // ─── Private helpers ──────────────────────────────────────────────────────────
 
 function readQuantity(
-  HK: any,
+  HK: HKBridge,
   method: string,
   dataTypeId: string,
   unit: string,
-  options: any,
+  options: HKOptions,
 ): Promise<HealthReadResult> {
   return new Promise((resolve) => {
-    HK[method](options, (err: any, results: any[]) => {
+    (HK as unknown as Record<string, HKReadFn>)[method](options, (err, results) => {
       if (err || !results) { resolve({ dataTypeId, samples: [] }); return; }
       const samples: HealthSample[] = results.map((r) => ({
         dataTypeId,
@@ -121,9 +139,9 @@ function readQuantity(
   });
 }
 
-function readSleep(HK: any, options: any): Promise<HealthReadResult> {
+function readSleep(HK: HKBridge, options: HKOptions): Promise<HealthReadResult> {
   return new Promise((resolve) => {
-    HK.getSleepSamples(options, (err: any, results: any[]) => {
+    HK.getSleepSamples(options, (err, results) => {
       if (err || !results) { resolve({ dataTypeId: 'sleep', samples: [] }); return; }
       const samples: HealthSample[] = results.map((r) => ({
         dataTypeId: 'sleep',
@@ -138,9 +156,9 @@ function readSleep(HK: any, options: any): Promise<HealthReadResult> {
   });
 }
 
-function readWorkouts(HK: any, options: any): Promise<HealthReadResult> {
+function readWorkouts(HK: HKBridge, options: HKOptions): Promise<HealthReadResult> {
   return new Promise((resolve) => {
-    HK.getSamples({ ...options, type: 'Workout' }, (err: any, results: any[]) => {
+    HK.getSamples({ ...options, type: 'Workout' }, (err, results) => {
       if (err || !results) { resolve({ dataTypeId: 'workouts', samples: [] }); return; }
       const samples: HealthSample[] = results.map((r) => ({
         dataTypeId: 'workouts',
@@ -155,11 +173,11 @@ function readWorkouts(HK: any, options: any): Promise<HealthReadResult> {
   });
 }
 
-function writeMenstrualFlow(HK: any, flowLevel: number, date: Date): Promise<boolean> {
+function writeMenstrualFlow(HK: HKBridge, flowLevel: number, date: Date): Promise<boolean> {
   return new Promise((resolve) => {
     HK.saveMenstrualCycleSample(
       { value: flowLevel, startDate: date.toISOString(), endDate: date.toISOString() },
-      (err: any) => resolve(!err),
+      (err) => resolve(!err),
     );
   });
 }
