@@ -2,6 +2,7 @@
  * The season store: a garbage value is dropped, the season is only ever written encrypted, and the
  * store always reports loaded. Mocks mirror src/store/__tests__/logStore.test.ts.
  */
+import { SEASON_STORE_KEY, useSeasonStore } from '../seasonStore';
 const mockMem = new Map<string, string>();
 const mockGetItem = jest.fn(async (k: string) => mockMem.get(k) ?? null);
 
@@ -20,7 +21,6 @@ jest.mock('expo-secure-store', () => ({
   deleteItemAsync: jest.fn(async () => {}),
 }));
 
-import { SEASON_STORE_KEY, useSeasonStore } from '../seasonStore';
 
 async function flushPersist(): Promise<void> {
   for (let i = 0; i < 20 && !mockMem.has(SEASON_STORE_KEY); i++) {

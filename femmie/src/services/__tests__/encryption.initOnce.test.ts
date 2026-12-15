@@ -3,6 +3,8 @@
  * install they must agree on one key: two keys would leave memory and keychain out of
  * step, and the data would not decrypt after a restart.
  */
+import sodium from 'libsodium-wrappers';
+import { initLocalDEK, encrypt, decrypt, wipeLocal } from '../encryption';
 jest.mock('react-native-libsodium', () => require('libsodium-wrappers'));
 
 const mockKeychain = new Map<string, string>();
@@ -19,8 +21,6 @@ jest.mock('expo-secure-store', () => ({
   deleteItemAsync: jest.fn(async (k: string) => void mockKeychain.delete(k)),
 }));
 
-import sodium from 'libsodium-wrappers';
-import { initLocalDEK, encrypt, decrypt, wipeLocal } from '../encryption';
 
 beforeAll(async () => {
   await sodium.ready;

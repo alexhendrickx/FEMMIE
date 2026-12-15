@@ -1,3 +1,7 @@
+import { Platform } from 'react-native';
+import { toBase64 } from '../../lib/bytes';
+import { deleteExportLeftovers } from '../exportCleanup';
+import { captureSvgPng, shareRecapImage, shareSeasonImage } from '../seasonShare';
 const mockFiles = new Map<string, Uint8Array>();
 const mockOps: string[] = [];
 let mockCacheList: unknown[] = [];
@@ -44,10 +48,6 @@ jest.mock('../appLockAuth', () => ({
   withAuthSuspended: async (fn: () => Promise<unknown>) => fn(),
 }));
 
-import { Platform } from 'react-native';
-import { toBase64 } from '../../lib/bytes';
-import { deleteExportLeftovers } from '../exportCleanup';
-import { captureSvgPng, shareRecapImage, shareSeasonImage } from '../seasonShare';
 
 const hex = (h: string) => Uint8Array.from(h.match(/../g)!.map((b) => parseInt(b, 16)));
 const ascii = (s: string) => Uint8Array.from([...s].map((c) => c.charCodeAt(0)));

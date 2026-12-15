@@ -5,23 +5,6 @@
 import fs from 'fs';
 import path from 'path';
 
-jest.mock('react-native-libsodium', () => require('libsodium-wrappers-sumo'));
-
-const mockKeychain = new Map<string, string>();
-jest.mock('expo-secure-store', () => ({
-  WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'x',
-  getItemAsync: jest.fn(async (k: string) => mockKeychain.get(k) ?? null),
-  setItemAsync: jest.fn(async (k: string, v: string) => void mockKeychain.set(k, v)),
-  deleteItemAsync: jest.fn(async (k: string) => void mockKeychain.delete(k)),
-}));
-jest.mock('@react-native-async-storage/async-storage', () => ({
-  __esModule: true,
-  default: {
-    getAllKeys: jest.fn(async () => ['femmie-installed']),
-    setItem: jest.fn(async () => {}),
-  },
-}));
-
 import sodium from 'libsodium-wrappers-sumo';
 import {
   decryptRow,
@@ -42,6 +25,23 @@ import {
 import { PAD_BLOCK } from '../../lib/backupMerge';
 import { decodeRecoveryCode } from '../../lib/recoveryCode';
 import type { BackupRecord } from '../../types/backup';
+jest.mock('react-native-libsodium', () => require('libsodium-wrappers-sumo'));
+
+const mockKeychain = new Map<string, string>();
+jest.mock('expo-secure-store', () => ({
+  WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'x',
+  getItemAsync: jest.fn(async (k: string) => mockKeychain.get(k) ?? null),
+  setItemAsync: jest.fn(async (k: string, v: string) => void mockKeychain.set(k, v)),
+  deleteItemAsync: jest.fn(async (k: string) => void mockKeychain.delete(k)),
+}));
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  __esModule: true,
+  default: {
+    getAllKeys: jest.fn(async () => ['femmie-installed']),
+    setItem: jest.fn(async () => {}),
+  },
+}));
+
 
 const b64url = (b: Uint8Array) =>
   Buffer.from(b).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

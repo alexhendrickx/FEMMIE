@@ -1,3 +1,4 @@
+import { useAppLockStore, useAppLockRead, APP_LOCK_KEY } from '../appLockStore';
 const mockMem = new Map<string, string>();
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
@@ -9,7 +10,6 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   },
 }));
 
-import { useAppLockStore, useAppLockRead, APP_LOCK_KEY } from '../appLockStore';
 
 describe('appLockStore', () => {
   it('is off by default', () => expect(useAppLockStore.getState().enabled).toBe(false));

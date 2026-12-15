@@ -5,6 +5,20 @@
  * underlying buffer. The WASM build accepts views, so this wrapper makes the WASM build
  * behave like the native one. If a Buffer or subarray reaches libsodium, these fail.
  */
+import sodium from 'libsodium-wrappers-sumo';
+import {
+  decryptRow,
+  deriveCredentials,
+  encryptRecord,
+  generateBackupKey,
+  generateRecoveryCode,
+  loadBackupKey,
+  recoveryKeyFromCode,
+  storeBackupKey,
+  unwrapKey,
+  wrapKey,
+  dropBackupKeyFromMemory,
+} from '../backupCrypto';
 const mockKeychain = new Map<string, string>();
 jest.mock('expo-secure-store', () => ({
   WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'x',
@@ -39,20 +53,6 @@ jest.mock('react-native-libsodium', () => {
   );
 });
 
-import sodium from 'libsodium-wrappers-sumo';
-import {
-  decryptRow,
-  deriveCredentials,
-  encryptRecord,
-  generateBackupKey,
-  generateRecoveryCode,
-  loadBackupKey,
-  recoveryKeyFromCode,
-  storeBackupKey,
-  unwrapKey,
-  wrapKey,
-  dropBackupKeyFromMemory,
-} from '../backupCrypto';
 
 beforeAll(async () => {
   await sodium.ready;

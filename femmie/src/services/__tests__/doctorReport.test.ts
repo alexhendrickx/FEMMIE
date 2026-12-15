@@ -1,3 +1,11 @@
+import * as fs from 'fs';
+import * as path from 'path';
+import { Platform } from 'react-native';
+import { createDoctorReport } from '../doctorReport';
+import { deleteExportLeftovers } from '../exportCleanup';
+import { useLogStore } from '../../store/logStore';
+import { useAppLockStore } from '../../store/appLockStore';
+import { toBase64 } from '../../lib/bytes';
 const mockFiles = new Map<string, string>();
 const mockOps: string[] = [];
 let mockCacheList: unknown[] = [];
@@ -63,14 +71,6 @@ jest.mock('../secureStorage', () => ({
   encryptedWritesSettled: async () => {},
 }));
 
-import * as fs from 'fs';
-import * as path from 'path';
-import { Platform } from 'react-native';
-import { createDoctorReport } from '../doctorReport';
-import { deleteExportLeftovers } from '../exportCleanup';
-import { useLogStore } from '../../store/logStore';
-import { useAppLockStore } from '../../store/appLockStore';
-import { toBase64 } from '../../lib/bytes';
 
 const PDF = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d]); // %PDF-
 const PRINTED_URI = 'file:///cache/Print/abc.pdf';

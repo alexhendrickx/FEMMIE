@@ -1,3 +1,10 @@
+import * as fs from 'fs';
+import * as path from 'path';
+import { Platform } from 'react-native';
+import { exportData } from '../dataExport';
+import { deleteExportLeftovers } from '../exportCleanup';
+import { useLogStore } from '../../store/logStore';
+import { useAppLockStore } from '../../store/appLockStore';
 const mockFiles = new Map<string, string>();
 const mockOps: string[] = [];
 let mockCacheList: unknown[] = [];
@@ -54,13 +61,6 @@ jest.mock('../secureStorage', () => ({
   encryptedWritesSettled: async () => {},
 }));
 
-import * as fs from 'fs';
-import * as path from 'path';
-import { Platform } from 'react-native';
-import { exportData } from '../dataExport';
-import { deleteExportLeftovers } from '../exportCleanup';
-import { useLogStore } from '../../store/logStore';
-import { useAppLockStore } from '../../store/appLockStore';
 
 beforeEach(() => {
   mockFiles.clear();

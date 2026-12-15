@@ -3,6 +3,24 @@
  * libsodium (WASM). Phones are simulated by swapping the Keychain, the stores and the
  * session; the server is shared.
  */
+import { AppState } from 'react-native';
+import sodium from 'libsodium-wrappers-sumo';
+import { server } from '../../testing/fakeBackend';
+import { startAutoBackup, syncNow, whenSyncIdle } from '../backupSync';
+import {
+  decryptRow,
+  dropBackupKeyFromMemory,
+  encryptRecord,
+  forgetBackupKey,
+  keyId,
+  loadBackupKey,
+  rowId,
+  storeBackupKey,
+} from '../backupCrypto';
+import { useBackupStore } from '../../store/backupStore';
+import { useLogStore } from '../../store/logStore';
+import type { DailyLog } from '../../types/logging';
+import type { BackupRecord } from '../../types/backup';
 const mockAsync = new Map<string, string>([['femmie-installed', '1']]);
 const mockKeychainRef = { current: new Map<string, string>() };
 const mockSodiumRef = { available: true };
@@ -39,24 +57,6 @@ jest.mock('react-native-libsodium', () => {
   );
 });
 
-import { AppState } from 'react-native';
-import sodium from 'libsodium-wrappers-sumo';
-import { server } from '../../testing/fakeBackend';
-import { startAutoBackup, syncNow, whenSyncIdle } from '../backupSync';
-import {
-  decryptRow,
-  dropBackupKeyFromMemory,
-  encryptRecord,
-  forgetBackupKey,
-  keyId,
-  loadBackupKey,
-  rowId,
-  storeBackupKey,
-} from '../backupCrypto';
-import { useBackupStore } from '../../store/backupStore';
-import { useLogStore } from '../../store/logStore';
-import type { DailyLog } from '../../types/logging';
-import type { BackupRecord } from '../../types/backup';
 
 const BK = new Uint8Array(32).fill(7);
 const USER = { id: 'u1', email: 'a@b.co', secret: 's' };

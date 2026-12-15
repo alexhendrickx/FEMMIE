@@ -3,6 +3,9 @@
  * load) the backup path throws. It never falls back to readable data, whatever the
  * device-key fallback setting says.
  */
+import { configureEncryption } from '../encryption';
+import { deriveCredentials, encryptRecord, isBackupCryptoAvailable } from '../backupCrypto';
+import type { BackupRecord } from '../../types/backup';
 jest.mock('expo-secure-store', () => ({
   WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'x',
   getItemAsync: jest.fn(async () => null),
@@ -14,9 +17,6 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   default: { getAllKeys: jest.fn(async () => ['femmie-installed']), setItem: jest.fn() },
 }));
 
-import { configureEncryption } from '../encryption';
-import { deriveCredentials, encryptRecord, isBackupCryptoAvailable } from '../backupCrypto';
-import type { BackupRecord } from '../../types/backup';
 
 const record: BackupRecord = {
   date: '2026-11-03',

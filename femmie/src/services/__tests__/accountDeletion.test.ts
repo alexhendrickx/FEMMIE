@@ -2,6 +2,17 @@
  * "Delete everything" must be honest: the server delete runs first, and a
  * failure leaves every local byte in place so the user can retry.
  */
+import sodium from 'libsodium-wrappers-sumo';
+import { server } from '../../testing/fakeBackend';
+import { syncNow } from '../backupSync';
+import { encryptRecord, keyId, storeBackupKey } from '../backupCrypto';
+import { deleteAccountAndData, deleteFromPhoneOnly, AccountDeletionError, LocalWipeError } from '../accountDeletion';
+import { wipeLocal } from '../encryption';
+import { useLogStore } from '../../store/logStore';
+import { useHealthStore } from '../../store/healthStore';
+import { useBackupStore } from '../../store/backupStore';
+import { useAppLockStore } from '../../store/appLockStore';
+import { useSeasonStore } from '../../store/seasonStore';
 const mockMem = new Map<string, string>();
 const mockCalls: string[] = [];
 const mockRpc = jest.fn();
@@ -80,17 +91,6 @@ jest.mock('../../utils/notifications', () => ({
   cancelBedtimeReminder: jest.fn(async () => void mockCalls.push('cancelReminder')),
 }));
 
-import sodium from 'libsodium-wrappers-sumo';
-import { server } from '../../testing/fakeBackend';
-import { syncNow } from '../backupSync';
-import { encryptRecord, keyId, storeBackupKey } from '../backupCrypto';
-import { deleteAccountAndData, deleteFromPhoneOnly, AccountDeletionError, LocalWipeError } from '../accountDeletion';
-import { wipeLocal } from '../encryption';
-import { useLogStore } from '../../store/logStore';
-import { useHealthStore } from '../../store/healthStore';
-import { useBackupStore } from '../../store/backupStore';
-import { useAppLockStore } from '../../store/appLockStore';
-import { useSeasonStore } from '../../store/seasonStore';
 
 function seed(): void {
   useLogStore.getState().saveLog({ date: '2026-11-01', cycleDay: 1, entries: [] });
