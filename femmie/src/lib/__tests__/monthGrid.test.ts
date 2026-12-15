@@ -55,7 +55,10 @@ describe('buildMonthCells', () => {
     const grid = buildMonthCells(
       DEC_2026,
       '2026-12-06',
-      [{ date: '2026-12-03', state: 'confirmed' }, { date: '2026-12-20', state: 'predicted' }],
+      [
+        { date: '2026-12-03', state: 'confirmed' },
+        { date: '2026-12-20', state: 'predicted' },
+      ],
       ['2026-12-03', '2026-12-06'],
     ).filter(Boolean) as GridCell[];
     const by = (d: string) => grid.find((c) => c.date === d)!;
@@ -66,7 +69,11 @@ describe('buildMonthCells', () => {
     expect(grid.filter((c) => c.isToday)).toHaveLength(1);
   });
   it('shows no today in another month', () => {
-    expect((buildMonthCells({ year: 2026, month: 10 }, '2026-12-06', [], []).filter(Boolean) as GridCell[]).some((c) => c.isToday)).toBe(false);
+    expect(
+      (buildMonthCells({ year: 2026, month: 10 }, '2026-12-06', [], []).filter(Boolean) as GridCell[]).some(
+        (c) => c.isToday,
+      ),
+    ).toBe(false);
   });
 });
 

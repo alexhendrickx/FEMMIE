@@ -19,7 +19,9 @@ describe('doctor report privacy', () => {
     expect(FILES.filter((f) => /\bconsole\s*\./.test(read(f)))).toEqual([]);
   });
   it('makes no network call and has no analytics, Supabase or crash breadcrumb', () => {
-    expect(FILES.filter((f) => /fetch\(|XMLHttpRequest|supabase|analytics|breadcrumb|Sentry/i.test(read(f)))).toEqual([]);
+    expect(FILES.filter((f) => /fetch\(|XMLHttpRequest|supabase|analytics|breadcrumb|Sentry/i.test(read(f)))).toEqual(
+      [],
+    );
   });
   it('keeps the pure layer free of react-native, expo and the stores', () => {
     for (const f of LIB) {
@@ -28,13 +30,17 @@ describe('doctor report privacy', () => {
     }
   });
   it('reads no account, key or email', () => {
-    expect(FILES.slice(0, 3).filter((f) => /email|session|secretKey|recovery|encryptionStore|authService/i.test(read(f)))).toEqual([]);
+    expect(
+      FILES.slice(0, 3).filter((f) => /email|session|secretKey|recovery|encryptionStore|authService/i.test(read(f))),
+    ).toEqual([]);
   });
   it('never writes an HTML file: the HTML goes to the printer as a string', () => {
     expect(read('services/doctorReport.ts')).not.toMatch(/\.html|writeAsString|\.write\(/);
   });
   it('the sheet ignores a second tap while a report is being made', () => {
-    expect(read('components/You/DoctorReportSheet.tsx')).toMatch(/const run = async \(\) => \{\s*if \(inFlight\.current \|\| busy \|\| !hasData\) return;\s*inFlight\.current = true;/);
+    expect(read('components/You/DoctorReportSheet.tsx')).toMatch(
+      /const run = async \(\) => \{\s*if \(inFlight\.current \|\| busy \|\| !hasData\) return;\s*inFlight\.current = true;/,
+    );
   });
   it('the sheet shows the file warning and keeps the range stateless (reset on close)', () => {
     const sheet = read('components/You/DoctorReportSheet.tsx');

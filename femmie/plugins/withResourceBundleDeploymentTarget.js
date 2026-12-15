@@ -28,8 +28,7 @@ const DEPLOYMENT_TARGET = '15.1';
 
 const DEPLOY_ANCHOR = "config.build_settings['CODE_SIGNING_ALLOWED'] = 'NO'";
 const DEPLOY_INJECTION =
-  `config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '${DEPLOYMENT_TARGET}'\n` +
-  `          ${DEPLOY_ANCHOR}`;
+  `config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '${DEPLOYMENT_TARGET}'\n` + `          ${DEPLOY_ANCHOR}`;
 
 // Inserted just before the resource-bundle comment block inside post_install.
 const FMT_ANCHOR = '    # This is necessary for Xcode 14';
@@ -62,10 +61,7 @@ module.exports = function withResourceBundleDeploymentTarget(config) {
         contents = contents.replace(DEPLOY_ANCHOR, DEPLOY_INJECTION);
       }
 
-      if (
-        contents.includes(FMT_ANCHOR) &&
-        !contents.includes(FMT_MARKER)
-      ) {
+      if (contents.includes(FMT_ANCHOR) && !contents.includes(FMT_MARKER)) {
         contents = contents.replace(FMT_ANCHOR, FMT_INJECTION);
       }
 

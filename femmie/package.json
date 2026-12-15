@@ -11,6 +11,8 @@
     "postinstall": "patch-package",
     "lint": "eslint .",
     "lint:suppress": "eslint . --suppress-all",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "hooks": "git config core.hooksPath .githooks"
   },
   "dependencies": {
@@ -56,6 +58,7 @@
     "libsodium-wrappers": "^0.8.4",
     "libsodium-wrappers-sumo": "^0.8.4",
     "patch-package": "^8.0.1",
+    "prettier": "3.10.3",
     "typescript": "~6.0.3"
   },
   "jest": {

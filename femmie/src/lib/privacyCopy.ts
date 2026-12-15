@@ -24,11 +24,7 @@ export interface PrivacyCopy {
  * `none`: no session and no known backup. `on`: backup enabled on this phone.
  * `paused`: a session or a known backup exists, but this phone is not backing up.
  */
-export function privacyState(input: {
-  enabled: boolean;
-  hasSession: boolean;
-  email: string | null;
-}): PrivacyState {
+export function privacyState(input: { enabled: boolean; hasSession: boolean; email: string | null }): PrivacyState {
   if (input.enabled) return 'on';
   return input.hasSession || input.email ? 'paused' : 'none';
 }
@@ -95,8 +91,7 @@ const SERVER_SEES: Record<PrivacyState, string[]> = {
   ],
 };
 
-const LOSS_WARNING =
-  'If you lose both your password and your recovery code, nobody can recover your backup.';
+const LOSS_WARNING = 'If you lose both your password and your recovery code, nobody can recover your backup.';
 
 export function privacyCopy(state: PrivacyState): PrivacyCopy {
   return {

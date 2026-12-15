@@ -31,7 +31,12 @@ export interface BandRect {
 }
 
 /** The runs of the year as rectangles across the band, in order, edge to edge. */
-export function bandRects(runs: readonly BandRun[], totalDays: number, left = RECAP_CARD.bandX, width = RECAP_CARD.bandW): BandRect[] {
+export function bandRects(
+  runs: readonly BandRun[],
+  totalDays: number,
+  left = RECAP_CARD.bandX,
+  width = RECAP_CARD.bandW,
+): BandRect[] {
   const unit = width / totalDays;
   const round = (n: number) => Math.round(n * 100) / 100;
   return runs.map((r) => ({

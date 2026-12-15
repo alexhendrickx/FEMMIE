@@ -2,7 +2,7 @@ import type { DailyLog } from '../types/logging';
 import type { CyclePhase, Prediction } from '../types/cycle';
 
 export const MAX_INTRA_PERIOD_GAP = 2; // days — longest gap between flow days within one period
-const MIN_CYCLE_GAP = 15;       // days
+const MIN_CYCLE_GAP = 15; // days
 
 /** Human-readable phase names shared by the ring and the Today's-outlook card. */
 export const PHASE_LABEL: Record<CyclePhase, string> = {
@@ -101,11 +101,7 @@ export interface CyclePosition {
  * date lands in an implausibly long OPEN cycle (an un-tracked gap — pregnancy, a break
  * in logging), where the phase is genuinely unknown rather than "luteal forever".
  */
-export function cyclePositionFor(
-  starts: string[],
-  dateISO: string,
-  avgLength: number,
-): CyclePosition | null {
+export function cyclePositionFor(starts: string[], dateISO: string, avgLength: number): CyclePosition | null {
   if (starts.length === 0) return null;
   if (daysBetween(starts[0], dateISO) < 0) return null; // before first tracked cycle
 
@@ -190,11 +186,7 @@ export function median(sorted: number[]): number {
  * used until there are 2 usable cycles. A stated length is a guess, so the window is
  * wider (± ESTIMATE_RADIUS) and the confidence is low.
  */
-export function predictFromCycleLength(
-  lastStart: string,
-  cycleLength: number,
-  _todayISO: string,
-): Prediction {
+export function predictFromCycleLength(lastStart: string, cycleLength: number, _todayISO: string): Prediction {
   const days = Math.round(cycleLength);
   const mostLikely = addDays(lastStart, days);
   return {
@@ -245,8 +237,7 @@ export function predictNextPeriod(starts: string[], _todayISO: string): Predicti
     windowEnd = addDays(mostLikely, MIN_RADIUS);
   }
 
-  const confidence: Prediction['confidence'] =
-    kept.length >= 6 && spreadDays <= 6 ? 'high' : 'medium';
+  const confidence: Prediction['confidence'] = kept.length >= 6 && spreadDays <= 6 ? 'high' : 'medium';
   // kept.length is at least 2 here, so the plural is always right.
   const basis = fillCopy(PREDICTION_COPY.historyBasis, { n: kept.length, min: shortest, max: longest });
 

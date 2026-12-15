@@ -55,7 +55,11 @@ export function SettingsScreen({ onOpenBackup, onOpenRecap }: SettingsScreenProp
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content} contentInsetAdjustmentBehavior="automatic">
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      contentInsetAdjustmentBehavior="automatic"
+    >
       <View style={styles.section}>
         <SectionLabel size="regular">Backup</SectionLabel>
         <BackupSection onOpen={onOpenBackup} />

@@ -56,7 +56,6 @@ jest.mock('expo-secure-store', () => ({
 jest.mock('../supabase', () => ({ supabase: jest.requireActual('../../testing/fakeBackend').fakeSupabase }));
 jest.mock('react-native-libsodium', () => jest.requireActual('libsodium-wrappers-sumo'));
 
-
 jest.setTimeout(60000);
 
 const EMAIL = 'Alice@Example.com';
@@ -180,7 +179,11 @@ describe('turn on', () => {
 
     await expect(enableBackup({ email: EMAIL, password: PASSWORD })).rejects.toMatchObject({ kind: 'unavailable' });
 
-    expect(useBackupStore.getState()).toMatchObject({ enabled: false, email: 'other@example.com', recoveryConfirmed: true });
+    expect(useBackupStore.getState()).toMatchObject({
+      enabled: false,
+      email: 'other@example.com',
+      recoveryConfirmed: true,
+    });
   });
 
   it('E18: an email with a backup signs in with the right password and restores; another password is emailTaken', async () => {
@@ -220,7 +223,7 @@ describe('turn on', () => {
 });
 
 describe('sign in on another phone', () => {
-  it('yields the same BK bytes and restores the other phone\'s logs', async () => {
+  it("yields the same BK bytes and restores the other phone's logs", async () => {
     await enableBackup({ email: EMAIL, password: PASSWORD });
     putLog('2026-11-03', '2026-11-03T10:00:00.000Z');
     await syncNow('manual');

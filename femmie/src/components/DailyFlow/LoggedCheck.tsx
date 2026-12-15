@@ -47,11 +47,25 @@ export function LoggedCheck() {
     };
   }, [progress]);
 
-  const ringOffset = progress.interpolate({ inputRange: [0, 0.65], outputRange: [RING_LENGTH, 0], extrapolate: 'clamp' });
-  const checkOffset = progress.interpolate({ inputRange: [0.5, 1], outputRange: [CHECK_LENGTH, 0], extrapolate: 'clamp' });
+  const ringOffset = progress.interpolate({
+    inputRange: [0, 0.65],
+    outputRange: [RING_LENGTH, 0],
+    extrapolate: 'clamp',
+  });
+  const checkOffset = progress.interpolate({
+    inputRange: [0.5, 1],
+    outputRange: [CHECK_LENGTH, 0],
+    extrapolate: 'clamp',
+  });
 
   return (
-    <Svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <Svg
+      width={SIZE}
+      height={SIZE}
+      viewBox={`0 0 ${SIZE} ${SIZE}`}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
       <Circle cx={CENTER} cy={CENTER} r={RADIUS} fill="none" stroke={colors.noticeBackground} strokeWidth={STROKE} />
       <G rotation={-90} origin={`${CENTER}, ${CENTER}`}>
         <AnimatedCircle

@@ -73,14 +73,7 @@ interface DailyFlowProps {
   onSaved?: () => void;
 }
 
-export function DailyFlow({
-  visible,
-  date,
-  cycleDay,
-  isLikelyPeriod,
-  onClose,
-  onSaved,
-}: DailyFlowProps) {
+export function DailyFlow({ visible, date, cycleDay, isLikelyPeriod, onClose, onSaved }: DailyFlowProps) {
   const saveLog = useLogStore((s) => s.saveLog);
   const logs = useLogStore((s) => s.logs);
 
@@ -91,10 +84,7 @@ export function DailyFlow({
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Insight is computed from history BEFORE today's entry is saved.
-  const insight = useMemo(
-    () => insightOfTheDay(Object.values(logs), date),
-    [logs, date],
-  );
+  const insight = useMemo(() => insightOfTheDay(Object.values(logs), date), [logs, date]);
 
   function cancelAdvance() {
     if (advanceTimer.current) clearTimeout(advanceTimer.current);
@@ -176,12 +166,7 @@ export function DailyFlow({
             <Choices options={SLEEP} value={answers.sleep} onPick={(sleep) => pick((a) => ({ ...a, sleep }))} />
           )}
           {step === 'symptoms' && (
-            <StepSymptoms
-              ids={RITUAL_SYMPTOM_IDS}
-              selected={answers.symptoms}
-              onToggle={toggleSymptom}
-              onNext={next}
-            />
+            <StepSymptoms ids={RITUAL_SYMPTOM_IDS} selected={answers.symptoms} onToggle={toggleSymptom} onNext={next} />
           )}
           {step === 'insight' && <StepInsight insight={insight} cycleDay={cycleDay} onDone={finish} />}
         </ScrollView>

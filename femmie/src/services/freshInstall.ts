@@ -34,8 +34,7 @@ async function runCheck(): Promise<void> {
     // Required here, inside the try, so a missing native module counts as "AsyncStorage
     // did not answer" instead of breaking every module that imports this one.
     // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const AsyncStorage = require('@react-native-async-storage/async-storage')
-      .default as typeof AsyncStorageType;
+    const AsyncStorage = require('@react-native-async-storage/async-storage').default as typeof AsyncStorageType;
     const keys = await AsyncStorage.getAllKeys();
     if (keys.includes(INSTALL_MARKER)) return;
     if (!keys.some((k) => k.startsWith('femmie-'))) {

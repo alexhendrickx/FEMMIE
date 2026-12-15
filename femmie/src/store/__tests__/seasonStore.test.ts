@@ -21,7 +21,6 @@ jest.mock('expo-secure-store', () => ({
   deleteItemAsync: jest.fn(async () => {}),
 }));
 
-
 async function flushPersist(): Promise<void> {
   for (let i = 0; i < 20 && !mockMem.has(SEASON_STORE_KEY); i++) {
     await new Promise((r) => setTimeout(r, 0));

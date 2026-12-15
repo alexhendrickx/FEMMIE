@@ -15,7 +15,6 @@ jest.mock('../appLockAuth', () => ({
   withAuthSuspended: async (fn: () => Promise<unknown>) => fn(),
 }));
 
-
 const URI = 'file:///cache/x.txt';
 let writeFails = false;
 const file = {

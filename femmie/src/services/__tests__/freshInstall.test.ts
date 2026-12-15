@@ -19,11 +19,10 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
     setItem: jest.fn(async (k: string, v: string) => void mockStore.set(k, v)),
   },
 }));
-const mockDelete = jest.fn(async (_item: string) => {})
+const mockDelete = jest.fn(async (_item: string) => {});
 jest.mock('expo-secure-store', () => ({
   deleteItemAsync: (k: string) => mockDelete(k),
 }));
-
 
 beforeEach(() => {
   mockStore.clear();

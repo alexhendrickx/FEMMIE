@@ -19,7 +19,23 @@ describe('bytes vs Node Buffer', () => {
   });
 
   it('fromBase64 is as lenient as Buffer on odd input', () => {
-    const cases = ['', '=', 'AA', 'AAA', 'AAAA', 'QQ==', 'QQ', 'Q', 'QU JD', 'QUJD\n', 'QUJD=QUJD', '@@@@', '-_-_', '€QUJD', 'QUJDRA'];
+    const cases = [
+      '',
+      '=',
+      'AA',
+      'AAA',
+      'AAAA',
+      'QQ==',
+      'QQ',
+      'Q',
+      'QU JD',
+      'QUJD\n',
+      'QUJD=QUJD',
+      '@@@@',
+      '-_-_',
+      '€QUJD',
+      'QUJDRA',
+    ];
     for (const c of cases) {
       expect(Array.from(fromBase64(c))).toEqual(Array.from(Buffer.from(c, 'base64')));
     }
@@ -65,9 +81,11 @@ describe('Hermes safety guard', () => {
         if (e.isDirectory()) {
           if (e.name !== '__tests__') walk(p);
         } else if (/\.(ts|tsx|js|jsx)$/.test(e.name)) {
-          fs.readFileSync(p, 'utf8').split('\n').forEach((line, i) => {
-            if (/\bBuffer\./.test(line)) hits.push(`${p}:${i + 1}`);
-          });
+          fs.readFileSync(p, 'utf8')
+            .split('\n')
+            .forEach((line, i) => {
+              if (/\bBuffer\./.test(line)) hits.push(`${p}:${i + 1}`);
+            });
         }
       }
     };

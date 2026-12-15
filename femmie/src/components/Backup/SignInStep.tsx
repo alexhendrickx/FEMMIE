@@ -43,7 +43,10 @@ export function SignInStep({ onNext, onBusyChange }: Props) {
 
   const notices = useMemo(() => {
     const all = Object.values(logs);
-    return signInNotices(all.length > 0, all.some((l) => l.seeded));
+    return signInNotices(
+      all.length > 0,
+      all.some((l) => l.seeded),
+    );
   }, [logs]);
 
   const attempt = async (call: typeof signInToBackup) => {

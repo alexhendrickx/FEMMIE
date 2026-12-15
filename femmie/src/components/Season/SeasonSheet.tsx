@@ -119,7 +119,8 @@ export function SeasonSheet({ visible, onClose, season }: Props) {
           pointerEvents="none"
           importantForAccessibility="no-hide-descendants"
           accessibilityElementsHidden
-          style={[styles.offscreen, { width: captureWidth, height: (captureWidth * CARD_H) / CARD_W }]}>
+          style={[styles.offscreen, { width: captureWidth, height: (captureWidth * CARD_H) / CARD_W }]}
+        >
           <SeasonCard ref={capture} {...cardProps} width={captureWidth} idPrefix="c" />
         </View>
       ) : null}

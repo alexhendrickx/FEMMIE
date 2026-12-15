@@ -21,7 +21,6 @@ jest.mock('expo-secure-store', () => ({
   deleteItemAsync: jest.fn(async (k: string) => void mockKeychain.delete(k)),
 }));
 
-
 beforeAll(async () => {
   await ready;
 });

@@ -2,9 +2,9 @@ export type CyclePhase = 'period' | 'follicular' | 'fertile' | 'luteal';
 
 export interface Prediction {
   confidence: 'high' | 'medium' | 'low';
-  mostLikely?: string;   // YYYY-MM-DD
-  windowStart?: string;  // YYYY-MM-DD
-  windowEnd?: string;    // YYYY-MM-DD
+  mostLikely?: string; // YYYY-MM-DD
+  windowStart?: string; // YYYY-MM-DD
+  windowEnd?: string; // YYYY-MM-DD
   /** 'estimate': from the stated cycle length; 'history': from logged cycles. */
   kind: 'estimate' | 'history';
   /** Recent cycle lengths the window is built from, after outliers are dropped. */

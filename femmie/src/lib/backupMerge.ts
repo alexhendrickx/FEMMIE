@@ -95,8 +95,7 @@ export function mergeRemote(
     const deletedAt = tombstones[rec.date];
     const localTime = existing ? timeOf(existing.savedAt) : timeOf(deletedAt);
     const hasLocal = existing !== undefined || deletedAt !== undefined;
-    const takeRemote =
-      !hasLocal || existing?.seeded === true || timeOf(rec.savedAt) >= localTime;
+    const takeRemote = !hasLocal || existing?.seeded === true || timeOf(rec.savedAt) >= localTime;
 
     nextSynced[rec.date] = rec.savedAt;
     if (!takeRemote) continue;
@@ -129,8 +128,7 @@ export function applySeedRule(
 ): { logs: Record<string, DailyLog>; removed: string[] } {
   if (newestServerLogDate === null) return { logs, removed: [] };
   const removed = Object.keys(logs).filter(
-    (date) =>
-      logs[date].seeded === true && synced[date] === undefined && date <= newestServerLogDate,
+    (date) => logs[date].seeded === true && synced[date] === undefined && date <= newestServerLogDate,
   );
   if (removed.length === 0) return { logs, removed };
   const next = { ...logs };

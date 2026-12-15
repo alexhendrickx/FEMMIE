@@ -35,11 +35,7 @@ export function encodeRecoveryCode(bytes: Uint8Array): string {
  * I and L as 1. Returns null unless the result is exactly 24 valid characters.
  */
 export function decodeRecoveryCode(input: string): Uint8Array | null {
-  const cleaned = input
-    .toUpperCase()
-    .replace(/[\s-]/g, '')
-    .replace(/O/g, '0')
-    .replace(/[IL]/g, '1');
+  const cleaned = input.toUpperCase().replace(/[\s-]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
   if (cleaned.length !== CODE_CHARS) return null;
 
   const bytes = new Uint8Array(RECOVERY_CODE_BYTES);

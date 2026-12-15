@@ -65,13 +65,16 @@ jest.mock('../appLockAuth', () => ({
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
-  default: { getItem: jest.fn(async () => null), setItem: jest.fn(async () => {}), removeItem: jest.fn(async () => {}) },
+  default: {
+    getItem: jest.fn(async () => null),
+    setItem: jest.fn(async () => {}),
+    removeItem: jest.fn(async () => {}),
+  },
 }));
 jest.mock('../secureStorage', () => ({
   encryptedStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} },
   encryptedWritesSettled: async () => {},
 }));
-
 
 const PDF = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d]); // %PDF-
 const PRINTED_URI = 'file:///cache/Print/abc.pdf';
@@ -90,7 +93,14 @@ beforeEach(() => {
   });
   useAppLockStore.setState({ enabled: false });
   useLogStore.setState({
-    logs: { '2026-12-01': { date: '2026-12-01', cycleDay: 1, entries: [{ categoryId: 'menstrual_flow', value: 'light' }], savedAt: 'x' } },
+    logs: {
+      '2026-12-01': {
+        date: '2026-12-01',
+        cycleDay: 1,
+        entries: [{ categoryId: 'menstrual_flow', value: 'light' }],
+        savedAt: 'x',
+      },
+    },
     tombstones: { '2026-11-01': 'y' },
     cycleLengthPref: 29,
   });
@@ -100,7 +110,9 @@ it('prints A4 from HTML, writes the named PDF to the cache, shares it, then dele
   let seen: unknown;
   mockShare.mockImplementation(async (uri: string) => void (seen = mockFiles.get(uri)));
   await expect(createDoctorReport('6m')).resolves.toBe('shared');
-  expect(mockPrint).toHaveBeenCalledWith(expect.objectContaining({ width: 595, height: 842, base64: true, html: expect.stringContaining('Cycle report') }));
+  expect(mockPrint).toHaveBeenCalledWith(
+    expect.objectContaining({ width: 595, height: 842, base64: true, html: expect.stringContaining('Cycle report') }),
+  );
   expect(Array.from(seen as Uint8Array)).toEqual(Array.from(PDF));
   expect(mockShare).toHaveBeenCalledWith(
     expect.stringMatching(/^file:\/\/\/cache\/femmie-report-\d{4}-\d{2}-\d{2}\.pdf$/),
@@ -128,10 +140,12 @@ it('throws, shares nothing and leaves no print file when print returns no data',
 });
 
 it('runs print and share inside one suspended-auth window', async () => {
-  const spy = jest.spyOn(jest.requireMock<typeof import('../appLockAuth')>('../appLockAuth'), 'withAuthSuspended').mockImplementation(async (fn: unknown) => {
-    mockOps.push('suspend');
-    return (fn as () => Promise<unknown>)();
-  });
+  const spy = jest
+    .spyOn(jest.requireMock<typeof import('../appLockAuth')>('../appLockAuth'), 'withAuthSuspended')
+    .mockImplementation(async (fn: unknown) => {
+      mockOps.push('suspend');
+      return (fn as () => Promise<unknown>)();
+    });
   await createDoctorReport('6m');
   expect(mockOps.indexOf('suspend')).toBeGreaterThanOrEqual(0);
   expect(mockOps.indexOf('suspend')).toBeLessThan(mockOps.indexOf('print'));
@@ -153,7 +167,11 @@ it('prints the report of the store, without tombstones', async () => {
 });
 
 it('deletes leftovers from a crashed report first, and nothing else', async () => {
-  mockCacheList = [new File('femmie-report-2026-01-01.pdf'), new File('femmie-export-2026-01-01.json'), new File('other.txt')];
+  mockCacheList = [
+    new File('femmie-report-2026-01-01.pdf'),
+    new File('femmie-export-2026-01-01.json'),
+    new File('other.txt'),
+  ];
   await createDoctorReport('6m');
   expect(mockOps.indexOf('delete:femmie-report-2026-01-01.pdf')).toBeGreaterThanOrEqual(0);
   expect(mockOps).toContain('delete:femmie-export-2026-01-01.json');

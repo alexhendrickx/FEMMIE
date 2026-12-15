@@ -13,7 +13,9 @@ const mockRemove = jest.fn();
 type Response = { notification: { date: number; request: { identifier: string } } };
 let mockListener: ((r: Response) => void) | null = null;
 let mockLast: Response | null = null;
-const response = (date: number): Response => ({ notification: { date, request: { identifier: 'femmie-bedtime-reminder' } } });
+const response = (date: number): Response => ({
+  notification: { date, request: { identifier: 'femmie-bedtime-reminder' } },
+});
 let mockReminder = false;
 
 jest.mock('../../../services/backupAccount', () => ({ startBackupWatch: jest.fn(() => mockWatchStop) }));
@@ -30,7 +32,6 @@ jest.mock('expo-notifications', () => ({
 jest.mock('../../../store/logStore', () => ({
   useLogStore: (selector: (s: { reminderEnabled: boolean }) => unknown) => selector({ reminderEnabled: mockReminder }),
 }));
-
 
 function mount(onTap: () => void = jest.fn()): renderer.ReactTestRenderer {
   let tree!: renderer.ReactTestRenderer;

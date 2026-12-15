@@ -14,7 +14,8 @@ import {
 const TODAY = '2026-12-10';
 /** Starts that put today on the given cycle day of the last cycle. */
 const startFor = (cycleDay: number) => addDays(TODAY, -(cycleDay - 1));
-const only = (cycleDay: number, pref = 28) => seasonFor({ starts: [startFor(cycleDay)], today: TODAY, cycleLengthPref: pref });
+const only = (cycleDay: number, pref = 28) =>
+  seasonFor({ starts: [startFor(cycleDay)], today: TODAY, cycleLengthPref: pref });
 
 describe('seasonFor: the four phases (stated 28-day cycle)', () => {
   it.each([1, 3, 5])('cycle day %i is Winter', (d) => expect(only(d)).toBe('winter'));
@@ -48,7 +49,12 @@ describe('seasonFor: Between seasons', () => {
   });
   it('over 1.8 times her median cycle (a likely missed log)', () => {
     // Cycles of 28, 28, 28: median 28, limit 50.4.
-    const starts = [addDays(TODAY, -(28 * 3 + 40)), addDays(TODAY, -(28 * 2 + 40)), addDays(TODAY, -(28 + 40)), addDays(TODAY, -40)];
+    const starts = [
+      addDays(TODAY, -(28 * 3 + 40)),
+      addDays(TODAY, -(28 * 2 + 40)),
+      addDays(TODAY, -(28 + 40)),
+      addDays(TODAY, -40),
+    ];
     expect(seasonFor({ starts, today: TODAY, cycleLengthPref: 28 })).toBe('between');
   });
   it('an irregular but plausible long cycle still gets a season', () => {

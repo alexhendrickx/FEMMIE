@@ -2,14 +2,7 @@ import { CATEGORIES } from '../../data/categories';
 import { lightColors } from '../../theme/colors';
 import type { DailyLog, EntryValue } from '../../types/logging';
 import { addDays, cycleLengths, extractPeriodStarts, predictNextPeriod, predictFromCycleLength } from '../cycle';
-import {
-  buildReportModel,
-  formatDate,
-  localDate,
-  reportFileName,
-  reportPreview,
-  reportRange,
-} from '../doctorReport';
+import { buildReportModel, formatDate, localDate, reportFileName, reportPreview, reportRange } from '../doctorReport';
 import { REPORT_COPY, esc, renderReportHtml } from '../doctorReportHtml';
 
 type Entry = [string, EntryValue];
@@ -119,17 +112,40 @@ describe('symptoms and flow: only what she logged', () => {
   const logs = {
     ...DEMO,
     ...logsOf(
-      day('2026-10-12', [['menstrual_flow', 'heavy'], ['clots', true], ['cramps', 5], ['mood', 'low']]),
-      day('2026-10-13', [['menstrual_flow', 'medium'], ['clots', false], ['cramps', 2], ['mood', 'low'], ['headache', true]]),
-      day('2026-09-01', [['cramps', 4], ['mystery_category', 3]]),
+      day('2026-10-12', [
+        ['menstrual_flow', 'heavy'],
+        ['clots', true],
+        ['cramps', 5],
+        ['mood', 'low'],
+      ]),
+      day('2026-10-13', [
+        ['menstrual_flow', 'medium'],
+        ['clots', false],
+        ['cramps', 2],
+        ['mood', 'low'],
+        ['headache', true],
+      ]),
+      day('2026-09-01', [
+        ['cramps', 4],
+        ['mystery_category', 3],
+      ]),
     ),
   };
 
   it('counts days logged and days rated 4 or 5, yes days, mood levels and clots', () => {
     const m = build(logs);
     expect(m.symptoms.find((s) => s.label === 'Cramps')).toEqual({ kind: 'scale', label: 'Cramps', days: 3, high: 2 });
-    expect(m.symptoms.find((s) => s.label === 'Headache')).toEqual({ kind: 'boolean', label: 'Headache', days: 1, yes: 1 });
-    expect(m.symptoms.find((s) => s.label === 'Mood')).toMatchObject({ kind: 'mood', days: 2, levels: [{ level: 'low', count: 2 }] });
+    expect(m.symptoms.find((s) => s.label === 'Headache')).toEqual({
+      kind: 'boolean',
+      label: 'Headache',
+      days: 1,
+      yes: 1,
+    });
+    expect(m.symptoms.find((s) => s.label === 'Mood')).toMatchObject({
+      kind: 'mood',
+      days: 2,
+      levels: [{ level: 'low', count: 2 }],
+    });
     const out = renderReportHtml(m, lightColors);
     expect(out).toContain('3 days logged, 2 rated 4 or 5 of 5');
     expect(out).toContain('Clots: 1 day yes, 1 day no.');
@@ -138,7 +154,8 @@ describe('symptoms and flow: only what she logged', () => {
 
   it('leaves out categories that were never logged in the range', () => {
     const out = renderReportHtml(build(logs), lightColors);
-    for (const label of ['Bloating', 'Fatigue', 'Sleep quality', 'Energy', 'Spotting']) expect(out).not.toContain(label);
+    for (const label of ['Bloating', 'Fatigue', 'Sleep quality', 'Energy', 'Spotting'])
+      expect(out).not.toContain(label);
     // A cramps day outside the range does not count.
     const old = logsOf(day('2025-01-01', [['cramps', 5]]), ...period('2026-11-01'));
     expect(renderReportHtml(build(old, '3m'), lightColors)).not.toContain('Cramps');
@@ -146,7 +163,11 @@ describe('symptoms and flow: only what she logged', () => {
 
   it('skips an entry with an unknown category id and a value of the wrong type, without a crash', () => {
     const odd = logsOf(
-      day('2026-11-01', [['menstrual_flow', 'light'], ['mystery_category', 3], ['cramps', 'loud' as unknown as EntryValue]]),
+      day('2026-11-01', [
+        ['menstrual_flow', 'light'],
+        ['mystery_category', 3],
+        ['cramps', 'loud' as unknown as EntryValue],
+      ]),
     );
     const out = renderReportHtml(build(odd), lightColors);
     expect(out).not.toContain('mystery');
@@ -172,7 +193,10 @@ describe('the stated last period', () => {
     expect(out).not.toContain('medium');
   });
   it('keeps the logged days of a period that also has a seeded start', () => {
-    const logs = logsOf(day('2026-11-10', [['menstrual_flow', 'medium']], true), day('2026-11-11', [['menstrual_flow', 'heavy']]));
+    const logs = logsOf(
+      day('2026-11-10', [['menstrual_flow', 'medium']], true),
+      day('2026-11-11', [['menstrual_flow', 'heavy']]),
+    );
     const m = build(logs);
     expect(m.periods[0].lengthDays).toBe(2);
     expect(m.flow[0]).toMatchObject({ heaviest: 'heavy', days: [{ level: 'heavy', count: 1 }] });
@@ -220,7 +244,15 @@ describe('empty store', () => {
 describe('words the report must never print', () => {
   const rich = {
     ...DEMO,
-    ...logsOf(day('2026-10-12', [['menstrual_flow', 'heavy'], ['clots', true], ['cramps', 5], ['mood', 'low'], ['spotting', true]])),
+    ...logsOf(
+      day('2026-10-12', [
+        ['menstrual_flow', 'heavy'],
+        ['clots', true],
+        ['cramps', 5],
+        ['mood', 'low'],
+        ['spotting', true],
+      ]),
+    ),
   };
   const out = html(rich);
   const withoutDisclaimer = out.replace(esc(REPORT_COPY.disclaimer), '');
@@ -244,7 +276,15 @@ describe('words the report must never print', () => {
 describe('escaping', () => {
   it('escapes < & and quotes in every value', () => {
     expect(esc(`<b>"Tom" & 'Jerry'</b>`)).toBe('&lt;b&gt;&quot;Tom&quot; &amp; &#39;Jerry&#39;&lt;/b&gt;');
-    const evil = [{ id: 'cramps', label: `<script>alert("x")</script> & 'q'`, group: 'symptoms', inputType: 'scale', icon: 'cramps' }] as const;
+    const evil = [
+      {
+        id: 'cramps',
+        label: `<script>alert("x")</script> & 'q'`,
+        group: 'symptoms',
+        inputType: 'scale',
+        icon: 'cramps',
+      },
+    ] as const;
     const model = buildReportModel(
       logsOf(day('2026-11-02', [['cramps', 4]])),
       evil as unknown as typeof CATEGORIES,

@@ -8,7 +8,6 @@ jest.mock('expo-local-authentication', () => ({
   supportedAuthenticationTypesAsync: jest.fn(),
 }));
 
-
 beforeEach(() => {
   mockAuthenticate.mockReset();
   mockLevel.mockReset();

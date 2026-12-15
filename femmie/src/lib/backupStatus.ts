@@ -218,15 +218,13 @@ export const BACKUP_ROWS = {
   skipped: "{n} entries in your backup couldn't be read and were skipped.",
   newRecoveryCode: 'New recovery code',
   signOut: 'Sign out',
-  deletedElsewhere:
-    'Your backup was deleted from another device. The logs on this phone are untouched.',
+  deletedElsewhere: 'Your backup was deleted from another device. The logs on this phone are untouched.',
 } as const;
 
 export const BACKUP_DIALOGS = {
   signOutTitle: 'Sign out of backup?',
   signOutBody: 'Your logs stay on this phone. They stop backing up until you sign in again.',
-  signOutPendingBody:
-    "{n} days haven't been backed up yet. They stay on this phone but won't be in your backup.",
+  signOutPendingBody: "{n} days haven't been backed up yet. They stay on this phone but won't be in your backup.",
   newCodeTitle: 'Create a new recovery code?',
   newCodeBody: 'Your old code will stop working.',
   replaceTitle: 'Replace your backup?',
@@ -301,8 +299,7 @@ export const CONSENT_COPY = {
 export const FINISH_COPY = {
   title: 'Finish setting up backup',
   password: 'Password',
-  helper:
-    'Use your backup password. If you never set one, choose one now (at least 10 characters).',
+  helper: 'Use your backup password. If you never set one, choose one now (at least 10 characters).',
   button: 'Finish setup',
 } as const;
 
@@ -318,8 +315,7 @@ export const RECOVERY_CODE_COPY = {
 export const SIGN_IN_COPY = {
   title: 'Restore your backup',
   body: 'Sign in to bring your logs back to this phone.',
-  keptLogs:
-    'Logs on this phone are kept. If both have the same day, the most recent version is used.',
+  keptLogs: 'Logs on this phone are kept. If both have the same day, the most recent version is used.',
   keptSeed:
     "The last-period date you entered during setup is replaced by your backup's history when the backup covers that time.",
   email: 'Email',

@@ -10,8 +10,7 @@ import type { DailyLog, LogEntry } from '../../types/logging';
 
 const DAY = 86400000;
 const BASE = '2026-01-01';
-const isoAt = (off: number) =>
-  new Date(Date.parse(`${BASE}T00:00:00Z`) + off * DAY).toISOString().slice(0, 10);
+const isoAt = (off: number) => new Date(Date.parse(`${BASE}T00:00:00Z`) + off * DAY).toISOString().slice(0, 10);
 const makeLog = (date: string, entries: LogEntry[]): DailyLog => ({
   date,
   cycleDay: 1,

@@ -47,12 +47,14 @@ jest.mock('react-native-libsodium', () => {
         const value = sumo[prop];
         if (typeof value !== 'function') return value;
         return (...args: unknown[]) =>
-          value.apply(sumo, args.map((a) => (a instanceof Uint8Array ? new Uint8Array(toArrayBuffer(a)) : a)));
+          value.apply(
+            sumo,
+            args.map((a) => (a instanceof Uint8Array ? new Uint8Array(toArrayBuffer(a)) : a)),
+          );
       },
     },
   );
 });
-
 
 beforeAll(async () => {
   await ready;
