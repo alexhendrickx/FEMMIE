@@ -6,6 +6,7 @@ import {
   RITUAL_SYMPTOM_IDS,
 } from '../dailyFlow';
 import type { DailyLog, LogEntry } from '../../types/logging';
+import { CATEGORY_MAP } from '../../data/categories';
 
 const DAY = 86400000;
 const BASE = '2026-01-01';
@@ -75,7 +76,6 @@ describe('insightOfTheDay', () => {
 
 test('the fixed ritual symptom set is all real categories', () => {
   // guards against a typo'd id silently producing an untappable symptom
-  const { CATEGORY_MAP } = require('../../data/categories');
   for (const id of RITUAL_SYMPTOM_IDS) {
     expect(CATEGORY_MAP.has(id)).toBe(true);
   }

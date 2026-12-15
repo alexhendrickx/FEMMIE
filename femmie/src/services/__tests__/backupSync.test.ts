@@ -48,9 +48,9 @@ jest.mock('expo-secure-store', () => ({
   setItemAsync: jest.fn(async (k: string, v: string) => void mockKeychainRef.current.set(k, v)),
   deleteItemAsync: jest.fn(async (k: string) => void mockKeychainRef.current.delete(k)),
 }));
-jest.mock('../supabase', () => ({ supabase: require('../../testing/fakeBackend').fakeSupabase }));
+jest.mock('../supabase', () => ({ supabase: jest.requireActual('../../testing/fakeBackend').fakeSupabase }));
 jest.mock('react-native-libsodium', () => {
-  const sumo = require('libsodium-wrappers-sumo');
+  const sumo = jest.requireActual('libsodium-wrappers-sumo');
   return new Proxy(
     {},
     { get: (_t, prop) => (mockSodiumRef.available && prop !== 'default' ? sumo[prop] : undefined) },

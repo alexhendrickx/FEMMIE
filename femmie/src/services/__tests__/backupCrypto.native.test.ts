@@ -31,7 +31,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   default: { getAllKeys: jest.fn(async () => ['femmie-installed']), setItem: jest.fn() },
 }));
 jest.mock('react-native-libsodium', () => {
-  const sumo = require('libsodium-wrappers-sumo');
+  const sumo = jest.requireActual('libsodium-wrappers-sumo');
   // The same conversion lib.native.ts applies to every byte argument.
   const toArrayBuffer = (input: Uint8Array): ArrayBuffer => {
     const buffer = input.buffer;

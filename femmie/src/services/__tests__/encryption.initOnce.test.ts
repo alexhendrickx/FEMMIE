@@ -5,7 +5,7 @@
  */
 import { ready } from 'libsodium-wrappers';
 import { initLocalDEK, encrypt, decrypt, wipeLocal } from '../encryption';
-jest.mock('react-native-libsodium', () => require('libsodium-wrappers'));
+jest.mock('react-native-libsodium', () => jest.requireActual('libsodium-wrappers'));
 
 const mockKeychain = new Map<string, string>();
 const mockSetItem = jest.fn(async (k: string, v: string) => {

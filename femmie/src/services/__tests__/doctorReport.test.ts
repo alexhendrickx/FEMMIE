@@ -6,6 +6,7 @@ import { deleteExportLeftovers } from '../exportCleanup';
 import { useLogStore } from '../../store/logStore';
 import { useAppLockStore } from '../../store/appLockStore';
 import { toBase64 } from '../../lib/bytes';
+import { File } from 'expo-file-system';
 const mockFiles = new Map<string, string>();
 const mockOps: string[] = [];
 let mockCacheList: unknown[] = [];
@@ -127,8 +128,7 @@ it('throws, shares nothing and leaves no print file when print returns no data',
 });
 
 it('runs print and share inside one suspended-auth window', async () => {
-  const appLockAuth = require('../appLockAuth');
-  const spy = jest.spyOn(appLockAuth, 'withAuthSuspended').mockImplementation(async (fn: unknown) => {
+  const spy = jest.spyOn(jest.requireMock<typeof import('../appLockAuth')>('../appLockAuth'), 'withAuthSuspended').mockImplementation(async (fn: unknown) => {
     mockOps.push('suspend');
     return (fn as () => Promise<unknown>)();
   });
@@ -153,7 +153,6 @@ it('prints the report of the store, without tombstones', async () => {
 });
 
 it('deletes leftovers from a crashed report first, and nothing else', async () => {
-  const { File } = require('expo-file-system');
   mockCacheList = [new File('femmie-report-2026-01-01.pdf'), new File('femmie-export-2026-01-01.json'), new File('other.txt')];
   await createDoctorReport('6m');
   expect(mockOps.indexOf('delete:femmie-report-2026-01-01.pdf')).toBeGreaterThanOrEqual(0);
@@ -217,8 +216,7 @@ describe('Android share sheet', () => {
   it('the next cleanup removes it', async () => {
     Object.defineProperty(Platform, 'OS', { value: 'android' });
     await createDoctorReport('6m');
-    const { File } = require('expo-file-system');
-    mockCacheList = [...mockFiles.keys()].map((uri) => new File(uri.split('/').pop()));
+    mockCacheList = [...mockFiles.keys()].map((uri) => new File(uri.split('/').pop() as string));
     deleteExportLeftovers();
     expect(mockFiles.size).toBe(0);
   });

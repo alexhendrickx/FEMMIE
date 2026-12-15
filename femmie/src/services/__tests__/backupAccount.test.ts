@@ -53,8 +53,8 @@ jest.mock('expo-secure-store', () => ({
   setItemAsync: jest.fn(async (k: string, v: string) => void mockKeychainRef.current.set(k, v)),
   deleteItemAsync: jest.fn(async (k: string) => void mockKeychainRef.current.delete(k)),
 }));
-jest.mock('../supabase', () => ({ supabase: require('../../testing/fakeBackend').fakeSupabase }));
-jest.mock('react-native-libsodium', () => require('libsodium-wrappers-sumo'));
+jest.mock('../supabase', () => ({ supabase: jest.requireActual('../../testing/fakeBackend').fakeSupabase }));
+jest.mock('react-native-libsodium', () => jest.requireActual('libsodium-wrappers-sumo'));
 
 
 jest.setTimeout(60000);

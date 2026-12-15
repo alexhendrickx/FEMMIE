@@ -1,24 +1,4 @@
 {
-  "src/__tests__/colorContrast.test.ts": {
-    "import/first": {
-      "count": 2
-    }
-  },
-  "src/__tests__/designGuard.test.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "src/__tests__/lockGate.test.tsx": {
-    "import/first": {
-      "count": 2
-    }
-  },
-  "src/components/DailyFlow/LoggedCheck.tsx": {
-    "react-hooks/refs": {
-      "count": 6
-    }
-  },
   "src/components/HealthIntegration/HealthIntegrationScreen.tsx": {
     "react-hooks/immutability": {
       "count": 1
@@ -27,213 +7,24 @@
       "count": 1
     }
   },
-  "src/components/Onboarding/Step3CycleDate.tsx": {
-    "react/no-unescaped-entities": {
-      "count": 1
-    }
-  },
-  "src/components/PrivacyScreen/PrivacyScreen.tsx": {
-    "react-hooks/immutability": {
-      "count": 1
-    },
-    "react/no-unescaped-entities": {
-      "count": 1
-    }
-  },
-  "src/components/Shell/__tests__/AppEffects.test.tsx": {
-    "import/first": {
-      "count": 6
-    }
-  },
   "src/components/You/YouScreen.tsx": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
     "react-hooks/set-state-in-effect": {
       "count": 1
     }
   },
-  "src/components/common/MonthGrid.tsx": {
-    "@typescript-eslint/array-type": {
-      "count": 1
-    }
-  },
   "src/health/healthConnect.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 6
-    },
     "@typescript-eslint/no-require-imports": {
       "count": 1
     }
   },
   "src/health/healthKit.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 16
-    },
     "@typescript-eslint/no-require-imports": {
       "count": 1
-    }
-  },
-  "src/lib/__tests__/cycle.test.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "src/lib/__tests__/dailyFlow.test.ts": {
-    "@typescript-eslint/no-require-imports": {
-      "count": 1
-    }
-  },
-  "src/lib/__tests__/exportData.test.ts": {
-    "no-unused-expressions": {
-      "count": 3
-    }
-  },
-  "src/lib/ringSegments.ts": {
-    "@typescript-eslint/array-type": {
-      "count": 2
-    }
-  },
-  "src/services/__tests__/accountDeletion.test.ts": {
-    "@typescript-eslint/array-type": {
-      "count": 1
-    },
-    "@typescript-eslint/no-require-imports": {
-      "count": 3
-    },
-    "import/first": {
-      "count": 11
-    },
-    "import/no-named-as-default-member": {
-      "count": 1
-    }
-  },
-  "src/services/__tests__/appLockAuth.test.ts": {
-    "import/first": {
-      "count": 1
-    }
-  },
-  "src/services/__tests__/backupAccount.test.ts": {
-    "@typescript-eslint/no-require-imports": {
-      "count": 2
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    },
-    "import/first": {
-      "count": 12
-    },
-    "import/no-named-as-default-member": {
-      "count": 1
-    }
-  },
-  "src/services/__tests__/backupCrypto.failclosed.test.ts": {
-    "@typescript-eslint/no-require-imports": {
-      "count": 2
-    },
-    "import/first": {
-      "count": 3
-    }
-  },
-  "src/services/__tests__/backupCrypto.native.test.ts": {
-    "@typescript-eslint/no-require-imports": {
-      "count": 1
-    },
-    "import/first": {
-      "count": 2
-    },
-    "import/no-named-as-default-member": {
-      "count": 1
-    }
-  },
-  "src/services/__tests__/backupCrypto.test.ts": {
-    "@typescript-eslint/no-require-imports": {
-      "count": 1
-    },
-    "import/first": {
-      "count": 5
-    },
-    "import/no-named-as-default-member": {
-      "count": 3
-    }
-  },
-  "src/services/__tests__/backupSync.test.ts": {
-    "@typescript-eslint/no-require-imports": {
-      "count": 2
-    },
-    "import/first": {
-      "count": 9
-    },
-    "import/no-named-as-default-member": {
-      "count": 1
-    }
-  },
-  "src/services/__tests__/dataExport.test.ts": {
-    "@typescript-eslint/no-require-imports": {
-      "count": 3
-    },
-    "import/first": {
-      "count": 7
-    }
-  },
-  "src/services/__tests__/doctorReport.test.ts": {
-    "@typescript-eslint/no-require-imports": {
-      "count": 3
-    },
-    "import/first": {
-      "count": 8
-    }
-  },
-  "src/services/__tests__/encryption.initOnce.test.ts": {
-    "@typescript-eslint/no-require-imports": {
-      "count": 1
-    },
-    "import/first": {
-      "count": 2
-    },
-    "import/no-named-as-default-member": {
-      "count": 1
-    }
-  },
-  "src/services/__tests__/encryption.realcrypto.test.ts": {
-    "@typescript-eslint/no-require-imports": {
-      "count": 1
-    },
-    "import/no-named-as-default-member": {
-      "count": 1
-    }
-  },
-  "src/services/__tests__/freshInstall.test.ts": {
-    "import/first": {
-      "count": 1
-    }
-  },
-  "src/services/__tests__/seasonShare.test.ts": {
-    "@typescript-eslint/no-require-imports": {
-      "count": 3
-    },
-    "import/first": {
-      "count": 4
-    }
-  },
-  "src/services/__tests__/secureStorage.test.ts": {
-    "import/first": {
-      "count": 1
-    }
-  },
-  "src/services/__tests__/shareCacheFile.test.ts": {
-    "import/first": {
-      "count": 3
     }
   },
   "src/services/__tests__/supabase.test.ts": {
     "@typescript-eslint/no-require-imports": {
       "count": 1
-    }
-  },
-  "src/services/backupAccount.ts": {
-    "react-hooks/rules-of-hooks": {
-      "count": 2
     }
   },
   "src/services/backupCrypto.ts": {
@@ -248,50 +39,6 @@
   },
   "src/services/freshInstall.ts": {
     "@typescript-eslint/no-require-imports": {
-      "count": 1
-    }
-  },
-  "src/store/__tests__/appLockRead.test.ts": {
-    "@typescript-eslint/no-require-imports": {
-      "count": 1
-    }
-  },
-  "src/store/__tests__/appLockStore.test.ts": {
-    "@typescript-eslint/no-require-imports": {
-      "count": 1
-    },
-    "import/first": {
-      "count": 1
-    }
-  },
-  "src/store/__tests__/backupStore.test.ts": {
-    "@typescript-eslint/no-require-imports": {
-      "count": 1
-    },
-    "import/first": {
-      "count": 3
-    },
-    "import/no-named-as-default-member": {
-      "count": 1
-    }
-  },
-  "src/store/__tests__/healthStore.test.ts": {
-    "import/first": {
-      "count": 2
-    }
-  },
-  "src/store/__tests__/logStore.test.ts": {
-    "import/first": {
-      "count": 1
-    }
-  },
-  "src/store/__tests__/seasonStore.test.ts": {
-    "import/first": {
-      "count": 1
-    }
-  },
-  "src/store/healthStore.ts": {
-    "@typescript-eslint/no-explicit-any": {
       "count": 1
     }
   }

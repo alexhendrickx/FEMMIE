@@ -8,7 +8,7 @@ import { encryptedWritesSettled } from '../../services/secureStorage';
 const mockMem = new Map<string, string>();
 
 // Real libsodium (WASM), so "encrypted" means encrypted and not the dev base64 fallback.
-jest.mock('react-native-libsodium', () => require('libsodium-wrappers-sumo'));
+jest.mock('react-native-libsodium', () => jest.requireActual('libsodium-wrappers-sumo'));
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,

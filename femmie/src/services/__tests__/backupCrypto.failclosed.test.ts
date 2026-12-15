@@ -3,6 +3,8 @@
  * load) the backup path throws. It never falls back to readable data, whatever the
  * device-key fallback setting says.
  */
+import * as fs from 'fs';
+import * as path from 'path';
 import { configureEncryption } from '../encryption';
 import { deriveCredentials, encryptRecord, isBackupCryptoAvailable } from '../backupCrypto';
 import type { BackupRecord } from '../../types/backup';
@@ -47,7 +49,7 @@ it('reports itself unavailable and refuses to derive keys', async () => {
 
 it('has no code path that mentions the plaintext fallback marker', () => {
   // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const src = require('fs').readFileSync(require('path').join(__dirname, '../backupCrypto.ts'), 'utf8') as string;
+  const src = fs.readFileSync(path.join(__dirname, '../backupCrypto.ts'), 'utf8') as string;
   expect(src).not.toContain('PLAINTEXT_FALLBACK');
   expect(src).not.toContain('allowPlaintextFallback');
 });

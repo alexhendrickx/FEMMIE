@@ -25,7 +25,7 @@ import {
 import { PAD_BLOCK } from '../../lib/backupMerge';
 import { decodeRecoveryCode } from '../../lib/recoveryCode';
 import type { BackupRecord } from '../../types/backup';
-jest.mock('react-native-libsodium', () => require('libsodium-wrappers-sumo'));
+jest.mock('react-native-libsodium', () => jest.requireActual('libsodium-wrappers-sumo'));
 
 const mockKeychain = new Map<string, string>();
 jest.mock('expo-secure-store', () => ({

@@ -100,7 +100,7 @@ Reuse before you write. Nothing fits: extend a block (grep every caller first). 
 | What | Where |
 |------|-------|
 | CI: type-check, lint, tests on `ubuntu-24.04` | `.github/workflows/ci.yml` |
-| Lint config; old findings with counts | `femmie/eslint.config.mjs`, `femmie/eslint-suppressions.json`; run `npm run lint` in `femmie/` |
+| Lint config; the 9 findings still suppressed, with counts | `femmie/eslint.config.mjs`, `femmie/eslint-suppressions.json`; run `npm run lint` in `femmie/`. New code gets no suppression: fix it |
 | Hooks: pre-commit, commit-msg, pre-push | `.githooks/`; enable once with `npm run hooks` in `femmie/` |
 | PR checklist | `.github/pull_request_template.md` |
 
