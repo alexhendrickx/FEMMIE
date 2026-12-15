@@ -1,5 +1,5 @@
 import { addDays } from '../cycle';
-import {
+import { canShareBand, shareBand,
   blurByMonth,
   RECAP_MIN_DAYS,
   bandRuns,
@@ -174,6 +174,69 @@ describe('recapSummary (private, in-app only)', () => {
   it('an empty year has zeros', () => {
     const s = recapSummary({}, 2026, 28);
     expect(s).toEqual({ loggedDays: 0, cycles: 0, seasonDays: { winter: 0, spring: 0, summer: 0, autumn: 0, between: 0 } });
+  });
+});
+
+describe('shareBand', () => {
+  const year = 2026;
+  const run = <T extends string | null>(n: number, v: T) => Array<T>(n).fill(v);
+  it('never draws "between": a gap at the end takes the season before it', () => {
+    const out = shareBand([...run(31, 'winter'), ...run(28, 'spring'), ...run(365 - 59, 'between')], year);
+    expect(out).toHaveLength(365);
+    expect(out).not.toContain('between');
+    expect(out).not.toContain(null);
+    expect(new Set(out.slice(0, 31))).toEqual(new Set(['winter']));
+    expect(new Set(out.slice(31))).toEqual(new Set(['spring']));
+  });
+  it('a mid-year gap takes the season before it', () => {
+    const out = shareBand([...run(31, 'winter'), ...run(59, 'between'), ...run(275, 'summer')], year);
+    expect(out).not.toContain(null);
+    expect(new Set(out.slice(31, 90))).toEqual(new Set(['winter']));
+    expect(new Set(out.slice(90))).toEqual(new Set(['summer']));
+  });
+  it('a gap at the start takes the season after it', () => {
+    const out = shareBand([...run(59, null), ...run(306, 'autumn')], year);
+    expect(new Set(out)).toEqual(new Set(['autumn']));
+  });
+  it('two gaps each take the season before them; a leading one the season after', () => {
+    const d = [...run(31, null), ...run(28, 'spring'), ...run(31, 'between'), ...run(30, 'summer'), ...run(31, null), ...run(214, 'between')];
+    const out = shareBand(d, year);
+    expect(out).not.toContain(null);
+    expect(new Set(out.slice(0, 59))).toEqual(new Set(['spring']));
+    expect(new Set(out.slice(59, 90))).toEqual(new Set(['spring']));
+    expect(new Set(out.slice(90, 120))).toEqual(new Set(['summer']));
+    expect(new Set(out.slice(120))).toEqual(new Set(['summer']));
+  });
+  it('a year with no season at all stays empty', () => {
+    expect(new Set(shareBand([...run(365, null)], year))).toEqual(new Set([null]));
+    expect(new Set(shareBand([...run(365, 'between')], year))).toEqual(new Set([null]));
+  });
+  it('a month with only a few real-season days after a gap is empty, so it cannot mark where the gap ended', () => {
+    const d = [...run(31, 'winter'), ...run(28, 'spring'), ...run(25, 'between'), ...run(6, 'summer'), ...run(275, 'between')];
+    const out = shareBand(d.slice(0, 365), year);
+    expect(new Set(out.slice(59))).toEqual(new Set(['spring']));
+  });
+  it('same at the start: a late-month first season does not paint the months before it', () => {
+    const d = [...run(59, null), ...run(25, 'between'), ...run(6, 'winter'), ...run(275, 'spring')];
+    const out = shareBand(d.slice(0, 365), year);
+    expect(new Set(out.slice(0, 90))).toEqual(new Set(['spring']));
+  });
+  it('a leap year keeps February and March apart', () => {
+    const d = [...run(60, 'winter'), ...run(306, 'summer')];
+    const out = shareBand(d, 2028);
+    expect(out).toHaveLength(366);
+    expect(new Set(out.slice(0, 60))).toEqual(new Set(['winter']));
+    expect(new Set(out.slice(60))).toEqual(new Set(['summer']));
+  });
+  it('canShareBand is false for a year with no real season', () => {
+    expect(canShareBand([...run(365, 'between')], year)).toBe(false);
+    expect(canShareBand([...run(365, null)], year)).toBe(false);
+    expect(canShareBand([...run(100, 'winter'), ...run(265, 'between')], year)).toBe(true);
+  });
+  it('still blurs to months', () => {
+    const a = [...Array<'winter'>(5).fill('winter'), ...Array<'spring'>(26).fill('spring'), ...Array<null>(334).fill(null)];
+    const b = [...Array<'spring'>(20).fill('spring'), ...Array<'winter'>(4).fill('winter'), ...Array<'spring'>(7).fill('spring'), ...Array<null>(334).fill(null)];
+    expect(shareBand(a, year)).toEqual(shareBand(b, year));
   });
 });
 

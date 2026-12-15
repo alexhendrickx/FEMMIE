@@ -272,6 +272,9 @@ export const FINISH_SETUP_WRONG_PASSWORD = "That password doesn't match this bac
 
 // ─── S2 to S8 ────────────────────────────────────────────────────────────────
 
+/** The old-sign-in link label, shared so the helper line below can name it. */
+const LEGACY_LINK = 'Sign in the old way';
+
 export const ENABLE_COPY = {
   title: 'Turn on backup',
   intro: 'Keep an encrypted copy of your daily logs so you can get them back on a new phone.',
@@ -282,7 +285,7 @@ export const ENABLE_COPY = {
   ],
   email: 'Email',
   password: 'Password',
-  passwordHelper: 'At least 10 characters. Your password never leaves this phone.',
+  passwordHelper: `At least 10 characters. Your phone turns it into a sign-in code, and we never get the password itself, unless you choose "${LEGACY_LINK}".`,
   repeat: 'Repeat password',
   notice:
     "If you forget your password, a recovery code unlocks the backup on a phone that is still signed in. You can create one in Settings once backup is on. On a new phone, the backup can't be opened without your password. You can then start a new backup from that phone's logs.",
@@ -328,7 +331,7 @@ export const SIGN_IN_COPY = {
   unlocking: 'Unlocking your backup…',
   restoring: 'Restoring {done} of {total} days…',
   legacyPrompt: 'Made your account before backup existed?',
-  legacyLink: 'Sign in the old way',
+  legacyLink: LEGACY_LINK,
   legacyNote:
     'This sends your password to our server once, as older versions of Femmie did. After that, only a key made from it is used.',
   doneTitle: 'Your logs are back',

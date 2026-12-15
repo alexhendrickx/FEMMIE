@@ -42,7 +42,7 @@ You tab, Settings, section "Your data": row "Doctor report" directly under "Expo
 | 4 | Tap "Create PDF" (lock off) | Button shows "Creating..." and is disabled |
 | 5 | Same, lock on | OS Face ID or passcode prompt first; cancel returns to the sheet with no file made |
 | 6 | PDF is made | System share sheet opens with `femmie-report-YYYY-MM-DD.pdf` |
-| 7 | Dismiss or finish the share sheet | Sheet closes, temp file is gone from cache (iOS now; Android at next cleanup) |
+| 7 | Dismiss or finish the share sheet | Sheet closes, temp file is gone from cache (iOS now; Android on return to Femmie or after 60 s, D-051) |
 | 8 | Reopen the sheet on an empty store | "Create PDF" disabled, hint "Nothing to report yet." |
 | 9 | Fresh install with 1 cycle | Enabled, preview "1 period, no full cycle yet" |
 | 10 | Share sheet throws | Line "Couldn't create the PDF. Try again." and the button works again |
@@ -57,7 +57,7 @@ You tab, Settings, section "Your data": row "Doctor report" directly under "Expo
 1. Made on the phone from the decrypted store. No `fetch`, no Supabase call, no upload, no analytics event with report contents or even the fact that one was made.
 2. HTML is built in memory, passed to `expo-print`, never written as an `.html` file by Femmie, and loads no remote resource (no web fonts, no images by URL, no script). A test asserts the HTML has no `http`, `<script>` or `<link`.
 3. The PDF is written to the cache directory only (not Documents, so no iCloud backup), named `femmie-report-YYYY-MM-DD.pdf`. `expo-print` writes under its own name, so the service moves it to that name straight after printing.
-4. Deleted when the share sheet closes (iOS) or at the next cleanup (Android, same reason as export: the receiving app may still be reading). `services/exportCleanup.ts` (on `feat/lock-export`) deletes by the prefix `femmie-export-`. Extend it to also match `femmie-report-` so cold start, the next export or report, and the data wipe all remove leftovers. One cleanup, not a second one.
+4. Deleted when the share sheet closes (iOS), or on Android when she comes back to Femmie or after 60 seconds, whichever is first (D-051) (same reason as export: the receiving app may still be reading). `services/exportCleanup.ts` (on `feat/lock-export`) deletes by the prefix `femmie-export-`. Extend it to also match `femmie-report-` so cold start, the next export or report, and the data wipe all remove leftovers. One cleanup, not a second one.
 5. With app lock on, the OS prompt comes first (`appLockAuth`, same as export).
 6. Errors log one fixed string, never contents or dates.
 7. The file is not password-protected. The warning says so.
@@ -84,7 +84,7 @@ You tab, Settings, section "Your data": row "Doctor report" directly under "Expo
 - [ ] Range kinds 3, 6, 12 months and all time select the right periods; a period starting on the first day is included.
 - [ ] Service with lock on and a cancelled prompt: no `printToFileAsync`, no share sheet.
 - [ ] Service calls `deleteExportLeftoversQuietly` first, and cleanup deletes `femmie-report-` files and leaves other cache files alone.
-- [ ] After the share sheet closes on iOS the file does not exist; on Android it is removed by the next cleanup (unit test with mocks for both platforms).
+- [ ] After the share sheet closes on iOS the file does not exist; on Android it is removed on the return to Femmie or after 60 s (unit test with mocks for both platforms, `shareCacheFile.test.ts`).
 - [ ] The service source contains no `fetch`, no Supabase import, no logger call with report content.
 - [ ] Empty store: the row opens the sheet, "Create PDF" is disabled, hint shown.
 - [ ] Double tap on "Create PDF" makes one file.
@@ -101,7 +101,7 @@ You tab, Settings, section "Your data": row "Doctor report" directly under "Expo
 - **Backdated or edited logs:** the report reads the store at the moment of tapping; nothing is cached.
 - **Seeded estimate only:** one period row marked "estimated".
 - **Time zone:** dates are the stored `YYYY-MM-DD` strings; "date made" uses the device's local date.
-- **Share sheet dismissed:** file still deleted (iOS) or left for cleanup (Android).
+- **Share sheet dismissed:** file still deleted (iOS), or deleted on the return to Femmie or after 60 s (Android).
 - **Storage full or print fails:** fixed error line, button re-enabled.
 - **App killed with the sheet open:** the leftover is deleted at the next cold start.
 
