@@ -32,6 +32,9 @@ jobs:
       - name: Lint (old findings are listed in eslint-suppressions.json)
         run: npm run lint
       - name: Tests (local and mock data only, never the live backend)
+        # Two tests assume a Brussels device clock; setting TZ at runtime does not work in Jest on Linux.
+        env:
+          TZ: Europe/Brussels
         run: npx jest --ci
       - name: Dependency audit (critical blocks)
         run: npm audit --omit=dev --audit-level=critical
