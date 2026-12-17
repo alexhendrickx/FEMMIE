@@ -2,7 +2,7 @@
 
 A private period and cycle tracker for iPhone and Android. Health data is encrypted on the phone before it leaves it.
 
-Status: TestFlight · Owner: Officina Studios · Updated: 2026-11-30
+Status: TestFlight (build 13 on `main`, build 14 in #67) · Owner: Officina Studios · Updated: 2026-12-11
 
 ## Parts
 
@@ -34,25 +34,23 @@ docs/                   design notes (Supabase-only backend)
 ## What's built
 
 - Cycle tracking, daily log, calendar and history: done
-- On-device insights (patterns and correlations, outlook): done. Recap, the clinical mood and pain screens, custom tags and the old export were removed on purpose by the daily-ritual simplification (`femmie/specs/simplify-to-daily-ritual.md`, #23). Their code is in git history (f3113b0, c25c45f, f182885, 85bc707). Data export comes back in `feat/lock-export` (D-023).
-- Local encryption of the daily log: done
-- Onboarding and sign-in: done
-- Encrypted cloud backup (slice 2): on `main` since #31 (build 10). The follow-up decisions (D-005 to D-015, `femmie/specs/backup-finish.md`) are on `feat/backup-finish`, in build 11, waiting for the device test. Decisions: `docs/DECISIONS.md`. Not built: email features (launch gate, D-005).
-- Expo SDK 57 upgrade: done, on `main` (#24, #31).
-- Health integration (HealthKit / Health Connect): needs a real device, not verified
-- Roadmap phases 3 to 5: not started
+- On-device insights (patterns and correlations, outlook): done. The daily-ritual simplification (#23) removed the clinical mood and pain screens and custom tags on purpose (code in git history: f3113b0, c25c45f, f182885, 85bc707).
+- Local encryption of the daily log, onboarding without an account, sign-in, account deletion: done
+- Encrypted cloud backup with decisions D-005 to D-015: on `main` (#31, #35). Not built: email features (launch gate, D-005, `femmie/specs/email-launch-gate.md`).
+- Expo SDK 57 upgrade: done (#24, #31)
+- Range prediction (#38), app lock with Face ID and data export (#42), local-day fix (#40), Hermes buffer fix (#39), privacy claims fix (#37): on `main`
+- iOS redesign (D-036 to D-046): tokens, Button family, icons, daily log, You and Settings, Today, Calendar, native tab bar, native stack and sheets, grey ground, dark mode: all on `main` (#50 to #62)
+- Season card (#64), doctor report PDF (#65), yearly recap (#66): on `main`
+- Design handbook: one source in `designsysteem/` (#41)
+- Health integration (HealthKit / Health Connect): the write path is specced (`docs/health-write-spec`, #48), not built; needs a real device
+- Paywall and billing: not started (Gate 3). Dutch and French copy: not started
+- Open: PR #67 (build number 14). Review findings of 2026-12-11 are fixed on `fix/review-2026-12-11`, not yet a PR
 - Fastify backend: dropped. Supabase replaced it. `femmie/backend/` is untracked leftovers.
+- Decisions: `docs/DECISIONS.md` (D-001 to D-049). Open work: `TODO.md`.
 
-## Branches not pushed
+## Branches
 
-Empty upstream means the branch exists only on this machine.
-
-- `chore/use-global-pipeline`: not pushed, 1 commit ahead of `main`
-- `docs/folder-names`: not pushed, 1 commit ahead of `main`
-- `worktree-agent-a4e39c49cea4685db`: not pushed, no commits ahead of `main`
-- `worktree-agent-a8a9af08ee0c3278d`: not pushed, no commits ahead of `main`
-
-The other local branches belong to PRs that are merged or closed (#24 to #33).
+All app PRs #35 to #66 are merged. Local branches of merged or closed PRs can go; list them with `git branch --merged main`. Unmerged and unpushed: `worktree-agent-*` (no commits ahead) and `chore/use-global-pipeline`, `docs/folder-names` if still present.
 
 ## Run it
 

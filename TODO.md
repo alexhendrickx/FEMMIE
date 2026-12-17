@@ -1,23 +1,31 @@
 # To-do
 
-In order. The road to the first paying customer: `docs/ROAD-TO-REVENUE.md`. Decisions: `docs/DECISIONS.md` (D-001 to D-031). "Owner" marks a step only the owner can do; the rest an agent loops through.
+In order. The road to the first paying customer: `docs/ROAD-TO-REVENUE.md`. Decisions: `docs/DECISIONS.md` (D-001 to D-049). "Owner" marks a step only the owner can do; the rest an agent loops through.
 
-## 1. Now: test and merge what is built
-- [ ] Owner: install build 13 from TestFlight. Log something, close the app, reopen, the log is still there. Then the backup test (backup on, delete the app, reinstall, sign in, history is back) and the four checks in `femmie/specs/backup-finish.md` ("Owner test"). Don't test 10 or 11: they had the Hermes `Buffer` bug and saved nothing in Release. Note every screen that looks wrong (D-011)
-- [ ] Owner: merge PR #35 (`feat/backup-finish`) once build 13 passes
-- [ ] Owner: merge in this order (after each merge, the next PR's base must point at `main`; an agent moves it if GitHub does not): #35 backup finish, #39 Buffer fix, #40 local day, #36 gate 1 specs, #37 privacy claims, #38 range prediction, #41 handbook, #42 lock and export, #46 lock and export specs, #43 road to revenue, #44 legal check, #45 billing research, #47 doctor report spec, #48 Apple Health spec, then the redesign: #49 screens and flows doc, #50 tokens and Button, #51 icons, #52 daily log, #53 You, #54 Today, #55 Calendar, #56 tab bar, #57 shell polish, #58 grey ground and tokens, #59 fertile text, #60 muted grey, #61 native bar and sheets, #62 dark mode, #63 season card spec, #64 season card, #65 doctor report, #66 yearly recap
-- [ ] Owner check, #61 (D-044, D-045): on the iPhone, large titles on all three tabs collapse on scroll; Settings and Backup steps push and swipe back; Export and delete open as native sheets
-- [ ] Build 14 from `main` after those merges: lock, export and range prediction included. Owner test: lock on, close, reopen, Face ID, Today; export JSON to Files; the range on Today
+## 1. Now: build 14 and the device checks
+State of 2026-12-11: app PRs #35 to #66 are all merged on `main`. Only #67 (build number 14) is open. Nothing left to merge in order.
+- [x] PRs #35 to #66 merged: backup finish, gate 1 specs, privacy claims, range prediction, Hermes buffer, local day, handbook, lock and export, legal and research docs, the iOS redesign (#50 to #62), season card (#63, #64), doctor report (#65), yearly recap (#66)
+- [ ] Owner: merge #67 (`chore/testflight-build-14`, build number 14), then run the TestFlight build from `main`. `app.json` on `main` still says build 13
+- [ ] Owner, on build 14 on the iPhone (the checks planned for build 13 were not logged as done):
+  - Log something, close the app, reopen: the log is still there
+  - Backup on, delete the app, reinstall, sign in: history is back; plus the four checks in `femmie/specs/backup-finish.md` ("Owner test"). Note every screen that looks wrong (D-011)
+  - Lock on, close, reopen, Face ID, Today; export JSON to Files; the range on Today
+  - Large titles on all three tabs collapse on scroll; Settings and Backup steps push and swipe back; Export and delete open as native sheets (D-044, D-045)
+  - Dark mode on every tab (D-046); share the season card; make a doctor report PDF with many cycles; open the yearly recap
+- [ ] Review of 2026-12-11 (Opus), fixes on branch `fix/review-2026-12-11` (not a PR yet; another session). Open until it is merged:
+  - `privacyCopy.ts` claims "Never your password": drop the claim and name both key stores
+  - The Android export file stays in the cache: delete the share file on return or after 60 seconds
+  - Yearly recap: the guard test and the "between" months are wrong; fix and test them
+- [ ] Clean up local branches and worktrees of merged PRs (`git worktree list`, `git branch --merged main`)
 
 ## 2. Gate 1: backup safe for strangers
 - [ ] Owner: check Supabase "Max rows" is 500 or more
 - [ ] Owner: buy `officinastudios.be`; create a Resend account; add Resend's DNS records for `mail.officinastudios.be` (company domain: owner or the coordinator in `officina-site`); set Supabase custom SMTP to Resend and put `{{ .Token }}` in the confirm and reset templates (D-019, D-022)
 - [ ] Build the email launch gate: confirm and reset with a 6-digit code, "Change password" rebuilt (`femmie/specs/email-launch-gate.md`, D-019). Starts once the SMTP works. Opus review (auth)
-- [ ] Keep-alive: one more green run (Monday 2026-12-07), then this gate item is done
 - [ ] Before the first sale: Hourbolt moves out of `xftklvzkkbwwlbzbfysi` (`femmie/specs/own-supabase-project.md`, D-020; the Hourbolt side belongs to the Hourbolt session), then Femmie drops `activities`/`sessions` and the `login_kept` path
 
 ## 3. Product build order (D-029) and Gate 2: free-tier promises
-- [ ] Doctor report PDF made on the phone (D-029 step 3): spec and mockup approved (`docs/doctor-report-spec`, D-032, D-034); next: handbook check, build. Describe, never diagnose
+- [x] Doctor report PDF made on the phone (D-029 step 3, #65; follow-ups in 3b). Describe, never diagnose
 - [ ] Write period days to Apple Health and Health Connect, as the permission text promises (D-026): spec done (`docs/health-write-spec`, D-033, D-035); next: device spike with the new library, mockup, build, device test
 - [ ] Replace `react-native-health` with `@kingstinct/react-native-healthkit` 5.x (D-033); part of the Apple Health write build
 - [ ] Owner: test HealthKit and Health Connect on a real device (F2-09, F5-27)
@@ -43,7 +51,7 @@ In order. The road to the first paying customer: `docs/ROAD-TO-REVENUE.md`. Deci
 - [x] Doctor report PDF (D-029, D-032, D-034, #65, 899 tests)
 - [x] Yearly recap (D-049, #66, 950 tests)
 - [ ] Doctor report follow-ups: 10-page cap, many-cycle PDF check on a phone, Android
-- [ ] Build in this order, one PR each, through the handbook: 1 tokens and contrast, 2 button family, 3 icon set, 4 daily log (stepper stays), 5 Card + SettingsRow + You, 6 Today, 7 Calendar, 8 shell (tabs, Sheet, back link), 9 ground and token adoption, 10 dark mode (own spec)
+- [x] Redesign build order 1 to 10 (tokens to dark mode): all merged, #50 to #62
 - [ ] Fix the code mismatches from `flows.md`: ring label says "Open today's log" but opens the Calendar; a Calendar row ignores the tapped date; "update" wipes the day's earlier answers
 
 ## 4. Gate 3: money
