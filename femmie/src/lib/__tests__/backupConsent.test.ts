@@ -62,5 +62,5 @@ it('shows the hint only while the switch is off', () => {
 });
 
 it('points at the https privacy policy', () => {
-  expect(PRIVACY_POLICY_URL).toBe('https://femmie.vercel.app/privacy');
+  expect(PRIVACY_POLICY_URL).toBe('https://femmie-officina.vercel.app/privacy');
 });

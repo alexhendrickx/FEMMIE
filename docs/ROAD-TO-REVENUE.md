@@ -34,7 +34,7 @@ Exit criteria:
 - [ ] Owner test of build 11 passed (the four checks in `femmie/specs/backup-finish.md`, plus the
       build 10 reinstall test). Every screen that looked wrong is listed in one fix task.
 - [ ] `femmie-site`: `feat/officina-studios-endorsement` (which contains the initial site and the
-      privacy policy) pushed and merged into `main`; https://femmie.vercel.app serves it from
+      privacy policy) pushed and merged into `main`; https://femmie-officina.vercel.app (Vercel team officina-studios) serves it from
       `main` and shows the endorsement line.
 - [ ] Empty branches cleaned up: the two `worktree-agent-*` branches (`docs/backup-finish-spec` is gone).
 
