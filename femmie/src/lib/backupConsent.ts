@@ -7,7 +7,7 @@
 /** Date of the privacy policy text the user agreed to. Bump it when that text changes. */
 export const BACKUP_POLICY_VERSION = '2026-11-29';
 
-export const PRIVACY_POLICY_URL = 'https://femmie.vercel.app/privacy';
+export const PRIVACY_POLICY_URL = 'https://femmie-officina.vercel.app/privacy';
 
 export interface BackupConsent {
   /** When the user switched consent on and submitted, as an ISO 8601 string. */

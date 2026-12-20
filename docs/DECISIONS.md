@@ -21,6 +21,12 @@
 D-001 to D-011 come from the backup decision round on 2026-12-04; D-012 to D-015 from the follow-up round for `femmie/specs/backup-finish.md`; D-016 to D-031 from the road-to-revenue rounds on 2026-12-05; D-032 to D-035 from the spec round on 2026-12-06; D-036 to D-039 from the iOS redesign round (`femmie/specs/ios-redesign.md`, branch `docs/screen-flows`). It resolved the open
 questions in `femmie/specs/encrypted-backup.md` after PR #31 had already put the backup on `main`.
 
+### D-053 · Privacy policy lives at femmie-officina.vercel.app, contact info@ambacto.be · 2026-12-19
+- **Decision:** The policy and support pages are hosted free on the studio's Vercel team as project `femmie-officina` (https://femmie-officina.vercel.app). The contact email on both pages is info@ambacto.be. Legal name and address stay placeholders until the studio's KBO name and address are fixed.
+- **Why:** femmie.vercel.app belongs to someone else. Femmie gets no store launch (2026-12-18); the page only has to serve the current tester.
+- **Options considered:** femmie-officina.vercel.app (chosen, free); a subdomain of officinastudios.be (not bought yet); own gmail or wait for hello@officinastudios.be as contact (owner chose info@ambacto.be).
+- **Applies to:** `PRIVACY_POLICY_URL`, femmie-marketing `site.ts`
+
 ### D-049 · The shared yearly recap band is blurred to months · 2026-12-11
 - **Decision:** On the shared recap card, each month shows its most common season. The private in-app recap keeps the day-by-day band.
 - **Why:** A band with one slot per day lets a viewer read when each season fell. Months keep the look and hide the timing.

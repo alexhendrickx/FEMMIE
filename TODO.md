@@ -60,6 +60,8 @@ State of 2026-12-11: app PRs #35 to #66 are all merged on `main`. Only #67 (buil
 - [ ] Paywall and entitlement: StoreKit and Play Billing, server receipt check before a backup upload, TestFlight users grandfathered (D-017, `femmie/specs/research-keychain-and-billing.md`). Mockup first, Opus review (money)
 
 ## 5. Gate 4: legal and store listing
+- [ ] Owner: host the policy at https://femmie-officina.vercel.app (femmie.vercel.app is not ours): merge site PR #1, import `alexhendrickx/femmie-marketing` on the Vercel team as project `femmie-officina`, check `/privacy` loads, then merge this app fix and ship it in the next TestFlight build. If the Vercel domain comes out different, change `PRIVACY_POLICY_URL` and the site fallback to match first
+- [ ] Owner: fill legal name and address in `femmie-site/src/content/site.ts` (contact email is info@ambacto.be since 2026-12-19); until then the policy shows "[legal name]" and "[address]"
 - [ ] Owner: say "go" for the site: fix the privacy policy and support page from `docs/legal/claims-check.md` (including the legacy sign-in exception, D-025) and set the prices to D-027/D-028 in `femmie-site/src/content/site.ts`
 - [ ] Owner: lawyer yes or no (lifetime terms under Belgian consumer law, privacy policy)
 - [ ] Privacy nutrition label, listing copy, six screenshots with demo data, review notes on the encrypted backup (5.1.3(ii))
