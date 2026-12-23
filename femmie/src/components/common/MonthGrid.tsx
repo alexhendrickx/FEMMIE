@@ -143,7 +143,7 @@ function Day({ cell, pick, selected, onSelect }: { cell: GridCell; pick: boolean
   );
 }
 
-const LEGEND: Array<{ state: Exclude<DayState, null>; swatch: ViewStyle }> = [
+const LEGEND: { state: Exclude<DayState, null>; swatch: ViewStyle }[] = [
   { state: 'confirmed', swatch: { backgroundColor: colors.periodConfirmed } },
   { state: 'predicted', swatch: { borderWidth: 2, borderStyle: 'dashed', borderColor: colors.link } },
   { state: 'fertile', swatch: { backgroundColor: colors.fertileAccent, borderWidth: 1, borderColor: colors.fertile } },

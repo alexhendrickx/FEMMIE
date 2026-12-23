@@ -5,24 +5,7 @@
 import fs from 'fs';
 import path from 'path';
 
-jest.mock('react-native-libsodium', () => require('libsodium-wrappers-sumo'));
-
-const mockKeychain = new Map<string, string>();
-jest.mock('expo-secure-store', () => ({
-  WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'x',
-  getItemAsync: jest.fn(async (k: string) => mockKeychain.get(k) ?? null),
-  setItemAsync: jest.fn(async (k: string, v: string) => void mockKeychain.set(k, v)),
-  deleteItemAsync: jest.fn(async (k: string) => void mockKeychain.delete(k)),
-}));
-jest.mock('@react-native-async-storage/async-storage', () => ({
-  __esModule: true,
-  default: {
-    getAllKeys: jest.fn(async () => ['femmie-installed']),
-    setItem: jest.fn(async () => {}),
-  },
-}));
-
-import sodium from 'libsodium-wrappers-sumo';
+import sodium, { ready, from_base64, base64_variants } from 'libsodium-wrappers-sumo';
 import {
   decryptRow,
   deriveCredentials,
@@ -42,6 +25,23 @@ import {
 import { PAD_BLOCK } from '../../lib/backupMerge';
 import { decodeRecoveryCode } from '../../lib/recoveryCode';
 import type { BackupRecord } from '../../types/backup';
+jest.mock('react-native-libsodium', () => jest.requireActual('libsodium-wrappers-sumo'));
+
+const mockKeychain = new Map<string, string>();
+jest.mock('expo-secure-store', () => ({
+  WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'x',
+  getItemAsync: jest.fn(async (k: string) => mockKeychain.get(k) ?? null),
+  setItemAsync: jest.fn(async (k: string, v: string) => void mockKeychain.set(k, v)),
+  deleteItemAsync: jest.fn(async (k: string) => void mockKeychain.delete(k)),
+}));
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  __esModule: true,
+  default: {
+    getAllKeys: jest.fn(async () => ['femmie-installed']),
+    setItem: jest.fn(async () => {}),
+  },
+}));
+
 
 const b64url = (b: Uint8Array) =>
   Buffer.from(b).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -51,14 +51,14 @@ const PASSWORD = 'correct horse battery staple';
 const BK = new Uint8Array(32).fill(7);
 
 beforeAll(async () => {
-  await sodium.ready;
+  await ready;
 });
 beforeEach(() => mockKeychain.clear());
 
 describe('known-answer vector', () => {
   it('derives the pinned login secret and KEK', async () => {
     const c = await deriveCredentials(EMAIL, PASSWORD);
-    expect(c.salt).toBe(Buffer.from(sodium.from_base64('hdU-QuwyInc5r8Q7P6hbUA', sodium.base64_variants.URLSAFE_NO_PADDING)).toString('base64'));
+    expect(c.salt).toBe(Buffer.from(from_base64('hdU-QuwyInc5r8Q7P6hbUA', base64_variants.URLSAFE_NO_PADDING)).toString('base64'));
     expect(c.loginSecret).toBe('KW78YpD2hbUA_dzlhmc5yeI8Z31mL-Mju82Ez6RHlxA');
     expect(c.loginSecret).toHaveLength(43);
     expect(b64url(c.kek)).toBe('I0ebhJ_oL0ZvXpN0-qmscD1_VyKLF3wS64faBZ-5SPE');

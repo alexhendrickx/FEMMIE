@@ -1,3 +1,6 @@
+import { Platform } from 'react-native';
+import type { File } from 'expo-file-system';
+import { shareCacheFile } from '../shareCacheFile';
 const mockFiles = new Map<string, string>();
 
 jest.mock('expo-file-system', () => ({ File: class {} }));
@@ -12,9 +15,6 @@ jest.mock('../appLockAuth', () => ({
   withAuthSuspended: async (fn: () => Promise<unknown>) => fn(),
 }));
 
-import { Platform } from 'react-native';
-import type { File } from 'expo-file-system';
-import { shareCacheFile } from '../shareCacheFile';
 
 const URI = 'file:///cache/x.txt';
 let writeFails = false;

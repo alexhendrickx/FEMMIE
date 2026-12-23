@@ -1,3 +1,11 @@
+import * as fs from 'fs';
+import * as path from 'path';
+import { Platform } from 'react-native';
+import { exportData } from '../dataExport';
+import { deleteExportLeftovers } from '../exportCleanup';
+import { useLogStore } from '../../store/logStore';
+import { useAppLockStore } from '../../store/appLockStore';
+import { File } from 'expo-file-system';
 const mockFiles = new Map<string, string>();
 const mockOps: string[] = [];
 let mockCacheList: unknown[] = [];
@@ -54,13 +62,6 @@ jest.mock('../secureStorage', () => ({
   encryptedWritesSettled: async () => {},
 }));
 
-import * as fs from 'fs';
-import * as path from 'path';
-import { Platform } from 'react-native';
-import { exportData } from '../dataExport';
-import { deleteExportLeftovers } from '../exportCleanup';
-import { useLogStore } from '../../store/logStore';
-import { useAppLockStore } from '../../store/appLockStore';
 
 beforeEach(() => {
   mockFiles.clear();
@@ -89,7 +90,7 @@ it('writes the file, shares it, then deletes it', async () => {
 
 it('keeps the shield suspended around the whole write-and-share', async () => {
   const spy = jest
-    .spyOn(require('../appLockAuth'), 'withAuthSuspended')
+    .spyOn(jest.requireMock<typeof import('../appLockAuth')>('../appLockAuth'), 'withAuthSuspended')
     .mockImplementation(async (fn: unknown) => {
       mockOps.push('suspend');
       return (fn as () => Promise<unknown>)();
@@ -101,7 +102,6 @@ it('keeps the shield suspended around the whole write-and-share', async () => {
 });
 
 it('deletes leftovers from a crashed export first', async () => {
-  const { File } = require('expo-file-system');
   mockCacheList = [new File('femmie-export-2026-01-01.json'), new File('other.txt')];
   await exportData('json');
   expect(mockOps).toContain('delete:femmie-export-2026-01-01.json');
@@ -148,8 +148,7 @@ describe('Android share sheet', () => {
   it('the next cleanup removes it', async () => {
     Object.defineProperty(Platform, 'OS', { value: 'android' });
     await exportData('json');
-    const { File } = require('expo-file-system');
-    mockCacheList = [...mockFiles.keys()].map((uri) => new File(uri.split('/').pop()));
+    mockCacheList = [...mockFiles.keys()].map((uri) => new File(uri.split('/').pop() as string));
     deleteExportLeftovers();
     expect(mockFiles.size).toBe(0);
   });

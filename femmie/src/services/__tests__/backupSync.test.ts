@@ -3,6 +3,24 @@
  * libsodium (WASM). Phones are simulated by swapping the Keychain, the stores and the
  * session; the server is shared.
  */
+import { AppState } from 'react-native';
+import { ready } from 'libsodium-wrappers-sumo';
+import { server } from '../../testing/fakeBackend';
+import { startAutoBackup, syncNow, whenSyncIdle } from '../backupSync';
+import {
+  decryptRow,
+  dropBackupKeyFromMemory,
+  encryptRecord,
+  forgetBackupKey,
+  keyId,
+  loadBackupKey,
+  rowId,
+  storeBackupKey,
+} from '../backupCrypto';
+import { useBackupStore } from '../../store/backupStore';
+import { useLogStore } from '../../store/logStore';
+import type { DailyLog } from '../../types/logging';
+import type { BackupRecord } from '../../types/backup';
 const mockAsync = new Map<string, string>([['femmie-installed', '1']]);
 const mockKeychainRef = { current: new Map<string, string>() };
 const mockSodiumRef = { available: true };
@@ -30,33 +48,15 @@ jest.mock('expo-secure-store', () => ({
   setItemAsync: jest.fn(async (k: string, v: string) => void mockKeychainRef.current.set(k, v)),
   deleteItemAsync: jest.fn(async (k: string) => void mockKeychainRef.current.delete(k)),
 }));
-jest.mock('../supabase', () => ({ supabase: require('../../testing/fakeBackend').fakeSupabase }));
+jest.mock('../supabase', () => ({ supabase: jest.requireActual('../../testing/fakeBackend').fakeSupabase }));
 jest.mock('react-native-libsodium', () => {
-  const sumo = require('libsodium-wrappers-sumo');
+  const sumo = jest.requireActual('libsodium-wrappers-sumo');
   return new Proxy(
     {},
     { get: (_t, prop) => (mockSodiumRef.available && prop !== 'default' ? sumo[prop] : undefined) },
   );
 });
 
-import { AppState } from 'react-native';
-import sodium from 'libsodium-wrappers-sumo';
-import { server } from '../../testing/fakeBackend';
-import { startAutoBackup, syncNow, whenSyncIdle } from '../backupSync';
-import {
-  decryptRow,
-  dropBackupKeyFromMemory,
-  encryptRecord,
-  forgetBackupKey,
-  keyId,
-  loadBackupKey,
-  rowId,
-  storeBackupKey,
-} from '../backupCrypto';
-import { useBackupStore } from '../../store/backupStore';
-import { useLogStore } from '../../store/logStore';
-import type { DailyLog } from '../../types/logging';
-import type { BackupRecord } from '../../types/backup';
 
 const BK = new Uint8Array(32).fill(7);
 const USER = { id: 'u1', email: 'a@b.co', secret: 's' };
@@ -137,7 +137,7 @@ function switchTo(phone: Phone): void {
 }
 
 beforeAll(async () => {
-  await sodium.ready;
+  await ready;
 });
 
 beforeEach(() => {

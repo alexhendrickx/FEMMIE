@@ -2,10 +2,13 @@
  * The backup store holds the email address and the dates of logged days, so it must
  * reach AsyncStorage encrypted. Mocks mirror healthStore.test.ts.
  */
+import { ready } from 'libsodium-wrappers-sumo';
+import { useBackupStore, migrateBackupState, recordBackupConsent } from '../backupStore';
+import { encryptedWritesSettled } from '../../services/secureStorage';
 const mockMem = new Map<string, string>();
 
 // Real libsodium (WASM), so "encrypted" means encrypted and not the dev base64 fallback.
-jest.mock('react-native-libsodium', () => require('libsodium-wrappers-sumo'));
+jest.mock('react-native-libsodium', () => jest.requireActual('libsodium-wrappers-sumo'));
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
@@ -21,12 +24,9 @@ jest.mock('expo-secure-store', () => ({
   deleteItemAsync: jest.fn(async () => {}),
 }));
 
-import sodium from 'libsodium-wrappers-sumo';
-import { useBackupStore, migrateBackupState, recordBackupConsent } from '../backupStore';
-import { encryptedWritesSettled } from '../../services/secureStorage';
 
 beforeAll(async () => {
-  await sodium.ready;
+  await ready;
 });
 
 beforeEach(() => {

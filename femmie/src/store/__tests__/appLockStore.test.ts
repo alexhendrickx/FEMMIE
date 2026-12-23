@@ -1,3 +1,5 @@
+import * as fs from 'fs';
+import { useAppLockStore, useAppLockRead, APP_LOCK_KEY } from '../appLockStore';
 const mockMem = new Map<string, string>();
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
@@ -9,7 +11,6 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   },
 }));
 
-import { useAppLockStore, useAppLockRead, APP_LOCK_KEY } from '../appLockStore';
 
 describe('appLockStore', () => {
   it('is off by default', () => expect(useAppLockStore.getState().enabled).toBe(false));
@@ -30,7 +31,7 @@ describe('appLockStore', () => {
   });
 
   it('keeps the setting out of the backup and the encrypted log store', () => {
-    const log = require('fs').readFileSync(require.resolve('../logStore'), 'utf8');
+    const log = fs.readFileSync(require.resolve('../logStore'), 'utf8');
     expect(log).not.toMatch(/appLock/i);
   });
 });

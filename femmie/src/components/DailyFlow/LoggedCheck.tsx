@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing } from 'react-native';
 import Svg, { Circle, G, Path } from 'react-native-svg';
 import { colors } from '../../theme/colors';
@@ -20,7 +20,7 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  * shows complete at once. Colours: `link` on a soft track, the same value as the call to action.
  */
 export function LoggedCheck() {
-  const progress = useRef(new Animated.Value(0)).current;
+  const [progress] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     let cancelled = false;

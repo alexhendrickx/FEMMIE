@@ -21,7 +21,7 @@ async function load(getItem: () => Promise<string | null>): Promise<Mod> {
   jest.resetModules();
   mockGetItem.mockReset().mockImplementation(getItem);
   mockSetItem.mockClear();
-  const mod = require('../appLockStore') as Mod;
+  const mod = jest.requireActual('../appLockStore') as Mod;
   await new Promise((r) => setImmediate(r));
   return mod;
 }

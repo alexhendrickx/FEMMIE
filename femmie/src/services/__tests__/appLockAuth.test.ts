@@ -1,3 +1,4 @@
+import { authenticate, getEnrolledLevel, isAuthBusy } from '../appLockAuth';
 const mockAuthenticate = jest.fn();
 const mockLevel = jest.fn();
 jest.mock('expo-local-authentication', () => ({
@@ -7,7 +8,6 @@ jest.mock('expo-local-authentication', () => ({
   supportedAuthenticationTypesAsync: jest.fn(),
 }));
 
-import { authenticate, getEnrolledLevel, isAuthBusy } from '../appLockAuth';
 
 beforeEach(() => {
   mockAuthenticate.mockReset();
