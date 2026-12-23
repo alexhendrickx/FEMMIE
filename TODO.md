@@ -16,6 +16,8 @@ State of 2026-12-11: app PRs #35 to #66 are all merged on `main`. Only #67 (buil
   - `privacyCopy.ts` claims "Never your password": drop the claim and name both key stores
   - The Android export file stays in the cache: delete the share file on return or after 60 seconds
   - Yearly recap: the guard test and the "between" months are wrong; fix and test them
+- [ ] Owner: the Supabase project `femmie` was paused (INACTIVE) on 2026-12-20 while the keep-alive succeeded on 2026-12-17. Check whether someone paused it, else restore it; backup fails for testers until then (review 2026-12-20, item 5)
+- [ ] Review of 2026-12-20 (#79): 12 improvements in `docs/reviews/verbeteringen.md`. First: ship the old sign-in removal (#1), never treat an unreadable store as empty (#6), start the daily flow from saved answers (#7)
 - [ ] Clean up local branches and worktrees of merged PRs (`git worktree list`, `git branch --merged main`)
 
 ## 2. Gate 1: backup safe for strangers
