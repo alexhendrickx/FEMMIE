@@ -59,7 +59,7 @@ appId: com.femmie.app
       - assertVisible: "Share..."
       - assertVisible: "Year card: .*"
       - assertVisible: "This page stays on your phone."
-      - assertVisible: "Made on your phone. No dates, no numbers."
+      - assertVisible: "Made on your phone. No days, no counts."
       - assertVisible: "Days logged.*"
       - takeScreenshot: recap-02-recap
       # 8. Share draws the card, saves a temp file and opens the share sheet.

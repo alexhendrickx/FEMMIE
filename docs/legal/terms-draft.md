@@ -21,7 +21,7 @@ You must be 16 or older. If you are younger, you need a parent or guardian to ag
 
 You can use Femmie without an account. Backup needs an email address and a password.
 
-Your password never unlocks anything on our side. We cannot reset it and we cannot open your backup. If you lose your password and your recovery code, nobody can recover your backup. Keep them safe. This is by design, and we cannot make exceptions.
+We cannot reset your password and we cannot open your backup. Your phone turns your password into a sign-in code, and we only get that code. The one exception is the "Sign in the old way" option for accounts made before backup existed: it sends your password to our sign-in provider once, as older versions of Femmie did, and then replaces it with the sign-in code. If you lose your password and your recovery code, nobody can recover your backup. Keep them safe. This is by design, and we cannot make exceptions.
 
 You can delete your backup and account in the app at any time. See the privacy policy at [link] for what that removes.
 

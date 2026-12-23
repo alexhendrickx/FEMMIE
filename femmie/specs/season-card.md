@@ -76,7 +76,7 @@ Flow table, also the Maestro script (`.maestro/season-card.yaml`).
 | 4 | Switch "Show mood line" off | The card shows only the look and the name; with both off the button is disabled and the sheet says "Choose at least one" |
 | 5 | Switch "Dark card" on | The preview redraws in the dark set |
 | 6 | Tap "Share..." | The card is rendered at full size, saved to a temp file, and the iOS share sheet opens (`expo-sharing`) |
-| 7 | Pick an app or "Save Image", or dismiss | The temp file is deleted when the sheet closes, also on dismiss and on error |
+| 7 | Pick an app or "Save Image", or dismiss | The temp file is deleted when the sheet closes, also on dismiss and on error (Android: on the return to Femmie or after 60 s, D-051) |
 | 8 | Tap "Cancel" or swipe the sheet down | Nothing is rendered or written; no image exists |
 
 The choices are not remembered: the sheet opens with name and mood on and the system scheme, each time. She always sees a preview before anything is shared, so nothing is shared by accident.
@@ -153,5 +153,7 @@ Partner sharing (later, D-047); a feed, friends or any social graph; posting to 
 - A logged day is a day with a log; the one placeholder log onboarding seeds for the stated last period does not count toward the 60.
 - 20 to 31 December shows this year, January shows last year (local dates). Settings, "Your data" shows one "Your year in seasons" row per year with 60 or more logged days, newest first.
 - Each day of the band is judged as it was that day (only the period starts up to that day), so the band matches what the Today row showed then. Days before her first period are an empty track.
-- The recap is a screen on the You stack; it keeps no state of its own and writes nothing. The share file is `femmie-recap.png`, deleted on every exit, with the same PNG metadata gate as the season card.
-- Decided (D-049): the shared band is blurred to months. Each month takes its most common season (`blurByMonth`), so no day-level timing can be read off it. The private in-app recap keeps the day band.
+- The recap is a screen on the You stack; it keeps no state of its own and writes nothing. The share file is `femmie-recap.png`, deleted on every exit (Android: on the return to Femmie or after 60 s, D-051), with the same PNG metadata gate as the season card.
+- Decided (D-049): the shared band is blurred to months. Each month takes its most common season (`blurByMonth`), so no day-level timing can be read off it.
+- Decided (D-050, owner 2026-12-11): before the blur, "between" days count as no season (`shareBand`). After the blur every empty stretch takes a neighbour's season: a gap in the middle or at the end takes the season before it, a gap at the start takes the season after it, so the card never shows a gap, which could only mean missed periods. A month where most days have no real season counts as empty before the carry-over, so a few days after a gap cannot mark where it ended. A year with no season at all cannot be shared: the screen hides Share (assumption: it reveals least). The in-app preview draws the same band; the private counts stay in the app. A guard in `seasonPrivacy.test.ts` fails if `RecapCard` draws from anything but `shareBand`.
+- Open: D-049 says the private in-app recap keeps the day band, but `RecapScreen` shows only the blurred card and the counts. A day band on the private screen is a follow-up, not built.

@@ -108,7 +108,7 @@ Entry point: You → Settings → **Backup** section (replaces "Account"). The f
   - "Your logs are encrypted on this phone before they are sent."
   - "We can't read your backup. Resetting your password by email does not unlock it."
   - "Apple Health data and app settings stay on this phone."
-- Fields: "Email", "Password" (helper: "At least 10 characters. Your password never leaves this phone."), "Repeat password"
+- Fields: "Email", "Password" (helper: "At least 10 characters. Your phone turns it into a sign-in code, and we never get the password itself, unless you choose \"Sign in the old way\"."), "Repeat password"
 - Notice above the button: "If you forget your password, only your recovery code can unlock your backup. You get it on the next screen."
 - Button: "Turn on backup". While working: "Securing your backup…"
 - Link: "I already have a backup"
@@ -188,7 +188,7 @@ Entry point: You → Settings → **Backup** section (replaces "Account"). The f
 ### Privacy screen
 Rendered from a pure `privacyCopy(state)` so tests can check every variant. `state` is `'none'` (no session and no known backup), `'on'` (backup enabled on this phone) or `'paused'` (a session or a known backup exists, but this phone is not backing up).
 - "What Femmie stores": the four rows stay. "Encryption key" stays "Your personal data key, kept in the iOS Keychain on this phone. We never receive it." (true: the device key is never uploaded).
-- New row there: "Backup key" / "Only if you turn on backup. A second key that locks your backup. It leaves this phone only after it is locked with your password and with your recovery code, so we can't use it."
+- New row there: "Backup key" / "Only if you turn on backup. A second key that locks your backup. It leaves this phone only after it is locked with your password, and with your recovery code if you create one, so we can't use it." (Matches `privacyCopy.ts`. Accounts that chose "Sign in the old way" are the exception: see E12 and the note under Keys and derivation.)
 - "Where it lives":
   - "On this phone, encrypted" / "Everything you log is stored on this phone, encrypted with your key."
   - `none`: "Backup: off" / "Nothing is uploaded. If you turn on backup in Settings, your logs are encrypted on this phone first and only the encrypted copy is sent."
@@ -197,7 +197,7 @@ Rendered from a pure `privacyCopy(state)` so tests can check every variant. `sta
   - Pill: "🔒 Encryption active" when `isEncryptionReady()` is true, else "⚠️ Encryption key not loaded". Today the pill reads `keyReady`, which nothing ever sets, so it is always wrong.
 - New section "What our server can see":
   - `none`: "Nothing. Without backup, this phone sends our server nothing."
-  - `on` and `paused`, three rows: "Your email address." / "Encrypted entries it can't read: how many, how big, and when your phone sent them." / "Never your password, your recovery code or your keys."
+  - `on` and `paused`, three rows: "Your email address." / "Encrypted entries it can't read: how many, how big, and when your phone sent them." / "Never your recovery code or a key it can use. It gets a sign-in code your phone makes from your password, not the password itself, unless you chose \"Sign in the old way\"."
   - In every state: "If you lose both your password and your recovery code, nobody can recover your backup."
 - "Legal access to your data": "If we receive a legal request (subpoena, court order): if you have never turned on backup, there is nothing on our servers to hand over. If you have, we could only hand over your email address and encrypted entries we can't read."
 - "Delete your data": "You can remove everything: your cycle history, health logs and settings on this phone and, if backup is on, your backup. Deleting a backup needs a connection. Your account is deleted with it, unless another of our apps uses the same sign-in."
@@ -213,7 +213,7 @@ Rendered from a pure `privacyCopy(state)` so tests can check every variant. `sta
 ## Data and API
 
 ### Keys and derivation
-Why split derivation: the server needs something to check at login, and the phone needs a key the server never sees. Deriving both from one Argon2id pass gives one password to remember while the server only learns the login half. Bitwarden derives its login hash and its vault key from one master password in the same way.
+Why split derivation: the server needs something to check at login, and the phone needs a key the server never sees. Deriving both from one Argon2id pass gives one password to remember while the server only learns the login half. The one exception is `legacySignIn` (E12): the typed password reaches Supabase Auth once, and the KEK can be derived from it (the salt comes from the email, not from a secret). For that sign-in, "the server cannot unlock BK" holds only because the password is replaced and not kept, not because the server could not do it. Bitwarden derives its login hash and its vault key from one master password in the same way.
 
 ```
 email'      = email.trim().toLowerCase()

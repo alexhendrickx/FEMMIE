@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { PixelRatio, StyleSheet, Text, View, useColorScheme } from 'react-native';
 import type Svg from 'react-native-svg';
 import { extractPeriodStarts } from '../../lib/cycle';
-import { RECAP_COPY, recapCardLabel, recapSummary, seasonsOfYear } from '../../lib/recap';
+import { RECAP_COPY, canShareBand, recapCardLabel, recapSummary, seasonsOfYear } from '../../lib/recap';
 import { RECAP_H, RECAP_W } from '../../lib/recapCard';
 import { SEASON_COPY, SEASON_IDS } from '../../lib/season';
 import { captureSvgPng, shareRecapImage } from '../../services/seasonShare';
@@ -62,6 +62,7 @@ export function RecapScreen({ year }: Props) {
 
   // One point is `ratio` pixels, so a card of 1080 / ratio points is a 1080 px wide image.
   const captureWidth = RECAP_W / PixelRatio.get();
+  const shareable = canShareBand(days, year);
   const seasonRows = SEASON_IDS.filter((s) => summary.seasonDays[s] > 0);
 
   return (
@@ -70,9 +71,13 @@ export function RecapScreen({ year }: Props) {
         <RecapCard year={year} days={days} scheme={scheme} width={PREVIEW_WIDTH} idPrefix="p" />
       </View>
       <ErrorLine>{error}</ErrorLine>
-      <Button label={RECAP_COPY.share} onPress={() => void share()} busy={busy} />
-      <Text style={styles.hint}>{RECAP_COPY.shareNote}</Text>
-      <Text style={styles.hint}>{RECAP_COPY.outside}</Text>
+      {shareable ? (
+        <>
+          <Button label={RECAP_COPY.share} onPress={() => void share()} busy={busy} />
+          <Text style={styles.hint}>{RECAP_COPY.shareNote}</Text>
+          <Text style={styles.hint}>{RECAP_COPY.outside}</Text>
+        </>
+      ) : null}
 
       <Card style={styles.numbers}>
         <Text style={styles.heading}>{RECAP_COPY.private}</Text>

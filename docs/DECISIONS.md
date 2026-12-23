@@ -27,6 +27,30 @@ questions in `femmie/specs/encrypted-backup.md` after PR #31 had already put the
 - **Options considered:** femmie-officina.vercel.app (chosen, free); a subdomain of officinastudios.be (not bought yet); own gmail or wait for hello@officinastudios.be as contact (owner chose info@ambacto.be).
 - **Applies to:** `PRIVACY_POLICY_URL`, femmie-marketing `site.ts`
 
+### D-052 · Remove the old sign-in; the old account moves with a new password · 2026-12-11
+- **Decision:** `legacySignIn` and "Sign in the old way" go, with their copy, tests and spec lines. The rule behind it: no backup key may depend on a password that ever reached the sign-in provider. The one old account therefore moves with a new password (signed-in phone: "Finish setup"; otherwise the empty login is deleted and backup is turned on again), and an account that already holds a backup under the old password starts fresh with a new key. Builds that still show the link are expired in TestFlight; the 90-day limit is the dated guarantee. How, step by step: `specs/remove-legacy-signin.md`. The removal is decided; the route for the old account, the build order around build 14 and the wording about the past are the spec's proposals until the owner approves it.
+- **Why:** For an account that uses the old way, the provider receives the password once, and the key that wraps the backup key can be derived from it (the salt is a hash of the email). "We can't read your backup" then holds only because the password is not kept. The link also shows to every user after a mistyped password, and it would overwrite a Hourbolt login's password.
+- **Options considered:** remove and move the account with a new password (chosen); remove the code and let the account keep its password (the exception stays for that account); keep the path with a note (D-025).
+- **Applies to:** `backupAccount.ts`, `authService.ts`, `backupFlow.ts`, `backupStatus.ts`, `privacyCopy.ts`, `SignInStep.tsx`, `femmie/specs/encrypted-backup.md` E12, claims-check rows 11, 12, 17, 18, terms section 4, the site policy proposal
+- **Decided by:** owner (2026-12-11, via the coordinator session; logged 2026-12-12)
+- **Status:** Active. Supersedes the legacy part of D-025.
+
+### D-051 · Merge round follow-ups from the 2026-12-11 review · 2026-12-11
+- **Decision:** (1) The two false Privacy-screen claims are fixed on `main` before any build goes outside the team: the server line no longer says "Never your password" (the legacy sign-in sends it, D-025), and the key row names the Keychain and the Keystore. (2) On Android a shared file (export, doctor report, season card, recap) is deleted when she comes back to Femmie or after 60 seconds while Femmie stays open (otherwise at the next cold start), instead of at the next cold start (`services/shareCacheFile.ts`). (3) Build 14 is made from `main` right after #65 merges, and the iPhone checks in `docs/merge-order-2026-12-11.md` run on it.
+- **Why:** An Opus review of #37, #42 and #66 found these. Femmie has no Android build out, so (2) exposes no user yet.
+- **Options considered:** fix on `main` (chosen); fix inside the stacked PRs (would mean re-pushing every PR above them).
+- **Applies to:** `femmie/src/lib/privacyCopy.ts`, `femmie/src/services/shareCacheFile.ts`, `docs/merge-order-2026-12-11.md`
+- **Decided by:** owner
+- **Status:** Active
+
+### D-050 · The shared recap hides missing periods; #66 waits for a guard test · 2026-12-11
+- **Decision:** On the shared yearly recap card only, "between" days (a late or missing period) count as no season, and every empty stretch then takes a neighbour's season: a gap in the middle or at the end takes the season before it, a gap at the start the season after it (`shareBand`). A year with no season stays empty. The in-app preview shows the same band; only the counts stay private. A year with no season at all cannot be shared. #66 merges only after this and a guard test that fails if `RecapCard` stops drawing from `shareBand`.
+- **Why:** Even blurred to months, a run of "no period from May to December" on a shared image can hint at a pregnancy. The month blur (D-049) had no test on the card itself. An empty gap would still read as missed periods, so the owner chose to carry the neighbouring season over it (2026-12-11). Accepted limit: the blur is per month, so one off-colour month after a carried run can still show roughly when a gap ended.
+- **Options considered:** carry the neighbouring season over the gap (chosen); leave the gap empty (still reveals it); keep drawing them; merge #66 now and fix on `main`.
+- **Applies to:** `femmie/src/components/Season/RecapCard.tsx`, `femmie/src/lib/recap.ts` (`shareBand`), PR #66
+- **Decided by:** owner
+- **Status:** Active
+
 ### D-049 · The shared yearly recap band is blurred to months · 2026-12-11
 - **Decision:** On the shared recap card, each month shows its most common season. The private in-app recap keeps the day-by-day band.
 - **Why:** A band with one slot per day lets a viewer read when each season fell. Months keep the look and hide the timing.
@@ -226,7 +250,7 @@ questions in `femmie/specs/encrypted-backup.md` after PR #31 had already put the
 - **Options considered:** keep with a note (chosen); remove the legacy path.
 - **Applies to:** `backupAccount.ts`, `SIGN_IN_COPY.legacyNote`, privacy policy, claims-check #11
 - **Decided by:** owner (via the parallel session)
-- **Status:** Active
+- **Status:** Superseded in part by D-052: the legacy sign-in goes. The rule that the copy must match the code stays.
 
 ### D-024 · Femmie gets a design handbook before new UI · 2026-12-05
 - **Decision:** Before the lock and export screens are built, Femmie gets the studio's design handbook setup (as in Ambacto): `.claude/rules/ui.md`, a building-block guide (one component per job, its file, its guard test), guard tests against hand-rolled copies, and a Design System artifact. New UI reuses blocks first, adjusts one second, and builds new only with a written reason.
