@@ -52,12 +52,7 @@ function tzOffsetMs(instant: Date, timeZone: string): number {
  * "21:00 reminder" fires at 21:00 wherever the user currently is. Resolves the DST
  * offset at the target moment (with one refinement across a DST boundary).
  */
-export function localWallClockToUtc(
-  dayISO: string,
-  hour: number,
-  minute: number,
-  timeZone: string,
-): Date {
+export function localWallClockToUtc(dayISO: string, hour: number, minute: number, timeZone: string): Date {
   const [y, m, d] = dayISO.split('-').map(Number);
   const guess = Date.UTC(y, m - 1, d, hour, minute, 0);
   const offset1 = tzOffsetMs(new Date(guess), timeZone);

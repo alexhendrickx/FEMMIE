@@ -47,7 +47,12 @@ export function TodayScreen({ onLog, onOpenCalendar }: TodayScreenProps) {
       <Text style={styles.date}>{longDate(today)}</Text>
       <CycleSummary onPressRing={onOpenCalendar} />
       {season ? (
-        <SeasonRow season={season} dot={seenReady && showSeasonDot(season, seen)} onPress={openSeason} style={styles.card} />
+        <SeasonRow
+          season={season}
+          dot={seenReady && showSeasonDot(season, seen)}
+          onPress={openSeason}
+          style={styles.card}
+        />
       ) : null}
       <WeekStrip today={today} loggedDates={loggedDates} style={styles.card} />
       <TodayOutlookCard />

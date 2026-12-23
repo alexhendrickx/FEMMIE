@@ -24,22 +24,12 @@ const CHECK = 24;
  * One answer in the daily log. The `card` variant is a single choice (tap, then the step moves on);
  * the `chip` variant is a toggle (several can be picked). Picked: the action colour on the border.
  */
-export function OptionCard({
-  label,
-  selected,
-  onPress,
-  variant = 'card',
-  icon,
-  accessibilityLabel,
-}: OptionCardProps) {
+export function OptionCard({ label, selected, onPress, variant = 'card', icon, accessibilityLabel }: OptionCardProps) {
   const chip = variant === 'chip';
   return (
     <Pressable
       onPress={onPress}
-      style={[
-        chip ? styles.chip : styles.card,
-        selected && (chip ? styles.chipSelected : styles.cardSelected),
-      ]}
+      style={[chip ? styles.chip : styles.card, selected && (chip ? styles.chipSelected : styles.cardSelected)]}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ selected }}

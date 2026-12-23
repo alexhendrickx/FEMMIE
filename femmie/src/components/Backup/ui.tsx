@@ -110,7 +110,15 @@ export function ReadOnlyField({ label, value }: { label: string; value: string }
  * The art. 9 consent row: a native switch, what it means, and a link to the policy. The
  * whole row toggles; the link sits below it so a screen reader can reach both.
  */
-export function ConsentRow({ on, onChange, disabled }: { on: boolean; onChange: (on: boolean) => void; disabled?: boolean }) {
+export function ConsentRow({
+  on,
+  onChange,
+  disabled,
+}: {
+  on: boolean;
+  onChange: (on: boolean) => void;
+  disabled?: boolean;
+}) {
   return (
     <View style={styles.consent}>
       <TouchableOpacity
@@ -196,7 +204,13 @@ const styles = StyleSheet.create({
   readOnly: { justifyContent: 'center', backgroundColor: colors.background },
   readOnlyText: { fontSize: fontSize.button, color: colors.textSecondary },
   linkText: { fontSize: fontSize.body, fontWeight: '600', color: colors.link },
-  consent: { backgroundColor: colors.surface, borderRadius: radius.card, paddingTop: spacing.md, paddingHorizontal: spacing.md, gap: spacing.xs },
+  consent: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.card,
+    paddingTop: spacing.md,
+    paddingHorizontal: spacing.md,
+    gap: spacing.xs,
+  },
   consentRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, minHeight: 44 },
   consentText: { flex: 1, gap: spacing.xs },
   consentTitle: { fontSize: fontSize.body, fontWeight: '600', color: colors.text },

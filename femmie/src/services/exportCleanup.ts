@@ -8,7 +8,10 @@ export const EXPORT_FILE_PREFIX = 'femmie-export-';
 
 /** What cleanup may delete: an export file, a doctor report, or the season card or recap image (fixed names, see `lib/seasonCard` and `lib/recapCard`). */
 const isLeftover = (name: string) =>
-  name.startsWith(EXPORT_FILE_PREFIX) || name.startsWith(REPORT_FILE_PREFIX) || name === CARD_FILE_NAME || name === RECAP_FILE_NAME;
+  name.startsWith(EXPORT_FILE_PREFIX) ||
+  name.startsWith(REPORT_FILE_PREFIX) ||
+  name === CARD_FILE_NAME ||
+  name === RECAP_FILE_NAME;
 
 /**
  * Deletes readable export files, doctor reports and the season card image left in the cache (the app was killed while the share sheet was

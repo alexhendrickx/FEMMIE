@@ -1,12 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { unlockWithRecoveryCode } from '../../services/backupAccount';
-import {
-  canSubmitRecoveryCode,
-  errorLine,
-  formatRecoveryInput,
-  type BackupStep,
-} from '../../lib/backupFlow';
+import { canSubmitRecoveryCode, errorLine, formatRecoveryInput, type BackupStep } from '../../lib/backupFlow';
 import { RECOVERY_ENTRY_COPY } from '../../lib/backupStatus';
 import { ErrorLine, Field, Lead, Screen, Title, monoFont } from './ui';
 import { BackLink } from '../common/BackLink';

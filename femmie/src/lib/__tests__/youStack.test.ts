@@ -1,5 +1,15 @@
 import { popRoutes } from '../nativeStack';
-import { finishSteps, initialYouStack, lockedKey, openBackup, openRecap, openView, pushStep, topIsStep, type YouStack } from '../youStack';
+import {
+  finishSteps,
+  initialYouStack,
+  lockedKey,
+  openBackup,
+  openRecap,
+  openView,
+  pushStep,
+  topIsStep,
+  type YouStack,
+} from '../youStack';
 
 const keys = (s: YouStack) => s.routes.map((r) => r.key);
 const settings = openView(initialYouStack, 'settings');

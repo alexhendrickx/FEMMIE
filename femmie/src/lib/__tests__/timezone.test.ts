@@ -1,10 +1,4 @@
-import {
-  localDayISO,
-  isSameLocalDay,
-  localWallClockToUtc,
-  localDaysBetween,
-  localTodayISO,
-} from '../timezone';
+import { localDayISO, isSameLocalDay, localWallClockToUtc, localDaysBetween, localTodayISO } from '../timezone';
 
 describe('localDayISO', () => {
   test('maps the same instant to different local calendar days by zone', () => {
@@ -98,7 +92,7 @@ describe('localTodayISO', () => {
       expect(localTodayISO(new Date('2026-12-06T22:59:00Z'))).toBe('2026-12-06');
     } finally {
       if (realTZ === undefined) delete process.env.TZ;
-    else process.env.TZ = realTZ;
+      else process.env.TZ = realTZ;
     }
   });
 });

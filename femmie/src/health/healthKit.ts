@@ -46,16 +46,13 @@ export async function requestHealthKitPermissions(): Promise<PermissionStatus> {
   if (!HK) return 'unavailable';
 
   return new Promise((resolve) => {
-    HK.initHealthKit(
-      { permissions: { read: READ_PERMISSIONS, write: WRITE_PERMISSIONS } },
-      (err: unknown) => {
-        if (err) {
-          resolve((err as { message?: string }).message?.includes('entitlement') ? 'unavailable' : 'denied');
-        } else {
-          resolve('granted');
-        }
-      },
-    );
+    HK.initHealthKit({ permissions: { read: READ_PERMISSIONS, write: WRITE_PERMISSIONS } }, (err: unknown) => {
+      if (err) {
+        resolve((err as { message?: string }).message?.includes('entitlement') ? 'unavailable' : 'denied');
+      } else {
+        resolve('granted');
+      }
+    });
   });
 }
 
@@ -94,11 +91,7 @@ export async function readFromHealthKit(
   }
 }
 
-export async function writeToHealthKit(
-  dataTypeId: string,
-  value: number | string,
-  date: Date,
-): Promise<boolean> {
+export async function writeToHealthKit(dataTypeId: string, value: number | string, date: Date): Promise<boolean> {
   const HK = getAppleHealthKit();
   if (!HK) return false;
 
@@ -125,7 +118,10 @@ function readQuantity(
 ): Promise<HealthReadResult> {
   return new Promise((resolve) => {
     (HK as unknown as Record<string, HKReadFn>)[method](options, (err, results) => {
-      if (err || !results) { resolve({ dataTypeId, samples: [] }); return; }
+      if (err || !results) {
+        resolve({ dataTypeId, samples: [] });
+        return;
+      }
       const samples: HealthSample[] = results.map((r) => ({
         dataTypeId,
         value: r.value ?? r.quantity,
@@ -142,7 +138,10 @@ function readQuantity(
 function readSleep(HK: HKBridge, options: HKOptions): Promise<HealthReadResult> {
   return new Promise((resolve) => {
     HK.getSleepSamples(options, (err, results) => {
-      if (err || !results) { resolve({ dataTypeId: 'sleep', samples: [] }); return; }
+      if (err || !results) {
+        resolve({ dataTypeId: 'sleep', samples: [] });
+        return;
+      }
       const samples: HealthSample[] = results.map((r) => ({
         dataTypeId: 'sleep',
         value: (new Date(r.endDate).getTime() - new Date(r.startDate).getTime()) / 3_600_000,
@@ -159,7 +158,10 @@ function readSleep(HK: HKBridge, options: HKOptions): Promise<HealthReadResult> 
 function readWorkouts(HK: HKBridge, options: HKOptions): Promise<HealthReadResult> {
   return new Promise((resolve) => {
     HK.getSamples({ ...options, type: 'Workout' }, (err, results) => {
-      if (err || !results) { resolve({ dataTypeId: 'workouts', samples: [] }); return; }
+      if (err || !results) {
+        resolve({ dataTypeId: 'workouts', samples: [] });
+        return;
+      }
       const samples: HealthSample[] = results.map((r) => ({
         dataTypeId: 'workouts',
         value: r.activityName ?? 'Workout',

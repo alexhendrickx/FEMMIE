@@ -5,22 +5,62 @@
  */
 export const ICON_NAMES = [
   // Mood faces
-  'moodGreat', 'moodGood', 'moodOkay', 'moodLow', 'moodBad',
+  'moodGreat',
+  'moodGood',
+  'moodOkay',
+  'moodLow',
+  'moodBad',
   // Flow drops
-  'flowLight', 'flowMedium', 'flowHeavy', 'flowNone',
+  'flowLight',
+  'flowMedium',
+  'flowHeavy',
+  'flowNone',
   // Energy levels
-  'energyEmpty', 'energyLow', 'energyOkay', 'energyGood', 'energyHigh',
+  'energyEmpty',
+  'energyLow',
+  'energyOkay',
+  'energyGood',
+  'energyHigh',
   // Sleep and symptoms
-  'sleep', 'cramps', 'headache', 'bloating', 'fatigue', 'spotting', 'clots', 'drop',
+  'sleep',
+  'cramps',
+  'headache',
+  'bloating',
+  'fatigue',
+  'spotting',
+  'clots',
+  'drop',
   // Health data
-  'pulse', 'weight', 'steps', 'chart',
+  'pulse',
+  'weight',
+  'steps',
+  'chart',
   // Privacy and settings
-  'key', 'phone', 'block', 'trash', 'warning', 'lock', 'cloud', 'cloudOff', 'cloudCheck',
-  'heart', 'gear', 'person', 'calendar', 'share', 'bell',
+  'key',
+  'phone',
+  'block',
+  'trash',
+  'warning',
+  'lock',
+  'cloud',
+  'cloudOff',
+  'cloudCheck',
+  'heart',
+  'gear',
+  'person',
+  'calendar',
+  'share',
+  'bell',
   // Season card
-  'leaf', 'text', 'quote',
+  'leaf',
+  'text',
+  'quote',
   // Controls
-  'chevron', 'back', 'check', 'close', 'dot',
+  'chevron',
+  'back',
+  'check',
+  'close',
+  'dot',
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];

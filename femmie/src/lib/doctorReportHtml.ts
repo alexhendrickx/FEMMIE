@@ -47,7 +47,13 @@ export const REPORT_COPY = {
   boolean: '{days} logged, {yes} marked yes',
   mood: '{days} logged: {levels}',
   count: '{days} logged',
-  flowLevels: { spotting: 'spotting', light: 'light', medium: 'medium', heavy: 'heavy', very_heavy: 'very heavy' } as Record<string, string>,
+  flowLevels: {
+    spotting: 'spotting',
+    light: 'light',
+    medium: 'medium',
+    heavy: 'heavy',
+    very_heavy: 'very heavy',
+  } as Record<string, string>,
 } as const;
 
 type CopyKey = keyof typeof REPORT_COPY;
@@ -83,7 +89,10 @@ function symptomText(copy: ReportCopy, line: SymptomLine): string {
     case 'boolean':
       return fill(copy.boolean, { days: dayCount(copy, line.days), yes: line.yes });
     case 'mood':
-      return fill(copy.mood, { days: dayCount(copy, line.days), levels: line.levels.map((l) => `${l.count} ${l.level}`).join(', ') });
+      return fill(copy.mood, {
+        days: dayCount(copy, line.days),
+        levels: line.levels.map((l) => `${l.count} ${l.level}`).join(', '),
+      });
     case 'count':
       return fill(copy.count, { days: dayCount(copy, line.days) });
   }
@@ -113,11 +122,7 @@ li { margin: 2pt 0; }
 }
 
 /** The whole report as an HTML document. `copy` is swappable for translations. */
-export function renderReportHtml(
-  model: ReportModel,
-  palette: ReportPalette,
-  copy: ReportCopy = REPORT_COPY,
-): string {
+export function renderReportHtml(model: ReportModel, palette: ReportPalette, copy: ReportCopy = REPORT_COPY): string {
   const parts: string[] = [];
   const { range, periods, summary, prediction, flow, symptoms, flags } = model;
 
@@ -132,7 +137,12 @@ export function renderReportHtml(
     parts.push(
       `<h2>${esc(copy.summaryTitle)}</h2>`,
       `<p>${esc(
-        fill(copy.summary, { cycles: summary.cycles, min: summary.shortest, max: summary.longest, median: summary.median }) +
+        fill(copy.summary, {
+          cycles: summary.cycles,
+          min: summary.shortest,
+          max: summary.longest,
+          median: summary.median,
+        }) +
           (summary.averagePeriodDays === null ? '' : fill(copy.summaryPeriod, { period: summary.averagePeriodDays })),
       )}</p>`,
     );
@@ -144,8 +154,10 @@ export function renderReportHtml(
   } else {
     const rows = periods
       .map((p) => {
-        const start = esc(formatDate(p.start)) + (p.estimated ? ` <span class="tag">(${esc(copy.estimated)})</span>` : '');
-        const cycle = p.cycleDays === null ? '' : esc(dayCount(copy, p.cycleDays)) + (p.longCycle ? esc(copy.longCycleMark) : '');
+        const start =
+          esc(formatDate(p.start)) + (p.estimated ? ` <span class="tag">(${esc(copy.estimated)})</span>` : '');
+        const cycle =
+          p.cycleDays === null ? '' : esc(dayCount(copy, p.cycleDays)) + (p.longCycle ? esc(copy.longCycleMark) : '');
         return `<tr><td>${start}</td><td>${p.lengthDays === null ? '' : esc(dayCount(copy, p.lengthDays))}</td><td>${cycle}</td></tr>`;
       })
       .join('');
@@ -175,7 +187,9 @@ export function renderReportHtml(
           heaviest: copy.flowLevels[f.heaviest as string] ?? (f.heaviest as string),
           days,
         });
-        const clots = f.clots ? ` ${fill(copy.clots, { yes: dayCount(copy, f.clots.yes), no: dayCount(copy, f.clots.no) })}` : '';
+        const clots = f.clots
+          ? ` ${fill(copy.clots, { yes: dayCount(copy, f.clots.yes), no: dayCount(copy, f.clots.no) })}`
+          : '';
         return `<li>${esc(line + clots)}</li>`;
       })
       .join('');
@@ -183,8 +197,14 @@ export function renderReportHtml(
   }
 
   if (symptoms.length) {
-    const items = symptoms.map((s) => `<li><strong>${esc(s.label)}</strong>: ${esc(symptomText(copy, s))}</li>`).join('');
-    parts.push(`<h2>${esc(copy.symptomsTitle)}</h2>`, `<p class="note">${esc(copy.symptomsIntro)}</p>`, `<ul>${items}</ul>`);
+    const items = symptoms
+      .map((s) => `<li><strong>${esc(s.label)}</strong>: ${esc(symptomText(copy, s))}</li>`)
+      .join('');
+    parts.push(
+      `<h2>${esc(copy.symptomsTitle)}</h2>`,
+      `<p class="note">${esc(copy.symptomsIntro)}</p>`,
+      `<ul>${items}</ul>`,
+    );
   }
 
   return (

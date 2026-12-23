@@ -25,10 +25,10 @@ export interface LogEntry {
 }
 
 export interface DailyLog {
-  date: string;       // YYYY-MM-DD
+  date: string; // YYYY-MM-DD
   cycleDay: number;
   entries: LogEntry[];
-  savedAt: string;    // ISO timestamp
+  savedAt: string; // ISO timestamp
   /** Set only on the log onboarding writes for the stated last period. Loses to any backup record. */
   seeded?: true;
 }

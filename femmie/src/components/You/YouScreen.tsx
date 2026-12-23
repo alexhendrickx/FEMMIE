@@ -54,8 +54,7 @@ export function YouScreen() {
   const goRecap = useCallback((year: number) => setStack((s) => openRecap(s, year)), []);
   const goBackup = useCallback((step: BackupStep) => setStack((s) => openBackup(s, step)), []);
   const popped = useCallback(
-    (remaining: readonly StackScreen[]) =>
-      setStack((s) => ({ ...s, routes: s.routes.slice(0, remaining.length) })),
+    (remaining: readonly StackScreen[]) => setStack((s) => ({ ...s, routes: s.routes.slice(0, remaining.length) })),
     [],
   );
 

@@ -33,10 +33,7 @@ function isKnownOutageStatus(status: number): boolean {
 }
 
 /** fetch with a 30-second timeout and the 5xx -> 503 mapping. */
-export async function outageSafeFetch(
-  input: RequestInfo | URL,
-  init?: RequestInit,
-): Promise<Response> {
+export async function outageSafeFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const controller = new AbortController();
   init?.signal?.addEventListener('abort', () => controller.abort());
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -49,10 +46,7 @@ export async function outageSafeFetch(
     }, REQUEST_TIMEOUT_MS);
   });
   try {
-    const response = await Promise.race([
-      fetch(input, { ...init, signal: controller.signal }),
-      timeout,
-    ]);
+    const response = await Promise.race([fetch(input, { ...init, signal: controller.signal }), timeout]);
     if (response.status >= 500 && !isKnownOutageStatus(response.status)) {
       return new Response(response.body, {
         status: 503,

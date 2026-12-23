@@ -1,9 +1,4 @@
-import {
-  computeCorrelations,
-  surfaceCorrelations,
-  isPresent,
-  MIN_CYCLES_FOR_PATTERN,
-} from '../correlation';
+import { computeCorrelations, surfaceCorrelations, isPresent, MIN_CYCLES_FOR_PATTERN } from '../correlation';
 import type { DailyLog, LogEntry } from '../../types/logging';
 
 const DAY_MS = 86400000;
@@ -76,9 +71,7 @@ describe('computeCorrelations', () => {
     // day offset 21 → cycleDay 22 → luteal phase in a 28-day cycle
     const logs = buildHistory({
       cycleCount: 6,
-      symptoms: [
-        { dayOffset: 21, cycles: [0, 1, 2, 3, 4], entry: { categoryId: 'cramps', value: 4 } },
-      ],
+      symptoms: [{ dayOffset: 21, cycles: [0, 1, 2, 3, 4], entry: { categoryId: 'cramps', value: 4 } }],
     });
 
     const [cramps] = computeCorrelations(logs).filter((c) => c.symptomId === 'cramps');
@@ -95,9 +88,7 @@ describe('computeCorrelations', () => {
   test('scale entries below the intensity threshold are not occurrences', () => {
     const logs = buildHistory({
       cycleCount: 4,
-      symptoms: [
-        { dayOffset: 21, cycles: [0, 1, 2], entry: { categoryId: 'bloating', value: 2 } },
-      ],
+      symptoms: [{ dayOffset: 21, cycles: [0, 1, 2], entry: { categoryId: 'bloating', value: 2 } }],
     });
     expect(computeCorrelations(logs).some((c) => c.symptomId === 'bloating')).toBe(false);
   });
@@ -129,9 +120,7 @@ describe('computeCorrelations', () => {
   test('a custom isSymptom override changes eligibility', () => {
     const logs = buildHistory({
       cycleCount: 4,
-      symptoms: [
-        { dayOffset: 21, cycles: [0, 1, 2], entry: { categoryId: 'sleep_hours', value: 7 } },
-      ],
+      symptoms: [{ dayOffset: 21, cycles: [0, 1, 2], entry: { categoryId: 'sleep_hours', value: 7 } }],
     });
     const withOverride = computeCorrelations(logs, {
       isSymptom: (id) => id === 'sleep_hours',
@@ -156,9 +145,7 @@ describe('computeCorrelations', () => {
   test('a pattern in fewer than MIN_CYCLES cycles is flagged low_sample', () => {
     const logs = buildHistory({
       cycleCount: 6,
-      symptoms: [
-        { dayOffset: 8, cycles: [0, 1], entry: { categoryId: 'headache', value: true } },
-      ],
+      symptoms: [{ dayOffset: 8, cycles: [0, 1], entry: { categoryId: 'headache', value: true } }],
     });
     const headache = computeCorrelations(logs).find((c) => c.symptomId === 'headache')!;
     expect(headache.cyclesObserved).toBeLessThan(MIN_CYCLES_FOR_PATTERN);
@@ -168,9 +155,7 @@ describe('computeCorrelations', () => {
   test('unknown/legacy category ids are never treated as symptoms', () => {
     const logs = buildHistory({
       cycleCount: 6,
-      symptoms: [
-        { dayOffset: 21, cycles: [0, 1, 2, 3, 4], entry: { categoryId: 'nausea', value: true } },
-      ],
+      symptoms: [{ dayOffset: 21, cycles: [0, 1, 2, 3, 4], entry: { categoryId: 'nausea', value: true } }],
     });
     expect(computeCorrelations(logs).map((c) => c.symptomId)).not.toContain('nausea');
   });
@@ -208,9 +193,7 @@ describe('surfaceCorrelations', () => {
   test('ignores logs dated before the first tracked cycle', () => {
     const logs = buildHistory({
       cycleCount: 4,
-      symptoms: [
-        { dayOffset: 21, cycles: [0, 1, 2], entry: { categoryId: 'cramps', value: 4 } },
-      ],
+      symptoms: [{ dayOffset: 21, cycles: [0, 1, 2], entry: { categoryId: 'cramps', value: 4 } }],
     });
     // a stray symptom 10 days before the first period start — no known phase
     logs.push(makeLog(iso('2026-01-01', -10), [{ categoryId: 'cramps', value: 5 }]));

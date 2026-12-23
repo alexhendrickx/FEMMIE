@@ -7,12 +7,7 @@ import { CalendarScreen } from '../Calendar';
 import { DailyFlow } from '../DailyFlow';
 import { YouScreen } from '../You';
 import { todayISO } from '../CycleCalendar/utils';
-import {
-  extractPeriodStarts,
-  currentCycleDay,
-  averageCycleLength,
-  cyclePhase,
-} from '../../lib/cycle';
+import { extractPeriodStarts, currentCycleDay, averageCycleLength, cyclePhase } from '../../lib/cycle';
 import { useLogStore } from '../../store/logStore';
 import { useTabStore } from '../../store/tabStore';
 import { colors } from '../../theme/colors';

@@ -112,7 +112,13 @@ describe('buildExportJson', () => {
 describe('no key material in the output', () => {
   // Everything secret the app holds is deliberately dropped by the builder, even when it is
   // sitting in the same objects the service reads from. Plant fake secrets and scan both formats.
-  const secrets = ['SECRET-DEK-BASE64', 'SECRET-BACKUP-KEY', 'RECOVERY-CODE-1234', 'someone@example.com', 'refresh-token-xyz'];
+  const secrets = [
+    'SECRET-DEK-BASE64',
+    'SECRET-BACKUP-KEY',
+    'RECOVERY-CODE-1234',
+    'someone@example.com',
+    'refresh-token-xyz',
+  ];
   const poisoned = {
     logs,
     cycleLengthPref: 28,

@@ -29,7 +29,14 @@ const run = (from: string, n: number): Record<string, DailyLog> =>
   Object.fromEntries(Array.from({ length: n }, (_, i) => [addDays(from, i), log(addDays(from, i))]));
 
 describe('leap years and year length', () => {
-  it.each([[2024, true], [2025, false], [2026, false], [2000, true], [1900, false], [2100, false]])('%i leap: %s', (y, leap) => {
+  it.each([
+    [2024, true],
+    [2025, false],
+    [2026, false],
+    [2000, true],
+    [1900, false],
+    [2100, false],
+  ])('%i leap: %s', (y, leap) => {
     expect(isLeapYear(y)).toBe(leap);
     expect(daysInYear(y)).toBe(leap ? 366 : 365);
   });
@@ -113,7 +120,12 @@ describe('seasonsOfYear', () => {
   it('judges each day as it was that day, the same as seasonFor with the starts known then', () => {
     const starts = ['2026-01-05', '2026-02-02', '2026-03-02'];
     const days = seasonsOfYear(starts, 2026, pref);
-    for (const [i, expected] of [[4, 'winter'], [31, 'autumn'], [32, 'winter'], [60, 'winter']] as const) {
+    for (const [i, expected] of [
+      [4, 'winter'],
+      [31, 'autumn'],
+      [32, 'winter'],
+      [60, 'winter'],
+    ] as const) {
       expect(days[i]).toBe(expected);
     }
     const idx = 70;
@@ -173,7 +185,11 @@ describe('recapSummary (private, in-app only)', () => {
   });
   it('an empty year has zeros', () => {
     const s = recapSummary({}, 2026, 28);
-    expect(s).toEqual({ loggedDays: 0, cycles: 0, seasonDays: { winter: 0, spring: 0, summer: 0, autumn: 0, between: 0 } });
+    expect(s).toEqual({
+      loggedDays: 0,
+      cycles: 0,
+      seasonDays: { winter: 0, spring: 0, summer: 0, autumn: 0, between: 0 },
+    });
   });
 });
 
@@ -199,4 +215,3 @@ describe('blurByMonth', () => {
     expect(blurByMonth(a, year)).toEqual(blurByMonth(b, year));
   });
 });
-

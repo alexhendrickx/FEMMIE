@@ -42,7 +42,6 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   },
 }));
 
-
 const b64url = (b: Uint8Array) =>
   Buffer.from(b).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
@@ -58,7 +57,9 @@ beforeEach(() => mockKeychain.clear());
 describe('known-answer vector', () => {
   it('derives the pinned login secret and KEK', async () => {
     const c = await deriveCredentials(EMAIL, PASSWORD);
-    expect(c.salt).toBe(Buffer.from(from_base64('hdU-QuwyInc5r8Q7P6hbUA', base64_variants.URLSAFE_NO_PADDING)).toString('base64'));
+    expect(c.salt).toBe(
+      Buffer.from(from_base64('hdU-QuwyInc5r8Q7P6hbUA', base64_variants.URLSAFE_NO_PADDING)).toString('base64'),
+    );
     expect(c.loginSecret).toBe('KW78YpD2hbUA_dzlhmc5yeI8Z31mL-Mju82Ez6RHlxA');
     expect(c.loginSecret).toHaveLength(43);
     expect(b64url(c.kek)).toBe('I0ebhJ_oL0ZvXpN0-qmscD1_VyKLF3wS64faBZ-5SPE');
@@ -116,9 +117,7 @@ describe('wrapping', () => {
       Buffer.concat([Buffer.from('femmie-recovery-v1:'), Buffer.from(bytes)]),
       null,
     );
-    expect(Array.from((await recoveryKeyFromCode('000G-40R4-0M30-E209-185G-R38E'))!)).toEqual(
-      Array.from(expected),
-    );
+    expect(Array.from((await recoveryKeyFromCode('000G-40R4-0M30-E209-185G-R38E'))!)).toEqual(Array.from(expected));
   });
 });
 
@@ -194,7 +193,12 @@ describe('source guards', () => {
       fs.readFileSync(path.join(__dirname, f), 'utf8'),
     );
     for (const src of files) {
-      for (const banned of ['OPSLIMIT_MODERATE', 'MEMLIMIT_MODERATE', 'wrapDekWithPassphrase', 'unwrapDekWithPassphrase']) {
+      for (const banned of [
+        'OPSLIMIT_MODERATE',
+        'MEMLIMIT_MODERATE',
+        'wrapDekWithPassphrase',
+        'unwrapDekWithPassphrase',
+      ]) {
         expect(src).not.toContain(banned);
       }
     }

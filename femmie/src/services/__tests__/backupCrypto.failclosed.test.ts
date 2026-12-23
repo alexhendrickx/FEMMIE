@@ -19,7 +19,6 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   default: { getAllKeys: jest.fn(async () => ['femmie-installed']), setItem: jest.fn() },
 }));
 
-
 const record: BackupRecord = {
   date: '2026-11-03',
   savedAt: '2026-11-03T10:00:00.000Z',

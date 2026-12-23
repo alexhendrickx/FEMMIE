@@ -55,13 +55,16 @@ jest.mock('../appLockAuth', () => ({
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
-  default: { getItem: jest.fn(async () => null), setItem: jest.fn(async () => {}), removeItem: jest.fn(async () => {}) },
+  default: {
+    getItem: jest.fn(async () => null),
+    setItem: jest.fn(async () => {}),
+    removeItem: jest.fn(async () => {}),
+  },
 }));
 jest.mock('../secureStorage', () => ({
   encryptedStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} },
   encryptedWritesSettled: async () => {},
 }));
-
 
 beforeEach(() => {
   mockFiles.clear();
@@ -71,7 +74,9 @@ beforeEach(() => {
   mockAuth.mockReset();
   useAppLockStore.setState({ enabled: false });
   useLogStore.setState({
-    logs: { '2026-12-01': { date: '2026-12-01', cycleDay: 1, entries: [{ categoryId: 'cramps', value: 3 }], savedAt: 'x' } },
+    logs: {
+      '2026-12-01': { date: '2026-12-01', cycleDay: 1, entries: [{ categoryId: 'cramps', value: 3 }], savedAt: 'x' },
+    },
     tombstones: { '2026-11-01': 'y' },
     cycleLengthPref: 29,
   });
@@ -83,7 +88,10 @@ it('writes the file, shares it, then deletes it', async () => {
   await expect(exportData('json')).resolves.toBe('shared');
   expect(JSON.parse(seen).settings.cycleLengthPref).toBe(29);
   expect(seen).not.toContain('2026-11-01'); // tombstone
-  expect(mockShare).toHaveBeenCalledWith(expect.stringMatching(/femmie-export-\d{4}-\d{2}-\d{2}\.json$/), expect.anything());
+  expect(mockShare).toHaveBeenCalledWith(
+    expect.stringMatching(/femmie-export-\d{4}-\d{2}-\d{2}\.json$/),
+    expect.anything(),
+  );
   expect(mockFiles.size).toBe(0);
   expect(mockOps.at(-1)).toMatch(/^delete:/);
 });

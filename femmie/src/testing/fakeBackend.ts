@@ -281,9 +281,7 @@ class Query implements PromiseLike<Result> {
     const index = server.pauses.findIndex((p) => p.table === this.table && p.op === this.op);
     const [pause] = index >= 0 ? server.pauses.splice(index, 1) : [];
     const start = pause ? (pause.reached(), pause.gate) : Promise.resolve();
-    return start
-      .then(() => this.execute())
-      .then(onfulfilled, onrejected);
+    return start.then(() => this.execute()).then(onfulfilled, onrejected);
   }
 
   private fail(failure: Failure): Result {

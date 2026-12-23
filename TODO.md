@@ -98,4 +98,4 @@ Repo stays at `alexhendrickx/FEMMIE` for now (Vercel free plan); move to `offici
 ## Engineering baseline (chore/engineering-baseline)
 - [x] CODEMAP with Building blocks, CI on ubuntu-24.04, ESLint strict with a baseline, hooks in `.githooks/` (run `cd femmie && npm run hooks` once), PR template with the ship checklist
 - [x] Fix the lint findings in `femmie/eslint-suppressions.json`: 178 down to 9 (PR `chore/lint-fix`). The 9 left need a behaviour change: 5 lazy native `require`s, 1 test `require` that runs after the env is set, 3 React Compiler findings (health screen sync, You screen busy reset). Fix them with the feature work on those files.
-- [ ] Formatter (Prettier) as its own PR, only with the owner's yes; never reformat untouched files
+- [x] Formatter: Prettier in PR `chore/prettier` (config, format commit, check in hook and CI). Merge it last: the format commit touches 138 files. `npm run format` in `femmie/` fixes a failing check.

@@ -92,7 +92,6 @@ jest.mock('../../utils/notifications', () => ({
   cancelBedtimeReminder: jest.fn(async () => void mockCalls.push('cancelReminder')),
 }));
 
-
 function seed(): void {
   useLogStore.getState().saveLog({ date: '2026-11-01', cycleDay: 1, entries: [] });
   useLogStore.getState().completeOnboarding();
@@ -153,12 +152,7 @@ it('success: deletes the account first, then wipes every local store and key', a
 
   await expect(deleteAccountAndData(true)).resolves.toBe('deleted');
 
-  expect(mockCalls).toEqual([
-    'rpc:delete_femmie_account',
-    'cancelReminder',
-    'wipeLocal',
-    'signOut',
-  ]);
+  expect(mockCalls).toEqual(['rpc:delete_femmie_account', 'cancelReminder', 'wipeLocal', 'signOut']);
   expect(useLogStore.getState().logs).toEqual({});
   expect(useLogStore.getState().onboardingDone).toBe(false);
   expect(useHealthStore.getState().permissionStatus).toBe('not_determined');
@@ -340,7 +334,13 @@ describe('D-008: delete from this phone only', () => {
     const BK = new Uint8Array(32).fill(9);
     server.users.set('a@b.co', { id: 'u1', email: 'a@b.co', secret: 's' });
     server.session = { userId: 'u1', email: 'a@b.co' };
-    server.tables.key_material.set('u1', { user_id: 'u1', wrapped_dek: 'x', salt: 'x', kdf_params: {}, key_id: await keyId(BK) });
+    server.tables.key_material.set('u1', {
+      user_id: 'u1',
+      wrapped_dek: 'x',
+      salt: 'x',
+      kdf_params: {},
+      key_id: await keyId(BK),
+    });
     await storeBackupKey(BK);
     const { id, payload } = await encryptRecord(BK, {
       date: '2026-10-01',
@@ -367,7 +367,6 @@ describe('D-008: delete from this phone only', () => {
     expect(server.tables.logs.size).toBe(1); // the encrypted backup stays on the server
   });
 });
-
 
 describe('plaintext export leftovers', () => {
   const addCache = (...names: string[]) => {

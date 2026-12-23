@@ -18,12 +18,7 @@ export const LOG_STORE_VERSION = 2;
  * the current DEK, yet no screen shows or wipes them. Removing them on upgrade
  * keeps "what we store" honest.
  */
-export const LEGACY_STORE_KEYS = [
-  'femmie-mood',
-  'femmie-pain',
-  'femmie-tags',
-  'femmie-encryption',
-] as const;
+export const LEGACY_STORE_KEYS = ['femmie-mood', 'femmie-pain', 'femmie-tags', 'femmie-encryption'] as const;
 
 async function purgeLegacyStores(): Promise<void> {
   await Promise.all(LEGACY_STORE_KEYS.map((k) => AsyncStorage.removeItem(k).catch(() => {})));
@@ -84,10 +79,7 @@ interface LogState {
   /** Removes the day and records when, so a backup can propagate the deletion. */
   deleteLog: (date: string) => void;
   /** Replaces logs and tombstones with an already-merged result (backup pull). */
-  applyBackupMerge: (merged: {
-    logs: Record<string, DailyLog>;
-    tombstones: Record<string, string>;
-  }) => void;
+  applyBackupMerge: (merged: { logs: Record<string, DailyLog>; tombstones: Record<string, string> }) => void;
   hasLoggedToday: () => boolean;
   setReminder: (enabled: boolean) => void;
   setCycleLengthPref: (days: number) => void;

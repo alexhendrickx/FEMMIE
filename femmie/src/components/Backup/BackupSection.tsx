@@ -14,13 +14,7 @@ import {
   type BackupStep,
   type CardAction,
 } from '../../lib/backupFlow';
-import {
-  BACKUP_DIALOGS,
-  BACKUP_ROWS,
-  backupCardCopy,
-  deriveCardState,
-  fill,
-} from '../../lib/backupStatus';
+import { BACKUP_DIALOGS, BACKUP_ROWS, backupCardCopy, deriveCardState, fill } from '../../lib/backupStatus';
 import { colors } from '../../theme/colors';
 import { spacing, radius, fontSize } from '../../theme/tokens';
 import { Button } from '../common/Button';
@@ -124,7 +118,9 @@ export function BackupSection({ onOpen }: Props) {
 
       {backup.enabled && (
         <View style={styles.rows}>
-          <Text style={[styles.row, styles.rowMuted, styles.divided]}>{fill(BACKUP_ROWS.signedInAs, { email: email ?? '' })}</Text>
+          <Text style={[styles.row, styles.rowMuted, styles.divided]}>
+            {fill(BACKUP_ROWS.signedInAs, { email: email ?? '' })}
+          </Text>
           {!backup.recoveryConfirmed && (
             <View style={[styles.warnRow, styles.divided]}>
               <Text style={styles.warnText}>{BACKUP_ROWS.recoveryNotSaved}</Text>
@@ -175,7 +171,13 @@ const styles = StyleSheet.create({
   body: { fontSize: fontSize.small, lineHeight: 18, color: colors.textSecondary },
   rows: { backgroundColor: colors.surface, borderRadius: radius.card, overflow: 'hidden' },
   divided: { borderBottomWidth: 1, borderBottomColor: colors.border },
-  row: { minHeight: 44, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, fontSize: fontSize.body, color: colors.text },
+  row: {
+    minHeight: 44,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    fontSize: fontSize.body,
+    color: colors.text,
+  },
   rowMuted: { fontSize: fontSize.small, color: colors.textSecondary },
   rowDanger: { color: colors.danger },
   warnRow: {

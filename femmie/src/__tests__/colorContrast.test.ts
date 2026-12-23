@@ -20,7 +20,14 @@ function contrast(a: string, b: string): number {
 }
 
 const mix = (fg: string, alpha: number, bg: string) =>
-  '#' + [1, 3, 5].map((i) => Math.round(parseInt(fg.slice(i, i + 2), 16) * alpha + parseInt(bg.slice(i, i + 2), 16) * (1 - alpha)).toString(16).padStart(2, '0')).join('');
+  '#' +
+  [1, 3, 5]
+    .map((i) =>
+      Math.round(parseInt(fg.slice(i, i + 2), 16) * alpha + parseInt(bg.slice(i, i + 2), 16) * (1 - alpha))
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('');
 
 describe('palettes', () => {
   it('give every token a light and a dark value (same key sets)', () => {

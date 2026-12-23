@@ -16,14 +16,28 @@ const strict = expoConfig.map((c) => {
 });
 
 export default [
-  { ignores: ['node_modules/**', '.expo/**', '.export-check/**', 'dist/**', 'ios/**', 'android/**', 'patches/**', 'supabase/**'] },
+  {
+    ignores: [
+      'node_modules/**',
+      '.expo/**',
+      '.export-check/**',
+      'dist/**',
+      'ios/**',
+      'android/**',
+      'patches/**',
+      'supabase/**',
+    ],
+  },
   ...strict,
   { linterOptions: { reportUnusedDisableDirectives: 'off' } },
   {
     files: ['**/*.{ts,tsx}'],
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
-      '@typescript-eslint/ban-ts-comment': ['error', { 'ts-ignore': true, 'ts-expect-error': 'allow-with-description' }],
+      '@typescript-eslint/ban-ts-comment': [
+        'error',
+        { 'ts-ignore': true, 'ts-expect-error': 'allow-with-description' },
+      ],
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'error',

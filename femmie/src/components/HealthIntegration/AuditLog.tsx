@@ -11,16 +11,16 @@ interface AuditLogProps {
 }
 
 const STATUS_COLOR: Record<string, ColorName> = {
-  success:          'success',
-  skipped:          'textMuted',
-  error:            'danger',
+  success: 'success',
+  skipped: 'textMuted',
+  error: 'danger',
   permission_denied: 'warning',
 };
 
 const STATUS_LABEL: Record<string, string> = {
-  success:          'Synced',
-  skipped:          'Skipped',
-  error:            'Error',
+  success: 'Synced',
+  skipped: 'Skipped',
+  error: 'Error',
   permission_denied: 'No permission',
 };
 
@@ -64,9 +64,7 @@ function AuditRow({ event }: { event: SyncEvent }) {
           <Text style={styles.label}>
             {dataType?.label ?? event.dataTypeId}
             {'  '}
-            <Text style={styles.dir}>
-              {event.direction === 'read' ? '↓' : '↑'}
-            </Text>
+            <Text style={styles.dir}>{event.direction === 'read' ? '↓' : '↑'}</Text>
           </Text>
           {event.errorMessage ? (
             <Text style={[styles.meta, { color: colors[name] }]}>{event.errorMessage}</Text>

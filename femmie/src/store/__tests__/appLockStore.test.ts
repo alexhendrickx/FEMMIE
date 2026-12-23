@@ -11,7 +11,6 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   },
 }));
 
-
 describe('appLockStore', () => {
   it('is off by default', () => expect(useAppLockStore.getState().enabled).toBe(false));
 

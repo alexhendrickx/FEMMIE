@@ -210,11 +210,7 @@ export async function decryptRow(bk: Uint8Array, row: EncryptedRow): Promise<Bac
     if (payload.v !== 1 || typeof payload.ciphertext !== 'string' || typeof payload.nonce !== 'string') {
       return null;
     }
-    const plain = s.crypto_secretbox_open_easy(
-      own(fromBase64(payload.ciphertext)),
-      own(fromBase64(payload.nonce)),
-      bk,
-    );
+    const plain = s.crypto_secretbox_open_easy(own(fromBase64(payload.ciphertext)), own(fromBase64(payload.nonce)), bk);
     if (!plain) return null;
     const record = parseEnvelope(utf8Decode(plain));
     if (!record || (await rowId(bk, record.date)) !== row.id) return null;

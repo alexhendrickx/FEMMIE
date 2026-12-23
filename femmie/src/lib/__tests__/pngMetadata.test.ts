@@ -20,7 +20,10 @@ function png(...chunks: Uint8Array[]): Uint8Array {
   const all = [sig, ...chunks, chunk('IEND', new Uint8Array(0))];
   const out = new Uint8Array(all.reduce((n, c) => n + c.length, 0));
   let at = 0;
-  for (const c of all) { out.set(c, at); at += c.length; }
+  for (const c of all) {
+    out.set(c, at);
+    at += c.length;
+  }
   return out;
 }
 /** A big-endian EXIF block with one IFD0 holding the given tags (value field zero). */
@@ -31,21 +34,40 @@ function exifWith(...tags: number[]): Uint8Array {
   v.setUint16(2, 42);
   v.setUint32(4, 8);
   v.setUint16(8, tags.length);
-  tags.forEach((t, i) => { v.setUint16(10 + i * 12, t); v.setUint16(12 + i * 12, 3); v.setUint32(14 + i * 12, 1); });
+  tags.forEach((t, i) => {
+    v.setUint16(10 + i * 12, t);
+    v.setUint16(12 + i * 12, 3);
+    v.setUint32(14 + i * 12, 1);
+  });
   return out;
 }
 const IHDR = chunk('IHDR', hex('00000438000007800806000000'));
 
 describe('pngMetadataFindings: the real iOS output', () => {
   it('lists the chunks of a PNG in order', () => {
-    expect(pngChunks(png(IHDR, chunk('sRGB', hex('00')), chunk('eXIf', IOS_EXIF), chunk('IDAT', hex('00')))).map((c) => c.type))
-      .toEqual(['IHDR', 'sRGB', 'eXIf', 'IDAT', 'IEND']);
+    expect(
+      pngChunks(png(IHDR, chunk('sRGB', hex('00')), chunk('eXIf', IOS_EXIF), chunk('IDAT', hex('00')))).map(
+        (c) => c.type,
+      ),
+    ).toEqual(['IHDR', 'sRGB', 'eXIf', 'IDAT', 'IEND']);
   });
   it('reads the tags of the eXIf chunk iOS writes: orientation, size, dpi, colour space only', () => {
-    expect(exifTags(IOS_EXIF).sort((a, b) => a - b)).toEqual([0x0112, 0x011a, 0x011b, 0x0128, 0x8769, 0xa001, 0xa002, 0xa003]);
+    expect(exifTags(IOS_EXIF).sort((a, b) => a - b)).toEqual([
+      0x0112, 0x011a, 0x011b, 0x0128, 0x8769, 0xa001, 0xa002, 0xa003,
+    ]);
   });
   it('accepts a card with that eXIf chunk', () => {
-    expect(pngMetadataFindings(png(IHDR, chunk('sRGB', hex('00')), chunk('eXIf', IOS_EXIF), chunk('pHYs', hex('000021380000213801')), chunk('IDAT', hex('00'))))).toEqual([]);
+    expect(
+      pngMetadataFindings(
+        png(
+          IHDR,
+          chunk('sRGB', hex('00')),
+          chunk('eXIf', IOS_EXIF),
+          chunk('pHYs', hex('000021380000213801')),
+          chunk('IDAT', hex('00')),
+        ),
+      ),
+    ).toEqual([]);
   });
 });
 
@@ -73,7 +95,10 @@ describe('pngMetadataFindings: it would catch', () => {
     v.setUint16(2, 42);
     v.setUint32(4, 8);
     v.setUint16(8, 1);
-    v.setUint16(10, 0x8769); v.setUint16(12, 4); v.setUint32(14, 1); v.setUint32(18, 26);
+    v.setUint16(10, 0x8769);
+    v.setUint16(12, 4);
+    v.setUint32(14, 1);
+    v.setUint32(18, 26);
     v.setUint16(26, 1);
     v.setUint16(28, 0x9003);
     expect(pngMetadataFindings(png(IHDR, chunk('eXIf', out)))[0]).toContain('date taken');

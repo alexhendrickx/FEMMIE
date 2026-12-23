@@ -18,7 +18,7 @@ export interface HealthDataType {
 
 export interface SyncEvent {
   id: string;
-  timestamp: string;    // ISO
+  timestamp: string; // ISO
   dataTypeId: string;
   direction: SyncDirection;
   status: SyncStatus;
@@ -29,8 +29,8 @@ export interface HealthSample {
   dataTypeId: string;
   value: number | string;
   unit: string;
-  startDate: string;    // ISO
-  endDate: string;      // ISO
+  startDate: string; // ISO
+  endDate: string; // ISO
   source?: string;
 }
 
