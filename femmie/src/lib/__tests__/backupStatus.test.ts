@@ -79,9 +79,7 @@ describe('backupCardCopy', () => {
     ]);
     expect(backupCardCopy(states[3], now).body).toBe('1,200 of 3,653 days');
     expect(backupCardCopy(states[4], now).body).toBe('Last backed up today at 09:05.');
-    expect(backupCardCopy(states[5], now).body).toBe(
-      '3 days waiting to back up. Last backed up today at 09:05.',
-    );
+    expect(backupCardCopy(states[5], now).body).toBe('3 days waiting to back up. Last backed up today at 09:05.');
     expect(backupCardCopy({ kind: 'upToDate', lastBackupAt: null }, now).body).toBe('Not backed up yet.');
     expect(backupCardCopy(states[0], now).actions).toEqual(['Turn on backup', 'I already have a backup']);
   });

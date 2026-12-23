@@ -186,7 +186,10 @@ const GROUP = 4;
 
 /** Capitals, only letters and digits, at most 24, a dash after every group of four. */
 export function formatRecoveryInput(raw: string): string {
-  const chars = raw.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, CODE_CHARS);
+  const chars = raw
+    .toUpperCase()
+    .replace(/[^0-9A-Z]/g, '')
+    .slice(0, CODE_CHARS);
   const groups: string[] = [];
   for (let i = 0; i < chars.length; i += GROUP) groups.push(chars.slice(i, i + GROUP));
   return groups.join('-');

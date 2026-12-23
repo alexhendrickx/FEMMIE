@@ -25,11 +25,7 @@ export interface PrivacyCopy {
  * `none`: no session and no known backup. `on`: backup enabled on this phone.
  * `paused`: a session or a known backup exists, but this phone is not backing up.
  */
-export function privacyState(input: {
-  enabled: boolean;
-  hasSession: boolean;
-  email: string | null;
-}): PrivacyState {
+export function privacyState(input: { enabled: boolean; hasSession: boolean; email: string | null }): PrivacyState {
   if (input.enabled) return 'on';
   return input.hasSession || input.email ? 'paused' : 'none';
 }
@@ -87,8 +83,7 @@ const BACKUP_ROW: Record<PrivacyState, PrivacyRow> = {
  * (`legacySignIn`, D-025), which `SIGN_IN_COPY.legacyNote` states; every other flow sends
  * only the login secret derived on the phone (`backupAccount.ts`). Claims check rows 4 and 12.
  */
-const SERVER_NEVER_SEES =
-  `Never your recovery code or a key it can use. It gets a sign-in code your phone makes from your password, not the password itself, unless you chose "${SIGN_IN_COPY.legacyLink}".`;
+const SERVER_NEVER_SEES = `Never your recovery code or a key it can use. It gets a sign-in code your phone makes from your password, not the password itself, unless you chose "${SIGN_IN_COPY.legacyLink}".`;
 
 const SERVER_SEES: Record<PrivacyState, string[]> = {
   none: ['Nothing. Without backup, this phone sends our server nothing.'],
@@ -104,8 +99,7 @@ const SERVER_SEES: Record<PrivacyState, string[]> = {
   ],
 };
 
-const LOSS_WARNING =
-  'If you lose both your password and your recovery code, nobody can recover your backup.';
+const LOSS_WARNING = 'If you lose both your password and your recovery code, nobody can recover your backup.';
 
 export function privacyCopy(state: PrivacyState): PrivacyCopy {
   return {

@@ -75,7 +75,5 @@ export function buildCalendarDays(logs: DailyLog[], todayISO: string, statedLeng
     }
   }
 
-  return [...state.entries()]
-    .map(([date, s]) => ({ date, state: s }))
-    .sort((a, b) => a.date.localeCompare(b.date));
+  return [...state.entries()].map(([date, s]) => ({ date, state: s })).sort((a, b) => a.date.localeCompare(b.date));
 }

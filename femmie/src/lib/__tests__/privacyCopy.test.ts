@@ -1,10 +1,4 @@
-import {
-  encryptionPillLabel,
-  privacyCopyText,
-  privacyState,
-  wipeSheetBody,
-  type PrivacyState,
-} from '../privacyCopy';
+import { encryptionPillLabel, privacyCopyText, privacyState, wipeSheetBody, type PrivacyState } from '../privacyCopy';
 import * as privacyModule from '../privacyCopy';
 import { ENABLE_COPY, SIGN_IN_COPY } from '../backupStatus';
 
@@ -50,7 +44,19 @@ describe('privacyCopy', () => {
   it('has no forbidden claims', () => {
     for (const s of STATES) {
       const t = privacyCopyText(s).toLowerCase();
-      for (const claim of ['coming soon', 'transparency report', 'secure enclave', 'sqlite', 'cloud backup', 'at any time', 'never lose', "can't be lost", 'always available', 'by email', 'reset']) {
+      for (const claim of [
+        'coming soon',
+        'transparency report',
+        'secure enclave',
+        'sqlite',
+        'cloud backup',
+        'at any time',
+        'never lose',
+        "can't be lost",
+        'always available',
+        'by email',
+        'reset',
+      ]) {
         expect(t).not.toContain(claim);
       }
     }

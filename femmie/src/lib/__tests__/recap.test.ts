@@ -1,5 +1,7 @@
 import { addDays } from '../cycle';
-import { canShareBand, shareBand,
+import {
+  canShareBand,
+  shareBand,
   blurByMonth,
   RECAP_MIN_DAYS,
   bandRuns,
@@ -29,7 +31,14 @@ const run = (from: string, n: number): Record<string, DailyLog> =>
   Object.fromEntries(Array.from({ length: n }, (_, i) => [addDays(from, i), log(addDays(from, i))]));
 
 describe('leap years and year length', () => {
-  it.each([[2024, true], [2025, false], [2026, false], [2000, true], [1900, false], [2100, false]])('%i leap: %s', (y, leap) => {
+  it.each([
+    [2024, true],
+    [2025, false],
+    [2026, false],
+    [2000, true],
+    [1900, false],
+    [2100, false],
+  ])('%i leap: %s', (y, leap) => {
     expect(isLeapYear(y)).toBe(leap);
     expect(daysInYear(y)).toBe(leap ? 366 : 365);
   });
@@ -113,7 +122,12 @@ describe('seasonsOfYear', () => {
   it('judges each day as it was that day, the same as seasonFor with the starts known then', () => {
     const starts = ['2026-01-05', '2026-02-02', '2026-03-02'];
     const days = seasonsOfYear(starts, 2026, pref);
-    for (const [i, expected] of [[4, 'winter'], [31, 'autumn'], [32, 'winter'], [60, 'winter']] as const) {
+    for (const [i, expected] of [
+      [4, 'winter'],
+      [31, 'autumn'],
+      [32, 'winter'],
+      [60, 'winter'],
+    ] as const) {
       expect(days[i]).toBe(expected);
     }
     const idx = 70;
@@ -173,7 +187,11 @@ describe('recapSummary (private, in-app only)', () => {
   });
   it('an empty year has zeros', () => {
     const s = recapSummary({}, 2026, 28);
-    expect(s).toEqual({ loggedDays: 0, cycles: 0, seasonDays: { winter: 0, spring: 0, summer: 0, autumn: 0, between: 0 } });
+    expect(s).toEqual({
+      loggedDays: 0,
+      cycles: 0,
+      seasonDays: { winter: 0, spring: 0, summer: 0, autumn: 0, between: 0 },
+    });
   });
 });
 
@@ -199,7 +217,14 @@ describe('shareBand', () => {
     expect(new Set(out)).toEqual(new Set(['autumn']));
   });
   it('two gaps each take the season before them; a leading one the season after', () => {
-    const d = [...run(31, null), ...run(28, 'spring'), ...run(31, 'between'), ...run(30, 'summer'), ...run(31, null), ...run(214, 'between')];
+    const d = [
+      ...run(31, null),
+      ...run(28, 'spring'),
+      ...run(31, 'between'),
+      ...run(30, 'summer'),
+      ...run(31, null),
+      ...run(214, 'between'),
+    ];
     const out = shareBand(d, year);
     expect(out).not.toContain(null);
     expect(new Set(out.slice(0, 59))).toEqual(new Set(['spring']));
@@ -212,7 +237,13 @@ describe('shareBand', () => {
     expect(new Set(shareBand([...run(365, 'between')], year))).toEqual(new Set([null]));
   });
   it('a month with only a few real-season days after a gap is empty, so it cannot mark where the gap ended', () => {
-    const d = [...run(31, 'winter'), ...run(28, 'spring'), ...run(25, 'between'), ...run(6, 'summer'), ...run(275, 'between')];
+    const d = [
+      ...run(31, 'winter'),
+      ...run(28, 'spring'),
+      ...run(25, 'between'),
+      ...run(6, 'summer'),
+      ...run(275, 'between'),
+    ];
     const out = shareBand(d.slice(0, 365), year);
     expect(new Set(out.slice(59))).toEqual(new Set(['spring']));
   });
@@ -234,8 +265,17 @@ describe('shareBand', () => {
     expect(canShareBand([...run(100, 'winter'), ...run(265, 'between')], year)).toBe(true);
   });
   it('still blurs to months', () => {
-    const a = [...Array<'winter'>(5).fill('winter'), ...Array<'spring'>(26).fill('spring'), ...Array<null>(334).fill(null)];
-    const b = [...Array<'spring'>(20).fill('spring'), ...Array<'winter'>(4).fill('winter'), ...Array<'spring'>(7).fill('spring'), ...Array<null>(334).fill(null)];
+    const a = [
+      ...Array<'winter'>(5).fill('winter'),
+      ...Array<'spring'>(26).fill('spring'),
+      ...Array<null>(334).fill(null),
+    ];
+    const b = [
+      ...Array<'spring'>(20).fill('spring'),
+      ...Array<'winter'>(4).fill('winter'),
+      ...Array<'spring'>(7).fill('spring'),
+      ...Array<null>(334).fill(null),
+    ];
     expect(shareBand(a, year)).toEqual(shareBand(b, year));
   });
 });
@@ -262,4 +302,3 @@ describe('blurByMonth', () => {
     expect(blurByMonth(a, year)).toEqual(blurByMonth(b, year));
   });
 });
-

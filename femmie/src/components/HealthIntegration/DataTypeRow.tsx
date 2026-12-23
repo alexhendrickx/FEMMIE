@@ -23,12 +23,7 @@ function relativeTime(iso: string | undefined): string {
   return `${Math.floor(hrs / 24)}d ago`;
 }
 
-export const DataTypeRow = memo(function DataTypeRow({
-  dataType,
-  lastSyncAt,
-  paused,
-  onToggle,
-}: DataTypeRowProps) {
+export const DataTypeRow = memo(function DataTypeRow({ dataType, lastSyncAt, paused, onToggle }: DataTypeRowProps) {
   const isRead = dataType.direction === 'read';
 
   return (

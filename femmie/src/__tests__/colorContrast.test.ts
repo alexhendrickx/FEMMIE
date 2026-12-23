@@ -4,6 +4,8 @@
  */
 import { lightColors, darkColors, ColorName } from '../theme/colors';
 
+import { SEASON_IDS } from '../lib/season';
+import { darkSeasons, lightSeasons } from '../theme/seasons';
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => {
     const c = parseInt(hex.slice(i, i + 2), 16) / 255;
@@ -18,7 +20,14 @@ function contrast(a: string, b: string): number {
 }
 
 const mix = (fg: string, alpha: number, bg: string) =>
-  '#' + [1, 3, 5].map((i) => Math.round(parseInt(fg.slice(i, i + 2), 16) * alpha + parseInt(bg.slice(i, i + 2), 16) * (1 - alpha)).toString(16).padStart(2, '0')).join('');
+  '#' +
+  [1, 3, 5]
+    .map((i) =>
+      Math.round(parseInt(fg.slice(i, i + 2), 16) * alpha + parseInt(bg.slice(i, i + 2), 16) * (1 - alpha))
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('');
 
 describe('palettes', () => {
   it('give every token a light and a dark value (same key sets)', () => {
@@ -102,8 +111,6 @@ describe('dark-only decisions (D-046)', () => {
 
 // The season card (specs/season-card.md, D-048): every text and ring pair against both gradient
 // stops. Text 4.5:1, the ring (a graphic) 3:1. The tile carries a white glyph (3:1) in the row.
-import { SEASON_IDS } from '../lib/season';
-import { darkSeasons, lightSeasons } from '../theme/seasons';
 
 describe.each([
   ['light', lightSeasons, lightColors],

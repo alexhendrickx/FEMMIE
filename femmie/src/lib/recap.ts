@@ -104,9 +104,13 @@ export function blurByMonth(days: readonly (SeasonId | null)[], year: number): (
     const len = new Date(Date.UTC(year, m + 1, 0)).getUTCDate();
     const month = days.slice(i, i + len);
     const counts = new Map<SeasonId, number>();
-    month.forEach((s) => { if (s) counts.set(s, (counts.get(s) ?? 0) + 1); });
+    month.forEach((s) => {
+      if (s) counts.set(s, (counts.get(s) ?? 0) + 1);
+    });
     let best: SeasonId | null = null;
-    counts.forEach((n, s) => { if (best === null || n > (counts.get(best) ?? 0)) best = s; });
+    counts.forEach((n, s) => {
+      if (best === null || n > (counts.get(best) ?? 0)) best = s;
+    });
     for (let d = 0; d < month.length; d += 1) out.push(best);
     i += len;
   }

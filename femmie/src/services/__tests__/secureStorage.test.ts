@@ -7,6 +7,7 @@
  *      state blob;
  *   2. legacy pre-encryption data still hydrates (no data loss on upgrade).
  */
+import { encryptedStorage, encryptedWritesSettled } from '../secureStorage';
 const mockMem = new Map<string, string>();
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
@@ -23,8 +24,6 @@ jest.mock('expo-secure-store', () => ({
   setItemAsync: jest.fn(async () => {}),
   deleteItemAsync: jest.fn(async () => {}),
 }));
-
-import { encryptedStorage, encryptedWritesSettled } from '../secureStorage';
 
 beforeEach(() => mockMem.clear());
 

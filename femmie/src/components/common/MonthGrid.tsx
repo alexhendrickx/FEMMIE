@@ -45,24 +45,46 @@ const NO_DAYS: DayData[] = [];
 const NO_DATES: string[] = [];
 
 /** A month on a white card: name, previous and next, weekday letters, day circles. One block, two modes. */
-export function MonthGrid({ mode, month, onMonthChange, today, selected, onSelect, days = NO_DAYS, loggedDates = NO_DATES, style }: Props) {
+export function MonthGrid({
+  mode,
+  month,
+  onMonthChange,
+  today,
+  selected,
+  onSelect,
+  days = NO_DAYS,
+  loggedDates = NO_DATES,
+  style,
+}: Props) {
   const pick = mode === 'pick';
-  const cells = useMemo(() => buildMonthCells(month, today, pick ? NO_DAYS : days, pick ? NO_DATES : loggedDates), [month, today, pick, days, loggedDates]);
+  const cells = useMemo(
+    () => buildMonthCells(month, today, pick ? NO_DAYS : days, pick ? NO_DATES : loggedDates),
+    [month, today, pick, days, loggedDates],
+  );
   const atCurrentMonth = pick && sameMonth(month, monthOf(today));
 
   return (
     <View style={style}>
       <Card style={styles.card}>
         <View style={styles.header}>
-          <Text style={styles.month} accessibilityRole="header">{monthLabel(month)}</Text>
+          <Text style={styles.month} accessibilityRole="header">
+            {monthLabel(month)}
+          </Text>
           <View style={styles.nav}>
             <NavButton icon="back" label="Previous month" onPress={() => onMonthChange(prevMonth(month))} />
-            <NavButton icon="chevron" label="Next month" disabled={atCurrentMonth} onPress={() => onMonthChange(nextMonth(month))} />
+            <NavButton
+              icon="chevron"
+              label="Next month"
+              disabled={atCurrentMonth}
+              onPress={() => onMonthChange(nextMonth(month))}
+            />
           </View>
         </View>
         <View style={styles.week}>
           {WEEKDAY_LETTERS.map((letter, i) => (
-            <Text key={i} style={styles.letter} accessibilityElementsHidden importantForAccessibility="no">{letter}</Text>
+            <Text key={i} style={styles.letter} accessibilityElementsHidden importantForAccessibility="no">
+              {letter}
+            </Text>
           ))}
         </View>
         {/* One row per week with flex: 1 slots. A wrapping grid of 100/7 % slots can round past 100 %
@@ -82,7 +104,17 @@ export function MonthGrid({ mode, month, onMonthChange, today, selected, onSelec
   );
 }
 
-function NavButton({ icon, label, disabled, onPress }: { icon: 'back' | 'chevron'; label: string; disabled?: boolean; onPress: () => void }) {
+function NavButton({
+  icon,
+  label,
+  disabled,
+  onPress,
+}: {
+  icon: 'back' | 'chevron';
+  label: string;
+  disabled?: boolean;
+  onPress: () => void;
+}) {
   return (
     <TouchableOpacity
       style={styles.navButton}
@@ -108,7 +140,17 @@ function weeks<T>(cells: (T | null)[]): (T | null)[][] {
   return out;
 }
 
-function Day({ cell, pick, selected, onSelect }: { cell: GridCell; pick: boolean; selected: boolean; onSelect: (date: string) => void }) {
+function Day({
+  cell,
+  pick,
+  selected,
+  onSelect,
+}: {
+  cell: GridCell;
+  pick: boolean;
+  selected: boolean;
+  onSelect: (date: string) => void;
+}) {
   const off = pick && cell.isFuture;
   const filled = pick ? selected : cell.isToday || cell.state === 'confirmed';
   const circle = [
@@ -134,7 +176,14 @@ function Day({ cell, pick, selected, onSelect }: { cell: GridCell; pick: boolean
       accessibilityState={{ selected, disabled: off }}
     >
       <View style={circle}>
-        <Text style={[styles.number, filled && styles.numberFilled, !filled && pick && cell.isToday && styles.numberToday, off && styles.numberOff]}>
+        <Text
+          style={[
+            styles.number,
+            filled && styles.numberFilled,
+            !filled && pick && cell.isToday && styles.numberToday,
+            off && styles.numberOff,
+          ]}
+        >
           {cell.day}
         </Text>
       </View>
@@ -143,7 +192,7 @@ function Day({ cell, pick, selected, onSelect }: { cell: GridCell; pick: boolean
   );
 }
 
-const LEGEND: Array<{ state: Exclude<DayState, null>; swatch: ViewStyle }> = [
+const LEGEND: { state: Exclude<DayState, null>; swatch: ViewStyle }[] = [
   { state: 'confirmed', swatch: { backgroundColor: colors.periodConfirmed } },
   { state: 'predicted', swatch: { borderWidth: 2, borderStyle: 'dashed', borderColor: colors.link } },
   { state: 'fertile', swatch: { backgroundColor: colors.fertileAccent, borderWidth: 1, borderColor: colors.fertile } },
@@ -164,7 +213,13 @@ function Legend() {
 
 const styles = StyleSheet.create({
   card: { paddingHorizontal: spacing.sm + 2, paddingTop: spacing.md, paddingBottom: spacing.sm + 2, gap: 0 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: spacing.sm, paddingBottom: spacing.sm },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingLeft: spacing.sm,
+    paddingBottom: spacing.sm,
+  },
   month: { fontSize: fontSize.title, fontWeight: '700', color: colors.text },
   nav: { flexDirection: 'row' },
   navButton: { width: MIN_TAP_TARGET, height: MIN_TAP_TARGET, alignItems: 'center', justifyContent: 'center' },
@@ -186,7 +241,13 @@ const styles = StyleSheet.create({
   numberOff: { color: colors.textDisabled },
   dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: 'transparent' },
   dotLogged: { backgroundColor: colors.periodConfirmed },
-  legend: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg, marginTop: spacing.sm + 2, paddingHorizontal: spacing.sm },
+  legend: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.lg,
+    marginTop: spacing.sm + 2,
+    paddingHorizontal: spacing.sm,
+  },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   swatch: { width: 12, height: 12, borderRadius: radius.sm },
   legendText: { fontSize: fontSize.small, color: colors.textSecondary },

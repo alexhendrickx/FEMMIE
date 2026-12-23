@@ -81,7 +81,13 @@ export function DoctorReportSheet({ visible, onClose }: Props) {
       <Text style={styles.body}>{DOCTOR_REPORT_COPY.body}</Text>
       <View style={styles.chips}>
         {RANGE_OPTIONS.map((o) => (
-          <OptionCard key={o.kind} variant="chip" label={o.label} selected={o.kind === kind} onPress={() => !busy && setKind(o.kind)} />
+          <OptionCard
+            key={o.kind}
+            variant="chip"
+            label={o.label}
+            selected={o.kind === kind}
+            onPress={() => !busy && setKind(o.kind)}
+          />
         ))}
       </View>
       <Text style={styles.hint}>{preview}</Text>

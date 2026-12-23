@@ -50,14 +50,22 @@ function parseCsv(text: string): string[][] {
   for (let i = 0; i < body.length; i++) {
     const c = body[i];
     if (quoted) {
-      if (c === '"' && body[i + 1] === '"') (cell += '"'), i++;
-      else if (c === '"') quoted = false;
+      if (c === '"' && body[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else if (c === '"') quoted = false;
       else cell += c;
     } else if (c === '"') quoted = true;
-    else if (c === ',') (row.push(cell), (cell = ''));
-    else if (c === '\r') continue;
-    else if (c === '\n') (row.push(cell), rows.push(row), (row = []), (cell = ''));
-    else cell += c;
+    else if (c === ',') {
+      row.push(cell);
+      cell = '';
+    } else if (c === '\r') continue;
+    else if (c === '\n') {
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = '';
+    } else cell += c;
   }
   return rows;
 }
@@ -104,7 +112,13 @@ describe('buildExportJson', () => {
 describe('no key material in the output', () => {
   // Everything secret the app holds is deliberately dropped by the builder, even when it is
   // sitting in the same objects the service reads from. Plant fake secrets and scan both formats.
-  const secrets = ['SECRET-DEK-BASE64', 'SECRET-BACKUP-KEY', 'RECOVERY-CODE-1234', 'someone@example.com', 'refresh-token-xyz'];
+  const secrets = [
+    'SECRET-DEK-BASE64',
+    'SECRET-BACKUP-KEY',
+    'RECOVERY-CODE-1234',
+    'someone@example.com',
+    'refresh-token-xyz',
+  ];
   const poisoned = {
     logs,
     cycleLengthPref: 28,

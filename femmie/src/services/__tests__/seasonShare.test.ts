@@ -1,3 +1,8 @@
+import { Platform } from 'react-native';
+import { toBase64 } from '../../lib/bytes';
+import { deleteExportLeftovers } from '../exportCleanup';
+import { captureSvgPng, shareRecapImage, shareSeasonImage } from '../seasonShare';
+import { File } from 'expo-file-system';
 const mockFiles = new Map<string, Uint8Array>();
 const mockOps: string[] = [];
 let mockCacheList: unknown[] = [];
@@ -44,11 +49,6 @@ jest.mock('../appLockAuth', () => ({
   withAuthSuspended: async (fn: () => Promise<unknown>) => fn(),
 }));
 
-import { Platform } from 'react-native';
-import { toBase64 } from '../../lib/bytes';
-import { deleteExportLeftovers } from '../exportCleanup';
-import { captureSvgPng, shareRecapImage, shareSeasonImage } from '../seasonShare';
-
 const hex = (h: string) => Uint8Array.from(h.match(/../g)!.map((b) => parseInt(b, 16)));
 const ascii = (s: string) => Uint8Array.from([...s].map((c) => c.charCodeAt(0)));
 function chunk(type: string, data: Uint8Array): Uint8Array {
@@ -62,11 +62,17 @@ function png(...chunks: Uint8Array[]): Uint8Array {
   const all = [hex('89504e470d0a1a0a'), ...chunks, chunk('IEND', new Uint8Array(0))];
   const out = new Uint8Array(all.reduce((n, c) => n + c.length, 0));
   let at = 0;
-  for (const c of all) { out.set(c, at); at += c.length; }
+  for (const c of all) {
+    out.set(c, at);
+    at += c.length;
+  }
   return out;
 }
 const CLEAN = png(chunk('IHDR', hex('00000438000007800806000000')), chunk('sRGB', hex('00')), chunk('IDAT', hex('00')));
-const DATED = png(chunk('IHDR', hex('00000438000007800806000000')), chunk('tEXt', ascii('Creation Time\x002026-12-10')));
+const DATED = png(
+  chunk('IHDR', hex('00000438000007800806000000')),
+  chunk('tEXt', ascii('Creation Time\x002026-12-10')),
+);
 
 const realFetch = global.fetch;
 const realXhr = global.XMLHttpRequest;
@@ -77,8 +83,12 @@ beforeEach(() => {
   mockShare.mockReset().mockResolvedValue(undefined);
   mockAvailable.mockReset().mockResolvedValue(true);
   // AC 6: the image is made and shared with no network request.
-  global.fetch = jest.fn(() => { throw new Error('network'); }) as unknown as typeof fetch;
-  global.XMLHttpRequest = jest.fn(() => { throw new Error('network'); }) as unknown as typeof XMLHttpRequest;
+  global.fetch = jest.fn(() => {
+    throw new Error('network');
+  }) as unknown as typeof fetch;
+  global.XMLHttpRequest = jest.fn(() => {
+    throw new Error('network');
+  }) as unknown as typeof XMLHttpRequest;
 });
 afterEach(() => {
   global.fetch = realFetch;
@@ -90,7 +100,10 @@ it('writes the image under a fixed name, shares it as a PNG, then deletes it', a
   mockShare.mockImplementation(async (uri: string) => void (seen = mockFiles.get(uri)));
   await expect(shareSeasonImage(toBase64(CLEAN))).resolves.toBe('shared');
   expect(Array.from(seen!)).toEqual(Array.from(CLEAN));
-  expect(mockShare).toHaveBeenCalledWith('file:///cache/femmie-season.png', expect.objectContaining({ mimeType: 'image/png' }));
+  expect(mockShare).toHaveBeenCalledWith(
+    'file:///cache/femmie-season.png',
+    expect.objectContaining({ mimeType: 'image/png' }),
+  );
   expect(mockFiles.size).toBe(0);
   expect(mockOps.at(-1)).toBe('delete:femmie-season.png');
 });
@@ -107,7 +120,6 @@ it('refuses an empty image', async () => {
 });
 
 it('removes a card left in the cache by a killed app, and nothing else', async () => {
-  const { File } = require('expo-file-system');
   mockCacheList = [new File('femmie-season.png'), new File('other.png')];
   deleteExportLeftovers();
   expect(mockOps).toContain('delete:femmie-season.png');
@@ -117,7 +129,10 @@ it('removes a card left in the cache by a killed app, and nothing else', async (
 describe('the yearly recap image', () => {
   it('goes the same path under its own fixed name, then is deleted', async () => {
     await expect(shareRecapImage(toBase64(CLEAN))).resolves.toBe('shared');
-    expect(mockShare).toHaveBeenCalledWith('file:///cache/femmie-recap.png', expect.objectContaining({ mimeType: 'image/png', dialogTitle: 'Share your year' }));
+    expect(mockShare).toHaveBeenCalledWith(
+      'file:///cache/femmie-recap.png',
+      expect.objectContaining({ mimeType: 'image/png', dialogTitle: 'Share your year' }),
+    );
     expect(mockFiles.size).toBe(0);
     expect(mockOps.at(-1)).toBe('delete:femmie-recap.png');
   });
@@ -127,7 +142,6 @@ describe('the yearly recap image', () => {
     expect(mockShare).not.toHaveBeenCalled();
   });
   it('is removed from the cache by cleanup, a killed app included', () => {
-    const { File } = require('expo-file-system');
     mockCacheList = [new File('femmie-recap.png'), new File('other.png')];
     deleteExportLeftovers();
     expect(mockOps).toContain('delete:femmie-recap.png');
@@ -142,7 +156,6 @@ describe('Android', () => {
     Object.defineProperty(Platform, 'OS', { value: 'android' });
     await shareSeasonImage(toBase64(CLEAN));
     expect(mockFiles.size).toBe(1);
-    const { File } = require('expo-file-system');
     mockCacheList = [new File('femmie-season.png')];
     deleteExportLeftovers();
     expect(mockFiles.size).toBe(0);
@@ -168,7 +181,11 @@ describe('captureSvgPng', () => {
     await assertion;
   });
   it('rejects a throwing source', async () => {
-    const source = { toDataURL: () => { throw new Error('native'); } };
+    const source = {
+      toDataURL: () => {
+        throw new Error('native');
+      },
+    };
     await expect(captureSvgPng(source)).rejects.toThrow('native');
   });
 });

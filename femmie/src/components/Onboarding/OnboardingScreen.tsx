@@ -72,9 +72,7 @@ export function OnboardingScreen({ onComplete, onRestored }: Props) {
           }}
         />
       )}
-      {step === 'cycleLength' && (
-        <Step4CycleLength initial={28} onDone={(len) => onComplete(firstDate, len)} />
-      )}
+      {step === 'cycleLength' && <Step4CycleLength initial={28} onDone={(len) => onComplete(firstDate, len)} />}
     </View>
   );
 }

@@ -1,23 +1,12 @@
 import React, { useCallback, useState } from 'react';
-import {
-  Alert,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { WipeConfirmSheet } from './WipeConfirmSheet';
 import { AccountDeletionError, deleteAccountAndData, deleteFromPhoneOnly } from '../../services/accountDeletion';
 import { isEncryptionReady } from '../../services/encryption';
 import { useBackupStore } from '../../store/backupStore';
 import { useAuth } from '../../context/AuthContext';
 import { BACKUP_DIALOGS } from '../../lib/backupStatus';
-import {
-  encryptionPillLabel,
-  privacyCopy,
-  privacyState,
-  wipeSheetBody,
-} from '../../lib/privacyCopy';
+import { encryptionPillLabel, privacyCopy, privacyState, wipeSheetBody } from '../../lib/privacyCopy';
 import { colors, withAlpha } from '../../theme/colors';
 import { spacing, fontSize, radius } from '../../theme/tokens';
 import { Button } from '../common/Button';
@@ -61,37 +50,40 @@ export function PrivacyScreen() {
     }
   }, []);
 
-  const handleWipeConfirm = useCallback(async () => {
-    setWipeSheetOpen(false);
-    setWiping(true);
-    const signedIn = session !== null;
-    try {
-      const result = await deleteAccountAndData(signedIn);
-      if (result === 'login_kept') {
-        Alert.alert(BACKUP_DIALOGS.loginKeptTitle, BACKUP_DIALOGS.loginKeptBody);
+  const handleWipeConfirm = useCallback(
+    async function handleWipeConfirm(): Promise<void> {
+      setWipeSheetOpen(false);
+      setWiping(true);
+      const signedIn = session !== null;
+      try {
+        const result = await deleteAccountAndData(signedIn);
+        if (result === 'login_kept') {
+          Alert.alert(BACKUP_DIALOGS.loginKeptTitle, BACKUP_DIALOGS.loginKeptBody);
+        }
+      } catch (e) {
+        if (e instanceof AccountDeletionError) {
+          Alert.alert(BACKUP_DIALOGS.deleteUnreachableTitle, BACKUP_DIALOGS.deleteUnreachableBody, [
+            { text: BACKUP_DIALOGS.tryAgain, onPress: () => void handleWipeConfirm() },
+            { text: BACKUP_DIALOGS.deletePhoneOnly, style: 'destructive', onPress: () => void wipePhoneOnly() },
+            { text: BACKUP_DIALOGS.cancel, style: 'cancel' },
+          ]);
+        } else {
+          alertPartialWipe(signedIn);
+        }
+      } finally {
+        setWiping(false);
       }
-    } catch (e) {
-      if (e instanceof AccountDeletionError) {
-        Alert.alert(BACKUP_DIALOGS.deleteUnreachableTitle, BACKUP_DIALOGS.deleteUnreachableBody, [
-          { text: BACKUP_DIALOGS.tryAgain, onPress: () => void handleWipeConfirm() },
-          { text: BACKUP_DIALOGS.deletePhoneOnly, style: 'destructive', onPress: () => void wipePhoneOnly() },
-          { text: BACKUP_DIALOGS.cancel, style: 'cancel' },
-        ]);
-      } else {
-        alertPartialWipe(signedIn);
-      }
-    } finally {
-      setWiping(false);
-    }
-  }, [session, wipePhoneOnly]);
+    },
+    [session, wipePhoneOnly],
+  );
 
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content} contentInsetAdjustmentBehavior="automatic">
       {/* Header */}
       <Text style={styles.title}>Your privacy</Text>
       <Text style={styles.intro}>
-        Femmie is built around one principle: your data belongs to you. Here's exactly what we
-        store, where it lives, and how to remove it.
+        Femmie is built around one principle: your data belongs to you. Here&apos;s exactly what we store, where it
+        lives, and how to remove it.
       </Text>
 
       {/* What we store */}

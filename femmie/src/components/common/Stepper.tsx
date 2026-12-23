@@ -60,7 +60,12 @@ export function Stepper({ total, current, onBack, variant = 'onboarding', onClos
       <View style={styles.logRow}>
         {backButton}
         {segments}
-        <TouchableOpacity onPress={onClose} style={styles.iconBtn} accessibilityRole="button" accessibilityLabel="Close">
+        <TouchableOpacity
+          onPress={onClose}
+          style={styles.iconBtn}
+          accessibilityRole="button"
+          accessibilityLabel="Close"
+        >
           <Icon name="close" size={20} color={colors.textSecondary} />
         </TouchableOpacity>
       </View>

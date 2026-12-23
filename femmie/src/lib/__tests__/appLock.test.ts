@@ -44,7 +44,12 @@ describe('lockAvailability', () => {
 
 describe('reduceLock', () => {
   const run = (events: LockEvent[], from: LockState = UNLOCKED_STATE) => events.reduce(reduceLock, from);
-  const app = (next: 'active' | 'inactive' | 'background', now: number, enabled = true, authBusy = false): LockEvent => ({
+  const app = (
+    next: 'active' | 'inactive' | 'background',
+    now: number,
+    enabled = true,
+    authBusy = false,
+  ): LockEvent => ({
     type: 'appState',
     next,
     now,

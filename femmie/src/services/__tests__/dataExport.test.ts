@@ -1,3 +1,11 @@
+import * as fs from 'fs';
+import * as path from 'path';
+import { Platform } from 'react-native';
+import { exportData } from '../dataExport';
+import { deleteExportLeftovers } from '../exportCleanup';
+import { useLogStore } from '../../store/logStore';
+import { useAppLockStore } from '../../store/appLockStore';
+import { File } from 'expo-file-system';
 const mockFiles = new Map<string, string>();
 const mockOps: string[] = [];
 let mockCacheList: unknown[] = [];
@@ -47,20 +55,16 @@ jest.mock('../appLockAuth', () => ({
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
-  default: { getItem: jest.fn(async () => null), setItem: jest.fn(async () => {}), removeItem: jest.fn(async () => {}) },
+  default: {
+    getItem: jest.fn(async () => null),
+    setItem: jest.fn(async () => {}),
+    removeItem: jest.fn(async () => {}),
+  },
 }));
 jest.mock('../secureStorage', () => ({
   encryptedStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} },
   encryptedWritesSettled: async () => {},
 }));
-
-import * as fs from 'fs';
-import * as path from 'path';
-import { Platform } from 'react-native';
-import { exportData } from '../dataExport';
-import { deleteExportLeftovers } from '../exportCleanup';
-import { useLogStore } from '../../store/logStore';
-import { useAppLockStore } from '../../store/appLockStore';
 
 beforeEach(() => {
   mockFiles.clear();
@@ -70,7 +74,9 @@ beforeEach(() => {
   mockAuth.mockReset();
   useAppLockStore.setState({ enabled: false });
   useLogStore.setState({
-    logs: { '2026-12-01': { date: '2026-12-01', cycleDay: 1, entries: [{ categoryId: 'cramps', value: 3 }], savedAt: 'x' } },
+    logs: {
+      '2026-12-01': { date: '2026-12-01', cycleDay: 1, entries: [{ categoryId: 'cramps', value: 3 }], savedAt: 'x' },
+    },
     tombstones: { '2026-11-01': 'y' },
     cycleLengthPref: 29,
   });
@@ -82,14 +88,17 @@ it('writes the file, shares it, then deletes it', async () => {
   await expect(exportData('json')).resolves.toBe('shared');
   expect(JSON.parse(seen).settings.cycleLengthPref).toBe(29);
   expect(seen).not.toContain('2026-11-01'); // tombstone
-  expect(mockShare).toHaveBeenCalledWith(expect.stringMatching(/femmie-export-\d{4}-\d{2}-\d{2}\.json$/), expect.anything());
+  expect(mockShare).toHaveBeenCalledWith(
+    expect.stringMatching(/femmie-export-\d{4}-\d{2}-\d{2}\.json$/),
+    expect.anything(),
+  );
   expect(mockFiles.size).toBe(0);
   expect(mockOps.at(-1)).toMatch(/^delete:/);
 });
 
 it('keeps the shield suspended around the whole write-and-share', async () => {
   const spy = jest
-    .spyOn(require('../appLockAuth'), 'withAuthSuspended')
+    .spyOn(jest.requireMock<typeof import('../appLockAuth')>('../appLockAuth'), 'withAuthSuspended')
     .mockImplementation(async (fn: unknown) => {
       mockOps.push('suspend');
       return (fn as () => Promise<unknown>)();
@@ -101,7 +110,6 @@ it('keeps the shield suspended around the whole write-and-share', async () => {
 });
 
 it('deletes leftovers from a crashed export first', async () => {
-  const { File } = require('expo-file-system');
   mockCacheList = [new File('femmie-export-2026-01-01.json'), new File('other.txt')];
   await exportData('json');
   expect(mockOps).toContain('delete:femmie-export-2026-01-01.json');
@@ -148,8 +156,7 @@ describe('Android share sheet', () => {
   it('the next cleanup removes it', async () => {
     Object.defineProperty(Platform, 'OS', { value: 'android' });
     await exportData('json');
-    const { File } = require('expo-file-system');
-    mockCacheList = [...mockFiles.keys()].map((uri) => new File(uri.split('/').pop()));
+    mockCacheList = [...mockFiles.keys()].map((uri) => new File(uri.split('/').pop() as string));
     deleteExportLeftovers();
     expect(mockFiles.size).toBe(0);
   });

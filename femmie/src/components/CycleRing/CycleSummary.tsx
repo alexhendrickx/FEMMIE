@@ -36,10 +36,7 @@ export function CycleSummary({ onPressRing }: CycleSummaryProps) {
     // Statistical prediction once there's enough history; otherwise bootstrap from
     // the user's stated cycle length so the ring shows a countdown from day one.
     const prediction = predictionFor(starts, today, cycleLengthPref);
-    const daysUntil =
-      prediction.mostLikely !== undefined
-        ? daysBetween(today, prediction.mostLikely)
-        : null;
+    const daysUntil = prediction.mostLikely !== undefined ? daysBetween(today, prediction.mostLikely) : null;
 
     let state: CycleSummaryState;
     if (cycleDay === null) {

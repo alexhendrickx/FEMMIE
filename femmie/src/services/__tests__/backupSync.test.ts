@@ -3,6 +3,24 @@
  * libsodium (WASM). Phones are simulated by swapping the Keychain, the stores and the
  * session; the server is shared.
  */
+import { AppState } from 'react-native';
+import { ready } from 'libsodium-wrappers-sumo';
+import { server } from '../../testing/fakeBackend';
+import { startAutoBackup, syncNow, whenSyncIdle } from '../backupSync';
+import {
+  decryptRow,
+  dropBackupKeyFromMemory,
+  encryptRecord,
+  forgetBackupKey,
+  keyId,
+  loadBackupKey,
+  rowId,
+  storeBackupKey,
+} from '../backupCrypto';
+import { useBackupStore } from '../../store/backupStore';
+import { useLogStore } from '../../store/logStore';
+import type { DailyLog } from '../../types/logging';
+import type { BackupRecord } from '../../types/backup';
 const mockAsync = new Map<string, string>([['femmie-installed', '1']]);
 const mockKeychainRef = { current: new Map<string, string>() };
 const mockSodiumRef = { available: true };
@@ -30,33 +48,11 @@ jest.mock('expo-secure-store', () => ({
   setItemAsync: jest.fn(async (k: string, v: string) => void mockKeychainRef.current.set(k, v)),
   deleteItemAsync: jest.fn(async (k: string) => void mockKeychainRef.current.delete(k)),
 }));
-jest.mock('../supabase', () => ({ supabase: require('../../testing/fakeBackend').fakeSupabase }));
+jest.mock('../supabase', () => ({ supabase: jest.requireActual('../../testing/fakeBackend').fakeSupabase }));
 jest.mock('react-native-libsodium', () => {
-  const sumo = require('libsodium-wrappers-sumo');
-  return new Proxy(
-    {},
-    { get: (_t, prop) => (mockSodiumRef.available && prop !== 'default' ? sumo[prop] : undefined) },
-  );
+  const sumo = jest.requireActual('libsodium-wrappers-sumo');
+  return new Proxy({}, { get: (_t, prop) => (mockSodiumRef.available && prop !== 'default' ? sumo[prop] : undefined) });
 });
-
-import { AppState } from 'react-native';
-import sodium from 'libsodium-wrappers-sumo';
-import { server } from '../../testing/fakeBackend';
-import { startAutoBackup, syncNow, whenSyncIdle } from '../backupSync';
-import {
-  decryptRow,
-  dropBackupKeyFromMemory,
-  encryptRecord,
-  forgetBackupKey,
-  keyId,
-  loadBackupKey,
-  rowId,
-  storeBackupKey,
-} from '../backupCrypto';
-import { useBackupStore } from '../../store/backupStore';
-import { useLogStore } from '../../store/logStore';
-import type { DailyLog } from '../../types/logging';
-import type { BackupRecord } from '../../types/backup';
 
 const BK = new Uint8Array(32).fill(7);
 const USER = { id: 'u1', email: 'a@b.co', secret: 's' };
@@ -137,7 +133,7 @@ function switchTo(phone: Phone): void {
 }
 
 beforeAll(async () => {
-  await sodium.ready;
+  await ready;
 });
 
 beforeEach(() => {
@@ -325,7 +321,9 @@ describe('offline, outage and expired session', () => {
 describe('uploads in chunks', () => {
   it('a failure on chunk 2 of 3 keeps only chunk 1 as synced; the next run uploads the rest', async () => {
     await enablePhone();
-    const logs = Array.from({ length: 250 }, (_, i) => logOf(dayN(i), new Date(Date.UTC(2026, 0, 1, 0, 0, i)).toISOString()));
+    const logs = Array.from({ length: 250 }, (_, i) =>
+      logOf(dayN(i), new Date(Date.UTC(2026, 0, 1, 0, 0, i)).toISOString()),
+    );
     putLogs(...logs);
     const before = logsNow();
     server.failNext('logs', 'upsert', { status: 503 }, { skip: 1 });
@@ -351,7 +349,9 @@ describe('uploads in chunks', () => {
 describe('turning backup off during a run', () => {
   it('turning backup off between chunks stops the upload: no further upsert', async () => {
     await enablePhone();
-    putLogs(...Array.from({ length: 250 }, (_, i) => logOf(dayN(i), new Date(Date.UTC(2026, 0, 1, 0, 0, i)).toISOString())));
+    putLogs(
+      ...Array.from({ length: 250 }, (_, i) => logOf(dayN(i), new Date(Date.UTC(2026, 0, 1, 0, 0, i)).toISOString())),
+    );
     server.onOp = (table, op) => {
       if (table === 'logs' && op === 'upsert') {
         server.onOp = null;
@@ -369,7 +369,9 @@ describe('turning backup off during a run', () => {
 
   it('forgetting the stored key mid-run, with backup still on: every chunk still decrypts under BK', async () => {
     await enablePhone();
-    putLogs(...Array.from({ length: 250 }, (_, i) => logOf(dayN(i), new Date(Date.UTC(2026, 0, 1, 0, 0, i)).toISOString())));
+    putLogs(
+      ...Array.from({ length: 250 }, (_, i) => logOf(dayN(i), new Date(Date.UTC(2026, 0, 1, 0, 0, i)).toISOString())),
+    );
     server.onOp = (table, op) => {
       if (table === 'logs' && op === 'upsert') {
         server.onOp = null;
@@ -626,7 +628,9 @@ describe('large histories', () => {
 
 describe('unreadable rows', () => {
   it('skips a flipped byte, invalid JSON and a payload copied from another day; the rest merge', async () => {
-    const records = ['2026-11-01', '2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05'].map((d) => day(d, iso(10, 1)));
+    const records = ['2026-11-01', '2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05'].map((d) =>
+      day(d, iso(10, 1)),
+    );
     await seedServer(records);
 
     const rows = [...server.tables.logs.entries()];

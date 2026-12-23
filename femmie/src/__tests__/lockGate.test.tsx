@@ -9,6 +9,8 @@ import renderer, { act } from 'react-test-renderer';
 import { AppState } from 'react-native';
 import TabView from 'react-native-bottom-tabs';
 
+import App from '../../App';
+import { DailyFlow } from '../components/DailyFlow';
 let mockLockOn = true;
 
 jest.mock('../store/appLockStore', () => ({
@@ -56,9 +58,6 @@ jest.mock('../components/DailyFlow', () => {
   const { Text } = jest.requireActual('react-native');
   return { DailyFlow: () => <Text>DAILY-FLOW-SENTINEL</Text> };
 });
-
-import App from '../../App';
-import { DailyFlow } from '../components/DailyFlow';
 
 type StateListener = (next: string) => void;
 let appStateListener: StateListener | null = null;

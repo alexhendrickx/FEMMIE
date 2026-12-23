@@ -26,7 +26,9 @@ const FILES = [
   'theme/seasons.ts',
   'store/seasonStore.ts',
   'services/seasonShare.ts',
-  ...(fs.existsSync(path.join(root, 'components/Season')) ? walk(path.join(root, 'components/Season')).map((f) => path.relative(root, f)) : []),
+  ...(fs.existsSync(path.join(root, 'components/Season'))
+    ? walk(path.join(root, 'components/Season')).map((f) => path.relative(root, f))
+    : []),
 ];
 const read = (f: string) => fs.readFileSync(path.join(root, f), 'utf8');
 
@@ -39,14 +41,18 @@ describe('season card privacy', () => {
     expect(FILES.filter((f) => /\bconsole\s*\./.test(read(f)))).toEqual([]);
   });
   it('makes no network call and has no analytics or crash breadcrumb', () => {
-    expect(FILES.filter((f) => /fetch\(|XMLHttpRequest|supabase|analytics|breadcrumb|Sentry/i.test(read(f)))).toEqual([]);
+    expect(FILES.filter((f) => /fetch\(|XMLHttpRequest|supabase|analytics|breadcrumb|Sentry/i.test(read(f)))).toEqual(
+      [],
+    );
   });
   it('draws no date or cycle number: the card component reads no log, store or date helper', () => {
     const card = FILES.filter((f) => /^components\/Season\/(Season|Recap)Card/.test(f));
     expect(card.length).toBeGreaterThan(0);
     for (const f of card) {
       const imports = read(f).match(/from '[^']+'/g) ?? [];
-      expect(imports.filter((i) => /store|services|health|utils|CycleCalendar|lib\/cycle|lib\/dayDetail/.test(i))).toEqual([]);
+      expect(
+        imports.filter((i) => /store|services|health|utils|CycleCalendar|lib\/cycle|lib\/dayDetail/.test(i)),
+      ).toEqual([]);
     }
   });
   it('draws no count on the recap card: it takes the year and the season days, nothing else', () => {
@@ -66,7 +72,7 @@ describe('season card privacy', () => {
   });
 
   it('the shared band never shows a gap that could mean missed periods (D-050)', () => {
-    const run = (n: number, v: 'winter' | 'summer' | 'between' | null) => Array(n).fill(v) as typeof v[];
+    const run = (n: number, v: 'winter' | 'summer' | 'between' | null) => Array(n).fill(v) as (typeof v)[];
     const cases = [
       [...run(31, 'winter'), ...run(59, 'between'), ...run(275, 'summer')], // mid-year
       [...run(31, 'winter'), ...run(334, null)], // end
@@ -94,6 +100,6 @@ describe('season card privacy', () => {
     expect(screen.match(/<RecapCard[^>]*summary/g)).toBeNull();
   });
   it('would catch a console call', () => {
-    expect(/\bconsole\s*\./.test("console.log(season)")).toBe(true);
+    expect(/\bconsole\s*\./.test('console.log(season)')).toBe(true);
   });
 });

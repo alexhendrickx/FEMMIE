@@ -32,7 +32,11 @@ async function shareCardPng(base64: string, fileName: string, dialogTitle: strin
   if (bytes.length === 0 || pngMetadataFindings(bytes).length > 0) throw new Error('card image refused');
 
   deleteExportLeftoversQuietly();
-  await shareCacheFile(new File(Paths.cache, fileName), bytes, { mimeType: 'image/png', UTI: 'public.png', dialogTitle });
+  await shareCacheFile(new File(Paths.cache, fileName), bytes, {
+    mimeType: 'image/png',
+    UTI: 'public.png',
+    dialogTitle,
+  });
   return 'shared';
 }
 

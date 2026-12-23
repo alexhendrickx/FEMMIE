@@ -12,7 +12,6 @@ import { SF_SYMBOLS, SVG_PATHS } from '../theme/iconGlyphs';
 import { CATEGORIES } from '../data/categories';
 import { HEALTH_DATA_TYPES } from '../health/dataTypes';
 import { privacyCopy } from '../lib/privacyCopy';
-import * as tokens from '../theme/tokens';
 
 const SRC = path.resolve(__dirname, '..');
 const APP = path.resolve(SRC, '..', 'App.tsx');
@@ -147,7 +146,13 @@ describe('Card', () => {
     expectRatchet(offenders(HAND_ROLLED), ALLOWED);
   });
   it('is used by Privacy, Health, Settings, the You list and the Today outlook', () => {
-    for (const f of ['PrivacyScreen/PrivacyScreen', 'HealthIntegration/HealthIntegrationScreen', 'You/SettingsScreen', 'You/YouScreen', 'TodayOutlook/TodayOutlookCard']) {
+    for (const f of [
+      'PrivacyScreen/PrivacyScreen',
+      'HealthIntegration/HealthIntegrationScreen',
+      'You/SettingsScreen',
+      'You/YouScreen',
+      'TodayOutlook/TodayOutlookCard',
+    ]) {
       const source = FILES.find((x) => rel(x.rel) === `components/${f}.tsx`)!.source;
       expect(source).toMatch(/<Card\b/);
     }
@@ -227,10 +232,11 @@ describe('SeasonCard', () => {
     expect(card()).toMatch(/lib\/seasonCard/);
     expect(card().match(/<Svg\s/g)).toHaveLength(1);
     // The recap card is the one other drawing: its own block, with its own guard below.
-    expect(Object.keys(offenders(/<Svg\s/g)).filter((f) => f.startsWith('components/Season/')).sort()).toEqual([
-      'components/Season/RecapCard.tsx',
-      'components/Season/SeasonCard.tsx',
-    ]);
+    expect(
+      Object.keys(offenders(/<Svg\s/g))
+        .filter((f) => f.startsWith('components/Season/'))
+        .sort(),
+    ).toEqual(['components/Season/RecapCard.tsx', 'components/Season/SeasonCard.tsx']);
   });
   it('is shown twice by the share sheet, as the preview and as the capture, with the same props', () => {
     expect(sheet().match(/<SeasonCard\b/g)).toHaveLength(2);
@@ -295,7 +301,10 @@ describe('DoctorReportSheet', () => {
     expect(settings).toMatch(/label="Export my data"[\s\S]*label="Doctor report"[\s\S]*<DoctorReportSheet\b/);
   });
   it('is no new block: it has a flow section in the handbook, not a card', () => {
-    const flows = fs.readFileSync(path.join(path.resolve(SRC, '..', '..'), 'designsysteem', 'sections', 'flows.md'), 'utf8');
+    const flows = fs.readFileSync(
+      path.join(path.resolve(SRC, '..', '..'), 'designsysteem', 'sections', 'flows.md'),
+      'utf8',
+    );
     expect(flows).toContain('components/You/DoctorReportSheet.tsx');
   });
 });
@@ -309,7 +318,12 @@ describe('BackLink', () => {
   // The You tab and its Backup steps use the system back (NativeStack). The steps keep the in-screen
   // link only for onboarding, which hosts them in `BackupFlow`.
   it('is used by the onboarding restore and the Backup steps shown in onboarding', () => {
-    for (const f of ['Onboarding/OnboardingScreen', 'Backup/CantUnlockStep', 'Backup/EnableBackupStep', 'Backup/RecoveryCodeEntryStep']) {
+    for (const f of [
+      'Onboarding/OnboardingScreen',
+      'Backup/CantUnlockStep',
+      'Backup/EnableBackupStep',
+      'Backup/RecoveryCodeEntryStep',
+    ]) {
       const source = FILES.find((x) => rel(x.rel) === `components/${f}.tsx`)!.source;
       expect(source).toMatch(/<BackLink\b/);
     }
@@ -409,7 +423,8 @@ describe('layout tokens', () => {
   // A literal number of 2 or more on a font size, radius, padding, margin or gap. Use `spacing`,
   // `radius` or `fontSize` from theme/tokens.ts (D-041: snap to the nearest step). 0, 1 and
   // computed values (`spacing.sm + 2`) are not matched. common/ is included.
-  const LITERAL = /\b(?:fontSize|border\w*Radius|padding\w*|margin\w*|gap|rowGap|columnGap):\s*-?(?:[2-9]|\d{2,})(?:\.\d+)?(?=\s*[,}\n])/g;
+  const LITERAL =
+    /\b(?:fontSize|border\w*Radius|padding\w*|margin\w*|gap|rowGap|columnGap):\s*-?(?:[2-9]|\d{2,})(?:\.\d+)?(?=\s*[,}\n])/g;
   // What stays literal on purpose. It may only shrink.
   const ALLOWED: Record<string, number> = {
     'components/TodayOutlook/TodayOutlookCard.tsx': 1, // borderRadius 3: half of the 6 pt bullet
@@ -430,7 +445,9 @@ describe('layout tokens', () => {
   it('would catch a literal, and not a token, a hairline or a computed value', () => {
     expect('a: { padding: 12, gap: 6 }'.match(LITERAL)).toHaveLength(2);
     expect('a: { fontSize: 64,\n marginTop: -4 }'.match(LITERAL)).toHaveLength(2);
-    expect('a: { padding: spacing.md, gap: 0, marginTop: 1, paddingHorizontal: spacing.sm + 2 }'.match(LITERAL)).toBeNull();
+    expect(
+      'a: { padding: spacing.md, gap: 0, marginTop: 1, paddingHorizontal: spacing.sm + 2 }'.match(LITERAL),
+    ).toBeNull();
   });
 });
 
@@ -440,7 +457,7 @@ describe('guard self-check', () => {
     expect(FILES.some((f) => rel(f.rel) === 'components/common/Button.tsx')).toBe(true);
   });
   it('would catch a hand-rolled button', () => {
-    const sample = "btn: { backgroundColor: colors.periodConfirmed, borderRadius: 16,\n    paddingVertical: 18 }";
+    const sample = 'btn: { backgroundColor: colors.periodConfirmed, borderRadius: 16,\n    paddingVertical: 18 }';
     expect(sample.match(/borderRadius:\s*16,\s*paddingVertical:\s*1[78]/g)).toHaveLength(1);
   });
 });
@@ -469,8 +486,9 @@ describe('TabBar', () => {
   it('mounts the app-level effects once, in the shell, not in a tab', () => {
     const shell = FILES.find((f) => rel(f.rel) === 'components/Shell/AppShell.tsx')!.source;
     expect(shell.match(/<AppEffects\b/g)).toHaveLength(1);
-    expect(offenders(/startBackupWatch|startAutoBackup|deleteExportLeftoversQuietly/g))
-      .toEqual({ 'components/Shell/AppEffects.tsx': expect.any(Number) });
+    expect(offenders(/startBackupWatch|startAutoBackup|deleteExportLeftoversQuietly/g)).toEqual({
+      'components/Shell/AppEffects.tsx': expect.any(Number),
+    });
   });
 });
 
@@ -493,7 +511,11 @@ describe('one handbook', () => {
     expect(cardNames.filter((n) => !guide.includes(`\`${n}\``))).toEqual([]);
   });
   it('keeps no second copy of the tokens, cards or rules', () => {
-    const copies = ['docs/design-system.json', 'designsysteem/sections/regels.md', 'femmie/src/__tests__/handBuiltButtons.test.ts'];
+    const copies = [
+      'docs/design-system.json',
+      'designsysteem/sections/regels.md',
+      'femmie/src/__tests__/handBuiltButtons.test.ts',
+    ];
     expect(copies.filter((f) => fs.existsSync(path.join(repo, f)))).toEqual([]);
   });
 });

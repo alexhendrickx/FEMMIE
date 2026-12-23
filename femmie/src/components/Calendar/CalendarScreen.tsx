@@ -57,7 +57,9 @@ export function CalendarScreen({ onLogToday }: CalendarScreenProps) {
         loggedDates={loggedDates}
       />
       <View style={styles.detail}>
-        <SectionLabel size="regular" style={styles.caption}>{dayCaption(selected, cycleDayOn(logList, selected))}</SectionLabel>
+        <SectionLabel size="regular" style={styles.caption}>
+          {dayCaption(selected, cycleDayOn(logList, selected))}
+        </SectionLabel>
         {/* One child: the rows have no icon tile, so they draw their own full-width hairlines. */}
         <Card variant="grouped">
           <View>

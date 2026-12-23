@@ -32,8 +32,7 @@ export async function exportData(kind: ExportKind): Promise<ExportOutcome> {
 
   const { logs, cycleLengthPref } = useLogStore.getState();
   const now = new Date();
-  const content =
-    kind === 'json' ? buildExportJson({ logs, cycleLengthPref }, now) : buildExportCsv(logs, CATEGORIES);
+  const content = kind === 'json' ? buildExportJson({ logs, cycleLengthPref }, now) : buildExportCsv(logs, CATEGORIES);
 
   // Suspended for the whole write-and-share, so the share sheet never opens over the lock screen.
   await withAuthSuspended(() =>

@@ -1,12 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  StyleSheet,
-  Platform,
-} from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Platform } from 'react-native';
 import { DataTypeRow } from './DataTypeRow';
 import { AuditLog } from './AuditLog';
 import { READ_TYPES, WRITE_TYPES } from '../../health/dataTypes';
@@ -76,10 +69,7 @@ export function HealthIntegrationScreen() {
     if (permissionStatus === 'granted') runSync();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const handleToggle = useCallback(
-    (id: string, _enabled: boolean) => togglePaused(id),
-    [togglePaused],
-  );
+  const handleToggle = useCallback((id: string, _enabled: boolean) => togglePaused(id), [togglePaused]);
 
   // ── UI states ──────────────────────────────────────────────────────────────
   const isUnavailable = permissionStatus === 'unavailable';
@@ -96,9 +86,7 @@ export function HealthIntegrationScreen() {
             <Text style={styles.platformText}>{platformLabel}</Text>
           </View>
         </View>
-        {permissionStatus === 'granted' && (
-          <Button label="Sync now" onPress={runSync} busy={syncing} compact />
-        )}
+        {permissionStatus === 'granted' && <Button label="Sync now" onPress={runSync} busy={syncing} compact />}
       </View>
 
       {/* Permission banner */}
@@ -108,8 +96,8 @@ export function HealthIntegrationScreen() {
             {isUnavailable
               ? `${platformLabel} not available`
               : isDenied
-              ? 'Permission denied'
-              : `Connect ${platformLabel}`}
+                ? 'Permission denied'
+                : `Connect ${platformLabel}`}
           </Text>
           <Text style={styles.bannerBody}>
             {isUnavailable
@@ -117,8 +105,8 @@ export function HealthIntegrationScreen() {
                 ? 'Health Connect requires Android 9+ with the Health Connect app installed.'
                 : 'HealthKit is not available on this device.'
               : isDenied
-              ? `Go to Settings › Privacy › Health to allow Femmie to access ${platformLabel}.`
-              : `Allow Femmie to read health data and write cycle events to ${platformLabel}.`}
+                ? `Go to Settings › Privacy › Health to allow Femmie to access ${platformLabel}.`
+                : `Allow Femmie to read health data and write cycle events to ${platformLabel}.`}
           </Text>
           {!isUnavailable && (
             <Button
@@ -161,11 +149,7 @@ export function HealthIntegrationScreen() {
       {/* Audit log */}
       <Section
         title="Sync activity"
-        action={
-          auditLog.length > 0
-            ? { label: 'Clear', onPress: clearAuditLog }
-            : undefined
-        }
+        action={auditLog.length > 0 ? { label: 'Clear', onPress: clearAuditLog } : undefined}
       >
         <AuditLog events={auditLog} />
       </Section>

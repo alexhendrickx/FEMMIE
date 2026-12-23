@@ -2,13 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { enableBackup, finishSetup, replaceBackup } from '../../services/backupAccount';
 import { useBackupStore } from '../../store/backupStore';
-import {
-  canSubmitEnable,
-  errorLine,
-  validateEnable,
-  type BackupStep,
-  type EnableMode,
-} from '../../lib/backupFlow';
+import { canSubmitEnable, errorLine, validateEnable, type BackupStep, type EnableMode } from '../../lib/backupFlow';
 import { canSubmitWithConsent } from '../../lib/backupConsent';
 import { ENABLE_COPY, FINISH_COPY } from '../../lib/backupStatus';
 import { ConsentHint, ConsentRow, ErrorLine, Field, InfoCard, Lead, Notice, ReadOnlyField, Screen, Title } from './ui';

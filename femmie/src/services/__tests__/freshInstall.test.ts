@@ -2,6 +2,13 @@
  * E13: iOS keeps Keychain items after an app is deleted. On the first launch of a fresh
  * install the three leftovers are removed, and never on a guess.
  */
+import {
+  authStorageKey,
+  ensureFreshInstallChecked,
+  resetFreshInstallCheck,
+  INSTALL_MARKER,
+  SESSION_ITEM,
+} from '../freshInstall';
 const mockStore = new Map<string, string>();
 let mockGetAllKeys: () => Promise<string[]>;
 
@@ -12,18 +19,10 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
     setItem: jest.fn(async (k: string, v: string) => void mockStore.set(k, v)),
   },
 }));
-const mockDelete = jest.fn(async (_item: string) => {})
+const mockDelete = jest.fn(async (_item: string) => {});
 jest.mock('expo-secure-store', () => ({
   deleteItemAsync: (k: string) => mockDelete(k),
 }));
-
-import {
-  authStorageKey,
-  ensureFreshInstallChecked,
-  resetFreshInstallCheck,
-  INSTALL_MARKER,
-  SESSION_ITEM,
-} from '../freshInstall';
 
 beforeEach(() => {
   mockStore.clear();

@@ -1,13 +1,21 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
 
+import { AppEffects } from '../AppEffects';
+import { resetHandledNotifications } from '../../../lib/notificationTap';
+import { startBackupWatch } from '../../../services/backupAccount';
+import { startAutoBackup } from '../../../services/backupSync';
+import { deleteExportLeftoversQuietly } from '../../../services/exportCleanup';
+import { scheduleBedtimeReminder } from '../../../utils/notifications';
 const mockWatchStop = jest.fn();
 const mockAutoStop = jest.fn();
 const mockRemove = jest.fn();
 type Response = { notification: { date: number; request: { identifier: string } } };
 let mockListener: ((r: Response) => void) | null = null;
 let mockLast: Response | null = null;
-const response = (date: number): Response => ({ notification: { date, request: { identifier: 'femmie-bedtime-reminder' } } });
+const response = (date: number): Response => ({
+  notification: { date, request: { identifier: 'femmie-bedtime-reminder' } },
+});
 let mockReminder = false;
 
 jest.mock('../../../services/backupAccount', () => ({ startBackupWatch: jest.fn(() => mockWatchStop) }));
@@ -24,13 +32,6 @@ jest.mock('expo-notifications', () => ({
 jest.mock('../../../store/logStore', () => ({
   useLogStore: (selector: (s: { reminderEnabled: boolean }) => unknown) => selector({ reminderEnabled: mockReminder }),
 }));
-
-import { AppEffects } from '../AppEffects';
-import { resetHandledNotifications } from '../../../lib/notificationTap';
-import { startBackupWatch } from '../../../services/backupAccount';
-import { startAutoBackup } from '../../../services/backupSync';
-import { deleteExportLeftoversQuietly } from '../../../services/exportCleanup';
-import { scheduleBedtimeReminder } from '../../../utils/notifications';
 
 function mount(onTap: () => void = jest.fn()): renderer.ReactTestRenderer {
   let tree!: renderer.ReactTestRenderer;

@@ -73,7 +73,13 @@ export function Step4CycleLength({ initial = 28, onDone }: Props) {
 const styles = StyleSheet.create({
   container: { flex: 1, padding: spacing.xxl },
   top: { marginTop: spacing.xxl, marginBottom: spacing.xxl },
-  title: { fontSize: fontSize.heading, fontWeight: '800', color: colors.text, marginBottom: spacing.sm, lineHeight: 32 },
+  title: {
+    fontSize: fontSize.heading,
+    fontWeight: '800',
+    color: colors.text,
+    marginBottom: spacing.sm,
+    lineHeight: 32,
+  },
   body: { fontSize: fontSize.small, color: colors.textSecondary, lineHeight: 20 },
 
   picker: {

@@ -1,16 +1,15 @@
-import {
-  buildOutlookCard,
-  OUTLOOK_CARD_TITLE,
-  OUTLOOK_NO_HISTORY_BODY,
-  OUTLOOK_NO_PATTERN_BODY,
-} from '../outlookCard';
+import { buildOutlookCard, OUTLOOK_CARD_TITLE, OUTLOOK_NO_HISTORY_BODY, OUTLOOK_NO_PATTERN_BODY } from '../outlookCard';
 import type { TodayOutlook } from '../outlook';
 
 const ready: TodayOutlook = {
   cycleDay: 14,
   phase: 'fertile',
   observations: [
-    { signal: 'energy', pattern: 'Your energy tends to run low around now — in 4 of 5 past cycles.', cyclesObserved: 4 },
+    {
+      signal: 'energy',
+      pattern: 'Your energy tends to run low around now — in 4 of 5 past cycles.',
+      cyclesObserved: 4,
+    },
     { signal: 'pain', pattern: "You've often logged pain around now — in 3 of 5 past cycles.", cyclesObserved: 3 },
   ],
   suggestion: 'Your pattern shows lower energy around now — a lighter schedule might feel better.',

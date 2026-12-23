@@ -3,30 +3,9 @@
  * libsodium (WASM, Argon2id) and the real encrypted storage. Phones are simulated by
  * swapping the Keychain and the stores; the server is shared.
  */
-const mockAsync = new Map<string, string>();
-const mockKeychainRef = { current: new Map<string, string>() };
-
-jest.mock('@react-native-async-storage/async-storage', () => ({
-  __esModule: true,
-  default: {
-    getAllKeys: jest.fn(async () => [...mockAsync.keys()]),
-    getItem: jest.fn(async (k: string) => mockAsync.get(k) ?? null),
-    setItem: jest.fn(async (k: string, v: string) => void mockAsync.set(k, v)),
-    removeItem: jest.fn(async (k: string) => void mockAsync.delete(k)),
-  },
-}));
-jest.mock('expo-secure-store', () => ({
-  WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'x',
-  getItemAsync: jest.fn(async (k: string) => mockKeychainRef.current.get(k) ?? null),
-  setItemAsync: jest.fn(async (k: string, v: string) => void mockKeychainRef.current.set(k, v)),
-  deleteItemAsync: jest.fn(async (k: string) => void mockKeychainRef.current.delete(k)),
-}));
-jest.mock('../supabase', () => ({ supabase: require('../../testing/fakeBackend').fakeSupabase }));
-jest.mock('react-native-libsodium', () => require('libsodium-wrappers-sumo'));
-
 import fs from 'fs';
 import path from 'path';
-import sodium from 'libsodium-wrappers-sumo';
+import { ready as sodiumReady } from 'libsodium-wrappers-sumo';
 import { fakeSupabase, server } from '../../testing/fakeBackend';
 import {
   BackupError,
@@ -52,10 +31,30 @@ import {
   unwrapKey,
 } from '../backupCrypto';
 import { initLocalDEK, wipeLocal } from '../encryption';
-import { encryptedStorage, encryptedWritesSettled } from '../secureStorage';
+import { encryptedWritesSettled } from '../secureStorage';
 import { useBackupStore } from '../../store/backupStore';
 import { useLogStore } from '../../store/logStore';
 import type { BackupFlowResult } from '../../types/backup';
+const mockAsync = new Map<string, string>();
+const mockKeychainRef = { current: new Map<string, string>() };
+
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  __esModule: true,
+  default: {
+    getAllKeys: jest.fn(async () => [...mockAsync.keys()]),
+    getItem: jest.fn(async (k: string) => mockAsync.get(k) ?? null),
+    setItem: jest.fn(async (k: string, v: string) => void mockAsync.set(k, v)),
+    removeItem: jest.fn(async (k: string) => void mockAsync.delete(k)),
+  },
+}));
+jest.mock('expo-secure-store', () => ({
+  WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'x',
+  getItemAsync: jest.fn(async (k: string) => mockKeychainRef.current.get(k) ?? null),
+  setItemAsync: jest.fn(async (k: string, v: string) => void mockKeychainRef.current.set(k, v)),
+  deleteItemAsync: jest.fn(async (k: string) => void mockKeychainRef.current.delete(k)),
+}));
+jest.mock('../supabase', () => ({ supabase: jest.requireActual('../../testing/fakeBackend').fakeSupabase }));
+jest.mock('react-native-libsodium', () => jest.requireActual('libsodium-wrappers-sumo'));
 
 jest.setTimeout(60000);
 
@@ -82,14 +81,6 @@ function newPhone(): void {
   useBackupStore.getState().reset();
 }
 
-function switchTo(phone: Phone): void {
-  mockKeychainRef.current = phone.keychain;
-  dropBackupKeyFromMemory();
-  useLogStore.setState({ logs: phone.logs, tombstones: {} });
-  useBackupStore.getState().reset();
-  useBackupStore.getState().patch(phone.backup);
-}
-
 function putLog(date: string, savedAt: string, extra: object = {}): void {
   useLogStore.setState((s) => ({
     logs: {
@@ -107,7 +98,7 @@ const ready = (r: BackupFlowResult) => {
 };
 
 beforeAll(async () => {
-  await sodium.ready;
+  await sodiumReady;
 });
 
 beforeEach(() => {
@@ -188,7 +179,11 @@ describe('turn on', () => {
 
     await expect(enableBackup({ email: EMAIL, password: PASSWORD })).rejects.toMatchObject({ kind: 'unavailable' });
 
-    expect(useBackupStore.getState()).toMatchObject({ enabled: false, email: 'other@example.com', recoveryConfirmed: true });
+    expect(useBackupStore.getState()).toMatchObject({
+      enabled: false,
+      email: 'other@example.com',
+      recoveryConfirmed: true,
+    });
   });
 
   it('E18: an email with a backup signs in with the right password and restores; another password is emailTaken', async () => {
@@ -228,7 +223,7 @@ describe('turn on', () => {
 });
 
 describe('sign in on another phone', () => {
-  it('yields the same BK bytes and restores the other phone\'s logs', async () => {
+  it("yields the same BK bytes and restores the other phone's logs", async () => {
     await enableBackup({ email: EMAIL, password: PASSWORD });
     putLog('2026-11-03', '2026-11-03T10:00:00.000Z');
     await syncNow('manual');

@@ -142,9 +142,7 @@ export function encrypt(value: unknown): EncryptedPayload {
   if (!sodium || !_plaintextDek) {
     if (!_allowPlaintextFallback) {
       // Fail closed: never emit readable plaintext in a production build.
-      throw new Error(
-        'Encryption unavailable (libsodium or DEK missing) and plaintext fallback is disabled',
-      );
+      throw new Error('Encryption unavailable (libsodium or DEK missing) and plaintext fallback is disabled');
     }
     // Dev fallback: base64-only, clearly labeled — never use in production
     const raw = JSON.stringify(value);

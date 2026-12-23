@@ -80,11 +80,11 @@ async function readKeyRow(userId: string): Promise<KeyRow | null> {
 async function withCredentials<T>(
   email: string,
   password: string,
-  use: (creds: DerivedCredentials) => Promise<T>,
+  run: (creds: DerivedCredentials) => Promise<T>,
 ): Promise<T> {
   const creds = await deriveCredentials(email, password);
   try {
-    return await use(creds);
+    return await run(creds);
   } finally {
     creds.kek.fill(0);
   }

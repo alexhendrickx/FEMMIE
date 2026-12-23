@@ -2,6 +2,8 @@
  * The health store records which data types sync and when. That is health data,
  * so it must reach AsyncStorage encrypted, and an older plaintext blob must still load.
  */
+import { useHealthStore } from '../healthStore';
+import { encryptedWritesSettled } from '../../services/secureStorage';
 const mockMem = new Map<string, string>();
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
@@ -17,9 +19,6 @@ jest.mock('expo-secure-store', () => ({
   setItemAsync: jest.fn(async () => {}),
   deleteItemAsync: jest.fn(async () => {}),
 }));
-
-import { useHealthStore } from '../healthStore';
-import { encryptedWritesSettled } from '../../services/secureStorage';
 
 beforeEach(() => mockMem.clear());
 

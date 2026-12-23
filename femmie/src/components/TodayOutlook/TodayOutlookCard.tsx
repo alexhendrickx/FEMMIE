@@ -18,10 +18,7 @@ export function TodayOutlookCard() {
   const logs = useLogStore((s) => s.logs);
   const muted = useLogStore((s) => s.phaseContentMuted);
 
-  const model = useMemo(
-    () => buildOutlookCard(todayOutlook(Object.values(logs), todayISO()), muted),
-    [logs, muted],
-  );
+  const model = useMemo(() => buildOutlookCard(todayOutlook(Object.values(logs), todayISO()), muted), [logs, muted]);
 
   if (model.kind === 'hidden') return null;
 
@@ -29,7 +26,9 @@ export function TodayOutlookCard() {
     <Card style={styles.card}>
       <View style={styles.titleRow}>
         <Icon name="chart" size={22} color={colors.link} />
-        <Text style={styles.title} accessibilityRole="header">{model.title}</Text>
+        <Text style={styles.title} accessibilityRole="header">
+          {model.title}
+        </Text>
       </View>
 
       {model.kind === 'placeholder' ? (
@@ -43,9 +42,7 @@ export function TodayOutlookCard() {
               <Text style={styles.observation}>{o.text}</Text>
             </View>
           ))}
-          {model.suggestion !== null && (
-            <Text style={styles.suggestion}>{model.suggestion}</Text>
-          )}
+          {model.suggestion !== null && <Text style={styles.suggestion}>{model.suggestion}</Text>}
         </>
       )}
 

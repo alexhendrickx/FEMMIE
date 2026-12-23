@@ -171,7 +171,8 @@ function buildFlow(start: string, days: string[], logs: Record<string, DailyLog>
     // The stated last period from onboarding carries a placeholder flow: it is an estimate, not something she logged.
     if (logs[d]?.seeded) continue;
     for (const e of logs[d]?.entries ?? []) {
-      if (e.categoryId === 'menstrual_flow' && isFlowLevel(e.value)) counts.set(e.value, (counts.get(e.value) ?? 0) + 1);
+      if (e.categoryId === 'menstrual_flow' && isFlowLevel(e.value))
+        counts.set(e.value, (counts.get(e.value) ?? 0) + 1);
       if (e.categoryId === 'clots' && typeof e.value === 'boolean') {
         clotsLogged = true;
         if (e.value) yes++;
@@ -200,13 +201,22 @@ function buildSymptoms(logs: DailyLog[], categories: readonly Category[]): Sympt
     const { label } = category;
     if (category.inputType === 'scale') {
       const ratings = values.filter((v): v is number => typeof v === 'number');
-      if (ratings.length) lines.push({ kind: 'scale', label, days: ratings.length, high: ratings.filter((v) => v >= HIGH_RATING).length });
+      if (ratings.length)
+        lines.push({
+          kind: 'scale',
+          label,
+          days: ratings.length,
+          high: ratings.filter((v) => v >= HIGH_RATING).length,
+        });
     } else if (category.inputType === 'boolean') {
       const flags = values.filter((v): v is boolean => typeof v === 'boolean');
       if (flags.length) lines.push({ kind: 'boolean', label, days: flags.length, yes: flags.filter(Boolean).length });
     } else if (category.inputType === 'mood') {
       const moods = values.filter((v): v is Extract<EntryValue, string> => typeof v === 'string');
-      const levels = MOOD_ORDER.map((level) => ({ level: level as string, count: moods.filter((m) => m === level).length })).filter((l) => l.count > 0);
+      const levels = MOOD_ORDER.map((level) => ({
+        level: level as string,
+        count: moods.filter((m) => m === level).length,
+      })).filter((l) => l.count > 0);
       if (levels.length) lines.push({ kind: 'mood', label, days: moods.length, levels });
     } else {
       lines.push({ kind: 'count', label, days: values.length });
@@ -239,7 +249,10 @@ export function buildReportModel(
   const lengths = cycleLengths(starts);
   const recent = lengths.slice(-RECENT_CYCLES);
   const cutoff = recent.length ? median([...recent].sort((a, b) => a - b)) * OUTLIER_FACTOR : Infinity;
-  const flowDays = all.filter((l) => l.entries.some((e) => e.categoryId === 'menstrual_flow')).map((l) => l.date).sort();
+  const flowDays = all
+    .filter((l) => l.entries.some((e) => e.categoryId === 'menstrual_flow'))
+    .map((l) => l.date)
+    .sort();
 
   const periods: ReportPeriod[] = [];
   const flow: ReportFlow[] = [];

@@ -40,9 +40,7 @@ export function buildFlowSteps(opts: { isLikelyPeriod: boolean }): FlowStepId[] 
 }
 
 /** The fixed symptom chips in the daily ritual — one set for everyone, no setup. */
-export const RITUAL_SYMPTOM_IDS: string[] = [
-  'cramps', 'headache', 'bloating', 'fatigue', 'spotting', 'clots',
-];
+export const RITUAL_SYMPTOM_IDS: string[] = ['cramps', 'headache', 'bloating', 'fatigue', 'spotting', 'clots'];
 
 /** The "present today" value for a quick symptom, by its input type. */
 function presentValue(categoryId: string): LogEntry['value'] {
